@@ -12,7 +12,15 @@ module.exports = defineConfig([
   expoConfig,
   prettierRecommended,
   {
-    ignores: ['dist/*', '.expo/*', '.expo-export-check/*', 'android/*', 'ios/*', 'coverage/*'],
+    ignores: [
+      'dist/*',
+      '.expo/*',
+      '.expo-export-check/*',
+      'android/*',
+      'ios/*',
+      'coverage/*',
+      'expo-env.d.ts',
+    ],
   },
   {
     files: ['**/*.ts', '**/*.tsx'],

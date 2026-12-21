@@ -2,12 +2,19 @@
   "expo": {
     "name": "Irongraph",
     "slug": "irongraph",
+    "owner": "erniok",
     "version": "1.0.0",
     "scheme": "irongraph",
     "platforms": ["android"],
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
     "backgroundColor": "#000000",
+    "runtimeVersion": {
+      "policy": "fingerprint"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/81a78782-0206-4127-91d4-ae34238ac149"
+    },
     "android": {
       "package": "com.irongraph.app",
       "predictiveBackGestureEnabled": false
@@ -30,11 +37,17 @@
             "./node_modules/@expo-google-fonts/inter/700Bold/Inter_700Bold.ttf"
           ]
         }
-      ]
+      ],
+      "./plugins/withLowMemoryAndroidBuild"
     ],
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
+    },
+    "extra": {
+      "eas": {
+        "projectId": "81a78782-0206-4127-91d4-ae34238ac149"
+      }
     }
   }
 }

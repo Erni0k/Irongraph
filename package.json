@@ -7,7 +7,7 @@
     "start": "expo start --dev-client",
     "android": "expo start --dev-client --android",
     "typecheck": "tsc --noEmit",
-    "lint": "expo lint",
+    "lint": "expo lint .",
     "test": "jest",
     "format": "prettier --write ."
   },
