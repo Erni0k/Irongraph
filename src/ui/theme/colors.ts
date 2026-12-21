@@ -20,6 +20,9 @@ export const colors = {
   glow: '#FFFFFF',
   dotIdle: '#2C2C31',
   ringTrack: '#232327',
+
+  /** Dims the screen behind sheets and dialogs. */
+  scrim: 'rgba(0, 0, 0, 0.7)',
 } as const;
 
 export type ColorToken = keyof typeof colors;

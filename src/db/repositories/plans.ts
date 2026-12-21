@@ -7,7 +7,7 @@ import {
   applyOrder,
   inTransaction,
   nextPosition,
-  withTrimmedName,
+  withNormalizedName,
   type DataContext,
 } from './context';
 import type { Exercise } from './exercises';
@@ -120,7 +120,7 @@ export function updatePlan(
 ): void {
   ctx.db
     .update(plans)
-    .set({ ...withTrimmedName(patch), updatedAt: ctx.now() })
+    .set({ ...withNormalizedName(patch), updatedAt: ctx.now() })
     .where(eq(plans.id, id))
     .run();
 }

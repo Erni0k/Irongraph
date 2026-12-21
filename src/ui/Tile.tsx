@@ -1,10 +1,10 @@
-import { LinearGradient } from 'expo-linear-gradient';
 import type { ReactNode } from 'react';
-import { StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
+import type { StyleProp, ViewStyle } from 'react-native';
 
 import { tileFrame, type TileSize } from '@/lib/tileGrid';
 
-import { colors, layout, radii, spacing } from './theme';
+import { Card } from './Card';
+import { layout } from './theme';
 
 type TileProps = {
   size: TileSize;
@@ -14,24 +14,8 @@ type TileProps = {
   style?: StyleProp<ViewStyle>;
 };
 
-const GRADIENT = [colors.tileGradientTop, colors.tileGradientBottom] as const;
-
-/** Graphite tile with a vertical gradient, a thin lighter edge and large corners. */
+/** A dashboard card sized to its slot in the tile grid. */
 export function Tile({ size, gridWidth, children, style }: TileProps) {
   const frame = tileFrame(size, gridWidth, layout.gridGap);
-  return (
-    <LinearGradient colors={GRADIENT} style={[styles.tile, frame, style]}>
-      {children}
-    </LinearGradient>
-  );
+  return <Card style={[frame, style]}>{children}</Card>;
 }
-
-const styles = StyleSheet.create({
-  tile: {
-    borderRadius: radii.xl,
-    borderWidth: layout.hairline,
-    borderColor: colors.border,
-    padding: spacing.lg,
-    overflow: 'hidden',
-  },
-});

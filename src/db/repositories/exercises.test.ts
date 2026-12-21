@@ -7,11 +7,12 @@ import {
   getExercise,
   isExerciseInUse,
   listExercises,
+  listRecentExercises,
   setExerciseArchived,
   updateExercise,
 } from './exercises';
 import { createPlan } from './plans';
-import { addWorkoutExercise, startWorkout } from './workouts';
+import { addWorkoutExercise, finishWorkout, startWorkout } from './workouts';
 
 let ctx: TestContext;
 
@@ -100,6 +101,39 @@ describe('listExercises', () => {
     expect(
       listExercises(ctx.db, { includeArchived: true }).map((exercise) => exercise.name),
     ).toEqual(['Arnold Press', 'Bench Press', 'squat']);
+  });
+});
+
+describe('listRecentExercises', () => {
+  const logWorkout = (exerciseIds: string[]) => {
+    const workout = startWorkout(ctx, { name: 'Session' });
+    exerciseIds.forEach((id) => addWorkoutExercise(ctx, workout.id, id));
+    finishWorkout(ctx, workout.id);
+    ctx.advance(60_000);
+  };
+
+  it('lists exercises of the latest workouts first, once each, without archived ones', () => {
+    const squat = makeExercise(ctx, 'Squat');
+    const bench = makeExercise(ctx, 'Bench Press');
+    const row = makeExercise(ctx, 'Row');
+    const curl = makeExercise(ctx, 'Curl');
+    logWorkout([squat.id, bench.id]);
+    logWorkout([row.id]);
+    logWorkout([squat.id, squat.id]);
+    logWorkout([curl.id]);
+    setExerciseArchived(ctx, curl.id, true);
+
+    expect(listRecentExercises(ctx.db, 10).map((exercise) => exercise.name)).toEqual([
+      'Squat',
+      'Row',
+      'Bench Press',
+    ]);
+    expect(listRecentExercises(ctx.db, 1).map((exercise) => exercise.name)).toEqual(['Squat']);
+  });
+
+  it('is empty before the first workout', () => {
+    makeExercise(ctx, 'Squat');
+    expect(listRecentExercises(ctx.db, 10)).toEqual([]);
   });
 });
 

@@ -32,4 +32,19 @@ export const layout = {
   iconSize: 22,
   iconStrokeWidth: 1.5,
   tabBarHeight: 64,
+  /** Buttons, text fields and the search field. */
+  controlHeight: 48,
+  chipHeight: 36,
+  /** Exercise rows; fixed so long lists can skip measuring. */
+  listRowHeight: 64,
+  listSectionHeight: 40,
+} as const;
+
+export const opacities = {
+  /** Controls that cannot be used right now. */
+  disabled: 0.4,
+  /** Rows that dim while pressed instead of changing their background. */
+  pressed: 0.6,
+  /** Archived items in lists. */
+  muted: 0.5,
 } as const;

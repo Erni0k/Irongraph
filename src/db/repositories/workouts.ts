@@ -6,7 +6,7 @@ import {
   applyOrder,
   inTransaction,
   nextPosition,
-  withTrimmedName,
+  withNormalizedName,
   type DataContext,
 } from './context';
 import { planToWorkoutDrafts, workoutToPlanDrafts } from './contentMapping';
@@ -161,7 +161,7 @@ export function updateWorkout(
 ): void {
   ctx.db
     .update(workouts)
-    .set({ ...withTrimmedName(patch), updatedAt: ctx.now() })
+    .set({ ...withNormalizedName(patch), updatedAt: ctx.now() })
     .where(eq(workouts.id, id))
     .run();
 }

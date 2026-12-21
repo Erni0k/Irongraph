@@ -1,4 +1,5 @@
 import type { LucideIcon } from 'lucide-react-native';
+import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Text } from './Text';
@@ -10,10 +11,12 @@ type EmptyStateProps = {
   icon: LucideIcon;
   title: string;
   message: string;
+  /** E.g. a button that clears filters or creates the first item. */
+  action?: ReactNode;
 };
 
 /** Centered placeholder that fills the remaining space of a `Screen`. */
-export function EmptyState({ icon: Icon, title, message }: EmptyStateProps) {
+export function EmptyState({ icon: Icon, title, message, action }: EmptyStateProps) {
   return (
     <View style={styles.root}>
       <Icon color={colors.textTertiary} size={ICON_SIZE} strokeWidth={layout.iconStrokeWidth} />
@@ -23,6 +26,7 @@ export function EmptyState({ icon: Icon, title, message }: EmptyStateProps) {
       <Text variant="caption" tone="secondary" style={styles.centered}>
         {message}
       </Text>
+      {action ? <View style={styles.action}>{action}</View> : null}
     </View>
   );
 }
@@ -38,5 +42,8 @@ const styles = StyleSheet.create({
   },
   centered: {
     textAlign: 'center',
+  },
+  action: {
+    marginTop: spacing.md,
   },
 });

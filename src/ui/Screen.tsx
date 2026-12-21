@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { ScreenFrame } from './ScreenFrame';
 import { ScreenHeader, type ScreenHeaderProps } from './ScreenHeader';
 import { layout, spacing } from './theme';
 
@@ -14,22 +15,20 @@ export function Screen({ children, ...header }: ScreenProps) {
   const insets = useSafeAreaInsets();
 
   return (
-    <View style={[styles.root, { paddingTop: insets.top }]}>
+    <ScreenFrame>
       <ScrollView
         contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + spacing.xl }]}
         showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
       >
         <ScreenHeader {...header} />
         {children}
       </ScrollView>
-    </View>
+    </ScreenFrame>
   );
 }
 
 const styles = StyleSheet.create({
-  root: {
-    flex: 1,
-  },
   content: {
     flexGrow: 1,
     paddingHorizontal: layout.screenPadding,

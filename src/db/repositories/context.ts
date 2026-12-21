@@ -19,9 +19,14 @@ export function inTransaction<T>(ctx: DataContext, work: (tx: DataContext) => T)
   return ctx.db.transaction((tx) => work({ ...ctx, db: tx }));
 }
 
-/** The patch with its `name`, if it has one, trimmed. */
-export function withTrimmedName<P extends { name?: string }>(patch: P): P {
-  return patch.name === undefined ? patch : { ...patch, name: patch.name.trim() };
+const trim = (name: string) => name.trim();
+
+/** The patch with its `name`, if it has one, normalized: trimmed unless a stricter rule is given. */
+export function withNormalizedName<P extends { name?: string }>(
+  patch: P,
+  normalize: (name: string) => string = trim,
+): P {
+  return patch.name === undefined ? patch : { ...patch, name: normalize(patch.name) };
 }
 
 /** The position after the last row matching `where`, or 0 for none. */

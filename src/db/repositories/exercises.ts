@@ -1,20 +1,16 @@
-import { asc, eq, sql } from 'drizzle-orm';
+import { asc, desc, eq, sql } from 'drizzle-orm';
 
-import type { Equipment, ExerciseType, Muscle } from '@/lib/exerciseCatalog';
+import { normalizeExerciseName, type ValidExerciseDraft } from '@/lib/exerciseDraft';
+import { exerciseRemoval } from '@/lib/exerciseRemoval';
 
 import type { Db } from '../database';
-import { exercises, planExercises, workoutExercises } from '../schema';
-import { inTransaction, withTrimmedName, type DataContext } from './context';
+import { exercises, planExercises, workoutExercises, workouts } from '../schema';
+import { inTransaction, withNormalizedName, type DataContext } from './context';
 
 export type Exercise = typeof exercises.$inferSelect;
 
-export type CustomExerciseInput = {
-  name: string;
-  type: ExerciseType;
-  primaryMuscles: Muscle[];
-  secondaryMuscles: Muscle[];
-  equipment: Equipment | null;
-};
+/** Fields of a new custom exercise; `validateExerciseDraft` produces them from the form. */
+export type CustomExerciseInput = ValidExerciseDraft;
 
 /** What the user may change on any exercise, library ones included. */
 export type ExercisePatch = Partial<CustomExerciseInput & Pick<Exercise, 'note' | 'restSeconds'>>;
@@ -27,6 +23,22 @@ export function listExercises(db: Db, options: { includeArchived?: boolean } = {
     .where(options.includeArchived ? undefined : eq(exercises.archived, false))
     .orderBy(sql`${exercises.name} collate nocase`, asc(exercises.id))
     .all();
+}
+
+/** Unarchived exercises from the most recent workouts first, each once, at most `limit`. */
+export function listRecentExercises(db: Db, limit: number): Exercise[] {
+  const lastUsedAt = sql<number>`max(${workouts.startedAt})`;
+  return db
+    .select({ exercise: exercises, lastUsedAt })
+    .from(workoutExercises)
+    .innerJoin(workouts, eq(workouts.id, workoutExercises.workoutId))
+    .innerJoin(exercises, eq(exercises.id, workoutExercises.exerciseId))
+    .where(eq(exercises.archived, false))
+    .groupBy(exercises.id)
+    .orderBy(desc(lastUsedAt), asc(exercises.id))
+    .limit(limit)
+    .all()
+    .map((row) => row.exercise);
 }
 
 export function getExercise(db: Db, id: string): Exercise | null {
@@ -42,7 +54,7 @@ export function createCustomExercise(ctx: DataContext, input: CustomExerciseInpu
       source: 'custom',
       libraryId: null,
       ...input,
-      name: input.name.trim(),
+      name: normalizeExerciseName(input.name),
       category: null,
       instructions: [],
       createdAt: now,
@@ -55,7 +67,7 @@ export function createCustomExercise(ctx: DataContext, input: CustomExerciseInpu
 export function updateExercise(ctx: DataContext, id: string, patch: ExercisePatch): void {
   ctx.db
     .update(exercises)
-    .set({ ...withTrimmedName(patch), updatedAt: ctx.now() })
+    .set({ ...withNormalizedName(patch, normalizeExerciseName), updatedAt: ctx.now() })
     .where(eq(exercises.id, id))
     .run();
 }
@@ -88,17 +100,14 @@ export function isExerciseInUse(db: Db, id: string): boolean {
   return inPlans !== undefined;
 }
 
-/**
- * Removes an exercise the way SPEC §4 asks: an unused custom exercise is deleted, anything
- * else (library exercises, or exercises in a workout or plan) is archived so history stays.
- */
+/** Removes an exercise as `exerciseRemoval` decides, in one transaction. */
 export function deleteExercise(ctx: DataContext, id: string): 'deleted' | 'archived' | 'missing' {
   return inTransaction(ctx, (tx) => {
     const exercise = getExercise(tx.db, id);
     if (exercise === null) {
       return 'missing';
     }
-    if (exercise.source === 'custom' && !isExerciseInUse(tx.db, id)) {
+    if (exerciseRemoval(exercise, isExerciseInUse(tx.db, id)) === 'delete') {
       tx.db.delete(exercises).where(eq(exercises.id, id)).run();
       return 'deleted';
     }

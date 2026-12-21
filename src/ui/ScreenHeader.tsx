@@ -10,17 +10,24 @@ export type ScreenHeaderProps = {
   leading?: ReactNode;
   /** Round header buttons rendered at the right edge of the title row. */
   actions?: ReactNode;
+  /** Lines the title may wrap to before it is truncated; long names need more than one. */
+  titleLines?: number;
 };
 
 /**
  * Large-title row. `Screen` renders it above scrolling content; list screens
  * can pass it to a virtualized list as its header instead.
  */
-export function ScreenHeader({ title, leading, actions }: ScreenHeaderProps) {
+export function ScreenHeader({ title, leading, actions, titleLines = 1 }: ScreenHeaderProps) {
   return (
     <View style={styles.header}>
       {leading}
-      <Text variant="largeTitle" accessibilityRole="header" numberOfLines={1} style={styles.title}>
+      <Text
+        variant="largeTitle"
+        accessibilityRole="header"
+        numberOfLines={titleLines}
+        style={styles.title}
+      >
         {title}
       </Text>
       {actions ? <View style={styles.actions}>{actions}</View> : null}
