@@ -4,17 +4,21 @@ import { StatusBar } from 'expo-status-bar';
 import { StyleSheet } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
-import { DEFAULT_ACCENT, navigationTheme, ThemeProvider } from '@/ui/theme';
+import { SettingsThemeProvider } from '@/features/settings/SettingsThemeProvider';
+import { DatabaseGate } from '@/features/startup/DatabaseGate';
+import { navigationTheme } from '@/ui/theme';
 
 export default function RootLayout() {
   return (
     <GestureHandlerRootView style={styles.root}>
-      <ThemeProvider accent={DEFAULT_ACCENT}>
-        <NavigationThemeProvider value={navigationTheme}>
-          <StatusBar style="light" />
-          <Stack screenOptions={{ headerShown: false }} />
-        </NavigationThemeProvider>
-      </ThemeProvider>
+      <StatusBar style="light" />
+      <DatabaseGate>
+        <SettingsThemeProvider>
+          <NavigationThemeProvider value={navigationTheme}>
+            <Stack screenOptions={{ headerShown: false }} />
+          </NavigationThemeProvider>
+        </SettingsThemeProvider>
+      </DatabaseGate>
     </GestureHandlerRootView>
   );
 }

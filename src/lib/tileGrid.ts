@@ -1,5 +1,6 @@
 /** Dashboard tile sizes (SPEC §10): small is half the grid width, wide is the full width. */
-export type TileSize = 'small' | 'wide';
+export const TILE_SIZES = ['small', 'wide'] as const;
+export type TileSize = (typeof TILE_SIZES)[number];
 
 export type TileFrame = {
   width: number;

@@ -1,0 +1,103 @@
+import {
+  formatDecimal,
+  formatDistance,
+  formatWeight,
+  KG_PER_LB,
+  kmToMeters,
+  parseDecimalInput,
+  parseDurationInput,
+  weightFromKg,
+  weightToKg,
+} from './units';
+
+describe('weight conversion', () => {
+  it('converts with the exact pound definition', () => {
+    expect(weightToKg(1, 'lbs')).toBe(KG_PER_LB);
+    expect(weightFromKg(KG_PER_LB, 'lbs')).toBe(1);
+    expect(weightFromKg(100, 'lbs')).toBeCloseTo(220.462262, 6);
+  });
+
+  it('round-trips through the user unit', () => {
+    expect(weightToKg(weightFromKg(102.5, 'lbs'), 'lbs')).toBeCloseTo(102.5, 10);
+    expect(weightFromKg(80, 'kg')).toBe(80);
+    expect(weightToKg(80, 'kg')).toBe(80);
+  });
+});
+
+describe('formatDecimal', () => {
+  it('drops trailing zeros and limits decimals', () => {
+    expect(formatDecimal(100, 2)).toBe('100');
+    expect(formatDecimal(102.5, 2)).toBe('102.5');
+    expect(formatDecimal(2.345678, 2)).toBe('2.35');
+    expect(formatDecimal(7.96, 1)).toBe('8');
+  });
+
+  it('never shows -0 or garbage', () => {
+    expect(formatDecimal(-0.001, 2)).toBe('0');
+    expect(formatDecimal(Number.NaN, 2)).toBe('0');
+    expect(formatDecimal(Number.POSITIVE_INFINITY, 2)).toBe('0');
+  });
+});
+
+describe('formatWeight', () => {
+  it('shows kilograms as stored', () => {
+    expect(formatWeight(102.5, 'kg')).toBe('102.5');
+  });
+
+  it('shows a weight entered in pounds as the same round number', () => {
+    expect(formatWeight(weightToKg(225, 'lbs'), 'lbs')).toBe('225');
+    expect(formatWeight(100, 'lbs')).toBe('220.46');
+  });
+
+  it('keeps the sign of assisted body-weight sets', () => {
+    expect(formatWeight(-20, 'kg')).toBe('-20');
+  });
+});
+
+describe('formatDistance', () => {
+  it('uses meters below a kilometer', () => {
+    expect(formatDistance(400)).toEqual({ value: '400', unit: 'm' });
+    expect(formatDistance(999.4)).toEqual({ value: '999', unit: 'm' });
+  });
+
+  it('uses kilometers from a kilometer up', () => {
+    expect(formatDistance(1000)).toEqual({ value: '1', unit: 'km' });
+    expect(formatDistance(5234)).toEqual({ value: '5.23', unit: 'km' });
+    expect(formatDistance(kmToMeters(21.0975))).toEqual({ value: '21.1', unit: 'km' });
+  });
+});
+
+describe('parseDecimalInput', () => {
+  it('accepts dots, commas and whitespace', () => {
+    expect(parseDecimalInput('102.5')).toBe(102.5);
+    expect(parseDecimalInput(' 102,5 ')).toBe(102.5);
+    expect(parseDecimalInput('.5')).toBe(0.5);
+    expect(parseDecimalInput('20.')).toBe(20);
+    expect(parseDecimalInput('-15')).toBe(-15);
+  });
+
+  it('rejects anything else', () => {
+    expect(parseDecimalInput('')).toBeNull();
+    expect(parseDecimalInput('abc')).toBeNull();
+    expect(parseDecimalInput('1.2.3')).toBeNull();
+    expect(parseDecimalInput('1e3')).toBeNull();
+    expect(parseDecimalInput('12kg')).toBeNull();
+  });
+});
+
+describe('parseDurationInput', () => {
+  it('reads seconds, m:ss and h:mm:ss', () => {
+    expect(parseDurationInput('45')).toBe(45);
+    expect(parseDurationInput('1:30')).toBe(90);
+    expect(parseDurationInput('90:00')).toBe(5400);
+    expect(parseDurationInput('1:02:03')).toBe(3723);
+  });
+
+  it('rejects malformed input', () => {
+    expect(parseDurationInput('')).toBeNull();
+    expect(parseDurationInput('1:75')).toBeNull();
+    expect(parseDurationInput('1:2:3:4')).toBeNull();
+    expect(parseDurationInput('1.5')).toBeNull();
+    expect(parseDurationInput('-30')).toBeNull();
+  });
+});

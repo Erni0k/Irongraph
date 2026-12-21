@@ -1,0 +1,196 @@
+import { makeExercise } from '../testing/fixtures';
+import { createTestContext, type TestContext } from '../testing/testDatabase';
+import { createFolder, deleteFolder, listFolders, renameFolder, reorderFolders } from './folders';
+import {
+  createPlan,
+  deletePlan,
+  duplicatePlan,
+  getPlanDetail,
+  listPlans,
+  movePlan,
+  reorderPlans,
+  replacePlanContent,
+  updatePlan,
+  type PlanExerciseDraft,
+} from './plans';
+import { getWorkoutDetail, startWorkout } from './workouts';
+
+let ctx: TestContext;
+
+beforeEach(() => {
+  ctx = createTestContext();
+});
+
+afterEach(() => {
+  ctx.close();
+});
+
+const names = (rows: { name: string }[]) => rows.map((row) => row.name);
+
+function legDay(): PlanExerciseDraft[] {
+  const squat = makeExercise(ctx, 'Squat');
+  const curl = makeExercise(ctx, 'Leg Curl');
+  const extension = makeExercise(ctx, 'Leg Extension');
+  return [
+    {
+      exerciseId: squat.id,
+      restSeconds: 180,
+      note: 'Belt on working sets',
+      sets: [
+        { setType: 'warmup', targetReps: 10, targetWeightKg: 60 },
+        { targetReps: 5, targetWeightKg: 120 },
+        { targetReps: 5, targetWeightKg: 120 },
+      ],
+    },
+    { exerciseId: curl.id, supersetGroup: 1, sets: [{ targetReps: 12 }] },
+    { exerciseId: extension.id, supersetGroup: 1, sets: [{ targetReps: 12 }] },
+  ];
+}
+
+describe('plans', () => {
+  it('stores and reads a plan with ordered exercises, supersets and sets', () => {
+    const plan = createPlan(ctx, { name: ' Legs ', note: 'Heavy day', exercises: legDay() });
+    const detail = getPlanDetail(ctx.db, plan.id);
+
+    expect(detail).toMatchObject({ name: 'Legs', note: 'Heavy day', folderId: null, position: 0 });
+    expect(detail?.exercises.map((entry) => [entry.exercise.name, entry.supersetGroup])).toEqual([
+      ['Squat', null],
+      ['Leg Curl', 1],
+      ['Leg Extension', 1],
+    ]);
+    const [squat] = detail?.exercises ?? [];
+    expect(squat).toMatchObject({ restSeconds: 180, note: 'Belt on working sets' });
+    expect(
+      squat?.sets.map((set) => [set.position, set.setType, set.targetReps, set.targetWeightKg]),
+    ).toEqual([
+      [0, 'warmup', 10, 60],
+      [1, 'normal', 5, 120],
+      [2, 'normal', 5, 120],
+    ]);
+  });
+
+  it('lists plans with their exercise count', () => {
+    createPlan(ctx, { name: 'Legs', exercises: legDay() });
+    createPlan(ctx, { name: 'Empty' });
+    expect(listPlans(ctx.db).map(({ name, exerciseCount }) => [name, exerciseCount])).toEqual([
+      ['Legs', 3],
+      ['Empty', 0],
+    ]);
+  });
+
+  it('replaces the content in one go', () => {
+    const plan = createPlan(ctx, { name: 'Legs', exercises: legDay() });
+    const press = makeExercise(ctx, 'Leg Press');
+    replacePlanContent(ctx, plan.id, [{ exerciseId: press.id, sets: [{ targetReps: 15 }] }]);
+
+    const detail = getPlanDetail(ctx.db, plan.id);
+    expect(detail?.exercises.map((entry) => entry.exercise.name)).toEqual(['Leg Press']);
+    expect(detail?.exercises[0]?.sets).toHaveLength(1);
+  });
+
+  it('rolls back a failed content replacement', () => {
+    const plan = createPlan(ctx, { name: 'Legs', exercises: legDay() });
+    expect(() =>
+      replacePlanContent(ctx, plan.id, [{ exerciseId: 'missing-exercise', sets: [] }]),
+    ).toThrow();
+    expect(getPlanDetail(ctx.db, plan.id)?.exercises).toHaveLength(3);
+  });
+
+  it('duplicates a plan with all content', () => {
+    const plan = createPlan(ctx, { name: 'Legs', exercises: legDay() });
+    const copy = duplicatePlan(ctx, plan.id, 'Legs (copy)');
+
+    const original = getPlanDetail(ctx.db, plan.id);
+    const duplicate = getPlanDetail(ctx.db, copy?.id ?? '');
+    expect(duplicate?.position).toBe(1);
+    const shape = (detail: typeof original) =>
+      detail?.exercises.map((entry) => [
+        entry.exerciseId,
+        entry.supersetGroup,
+        entry.sets.map((set) => [set.setType, set.targetReps]),
+      ]);
+    expect(shape(duplicate)).toEqual(shape(original));
+    expect(duplicate?.exercises[0]?.id).not.toBe(original?.exercises[0]?.id);
+    expect(duplicatePlan(ctx, 'missing', 'x')).toBeNull();
+  });
+
+  it('renames and deletes a plan without touching workouts started from it', () => {
+    const plan = createPlan(ctx, { name: 'Legs', exercises: legDay() });
+    updatePlan(ctx, plan.id, { name: 'Lower body' });
+    expect(getPlanDetail(ctx.db, plan.id)?.name).toBe('Lower body');
+
+    const workout = startWorkout(ctx, { name: 'Lower body', planId: plan.id });
+    deletePlan(ctx, plan.id);
+
+    expect(getPlanDetail(ctx.db, plan.id)).toBeNull();
+    const kept = getWorkoutDetail(ctx.db, workout.id);
+    expect(kept?.planId).toBeNull();
+    expect(kept?.exercises).toHaveLength(3);
+  });
+});
+
+describe('folders', () => {
+  it('lists folders in order with their plan counts', () => {
+    const summer = createFolder(ctx, 'Summer');
+    const routine = createFolder(ctx, 'Routine');
+    createPlan(ctx, { name: 'Push', folderId: routine.id });
+    createPlan(ctx, { name: 'Pull', folderId: routine.id });
+    renameFolder(ctx, summer.id, ' Summer cut ');
+
+    expect(listFolders(ctx.db).map(({ name, planCount }) => [name, planCount])).toEqual([
+      ['Summer cut', 0],
+      ['Routine', 2],
+    ]);
+
+    reorderFolders(ctx, [routine.id, summer.id]);
+    expect(names(listFolders(ctx.db))).toEqual(['Routine', 'Summer cut']);
+  });
+
+  it('positions plans per folder and moves them to the end of the target', () => {
+    const folder = createFolder(ctx, 'Routine');
+    const loose = createPlan(ctx, { name: 'Loose' });
+    const push = createPlan(ctx, { name: 'Push', folderId: folder.id });
+    expect([loose.position, push.position]).toEqual([0, 0]);
+
+    movePlan(ctx, loose.id, folder.id);
+    const moved = listPlans(ctx.db).find((plan) => plan.id === loose.id);
+    expect(moved).toMatchObject({ folderId: folder.id, position: 1 });
+
+    movePlan(ctx, loose.id, null);
+    expect(listPlans(ctx.db).find((plan) => plan.id === loose.id)).toMatchObject({
+      folderId: null,
+      position: 0,
+    });
+  });
+
+  it('reorders only the plans of the given folder', () => {
+    const folder = createFolder(ctx, 'Routine');
+    const a = createPlan(ctx, { name: 'A', folderId: folder.id });
+    const b = createPlan(ctx, { name: 'B', folderId: folder.id });
+    const loose = createPlan(ctx, { name: 'Loose' });
+
+    reorderPlans(ctx, folder.id, [b.id, a.id, loose.id]);
+
+    const plans = listPlans(ctx.db);
+    expect(names(plans.filter((plan) => plan.folderId === folder.id))).toEqual(['B', 'A']);
+    expect(plans.find((plan) => plan.id === loose.id)?.position).toBe(0);
+  });
+
+  it('keeps the plans of a deleted folder as loose plans after the existing ones', () => {
+    const folder = createFolder(ctx, 'Old');
+    createPlan(ctx, { name: 'Loose' });
+    createPlan(ctx, { name: 'First', folderId: folder.id });
+    createPlan(ctx, { name: 'Second', folderId: folder.id });
+
+    deleteFolder(ctx, folder.id);
+
+    expect(listFolders(ctx.db)).toEqual([]);
+    expect(
+      listPlans(ctx.db).map(({ name, folderId, position }) => [name, folderId, position]),
+    ).toEqual([
+      ['Loose', null, 0],
+      ['First', null, 1],
+      ['Second', null, 2],
+    ]);
+  });
+});

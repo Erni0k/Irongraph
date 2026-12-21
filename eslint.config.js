@@ -20,6 +20,7 @@ module.exports = defineConfig([
       'ios/*',
       'coverage/*',
       'expo-env.d.ts',
+      'src/db/migrations/*',
     ],
   },
   {

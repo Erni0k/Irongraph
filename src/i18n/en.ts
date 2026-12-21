@@ -28,6 +28,11 @@ export const en = {
   'settings.emptyTitle': 'Nothing to set yet',
   'settings.emptyMessage': 'Units, accent color and backups will live here.',
 
+  'startup.errorTitle': 'Could not open your data',
+  'startup.errorMessage':
+    'Irongraph could not prepare its database. Close the app and open it again. If this keeps happening, the details below show what went wrong.',
+  'startup.errorDetails': 'Details',
+
   'workout.inProgress': 'In progress',
   'workout.resume': 'Return to workout',
 } as const;

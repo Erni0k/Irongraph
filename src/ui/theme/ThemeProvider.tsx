@@ -1,6 +1,8 @@
 import { createContext, useContext, type ReactNode } from 'react';
 
-import { accents, type AccentName } from './accents';
+import type { AccentName } from '@/lib/settings';
+
+import { accents } from './accents';
 import { colors, type ColorRole } from './colors';
 import { textTones, type TextTone } from './typography';
 
