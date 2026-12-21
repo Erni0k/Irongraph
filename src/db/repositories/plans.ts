@@ -1,8 +1,20 @@
-import { and, asc, count, eq, getTableColumns, isNull } from 'drizzle-orm';
+import {
+  and,
+  asc,
+  count,
+  eq,
+  getTableColumns,
+  isNull,
+  max,
+  sql,
+  type SQLWrapper,
+} from 'drizzle-orm';
+
+import type { PlannedExercise } from '@/lib/planContent';
 
 import type { Db } from '../database';
-import { planExercises, plans, planSets } from '../schema';
-import { planToPlanDrafts } from './contentMapping';
+import { planExercises, plans, planSets, workouts } from '../schema';
+import { planContent } from './contentMapping';
 import {
   applyOrder,
   inTransaction,
@@ -16,32 +28,42 @@ export type Plan = typeof plans.$inferSelect;
 export type PlanExercise = typeof planExercises.$inferSelect;
 export type PlanSet = typeof planSets.$inferSelect;
 
-export type PlanSummary = Plan & { exerciseCount: number };
-
-export type PlanDetail = Plan & {
-  exercises: (PlanExercise & { exercise: Exercise; sets: PlanSet[] })[];
+type LastPerformed = {
+  /** Start of the latest finished workout from this plan, UTC ms; null if never done. */
+  lastPerformedAt: number | null;
 };
 
-/** A planned set; omitted targets stay empty. */
-export type PlanSetDraft = Omit<typeof planSets.$inferInsert, 'id' | 'planExerciseId' | 'position'>;
+export type PlanSummary = Plan & LastPerformed & { exerciseCount: number };
 
-/** One exercise of a plan with its sets, in order. */
-export type PlanExerciseDraft = Omit<
-  typeof planExercises.$inferInsert,
-  'id' | 'planId' | 'position'
-> & { sets: PlanSetDraft[] };
+export type PlanDetail = Plan &
+  LastPerformed & {
+    exercises: (PlanExercise & { exercise: Exercise; sets: PlanSet[] })[];
+  };
 
 export type NewPlan = {
   name: string;
   folderId?: string | null;
   note?: string | null;
-  exercises?: PlanExerciseDraft[];
+  exercises?: PlannedExercise[];
 };
+
+/** Finished workouts started from the plan: the ones that count as doing it. */
+const doneFromPlan = (planId: SQLWrapper | string) =>
+  and(eq(workouts.planId, planId), eq(workouts.status, 'finished'));
+
+// Correlated with `plans.id`, so the join in `listPlans` cannot multiply the exercise count.
+const lastPerformedAt = sql<number | null>`(
+  select max(${workouts.startedAt}) from ${workouts} where ${doneFromPlan(plans.id)}
+)`;
 
 /** Every plan in display order: loose plans and each folder's plans sort by `position`. */
 export function listPlans(db: Db): PlanSummary[] {
   return db
-    .select({ ...getTableColumns(plans), exerciseCount: count(planExercises.id) })
+    .select({
+      ...getTableColumns(plans),
+      exerciseCount: count(planExercises.id),
+      lastPerformedAt,
+    })
     .from(plans)
     .leftJoin(planExercises, eq(planExercises.planId, plans.id))
     .groupBy(plans.id)
@@ -61,13 +83,21 @@ export function getPlanDetail(db: Db, id: string): PlanDetail | null {
       },
     })
     .sync();
-  return plan ?? null;
+  if (plan === undefined) {
+    return null;
+  }
+  const last = db
+    .select({ at: max(workouts.startedAt) })
+    .from(workouts)
+    .where(doneFromPlan(id))
+    .get();
+  return { ...plan, lastPerformedAt: last?.at ?? null };
 }
 
 const folderScope = (folderId: string | null) =>
   folderId === null ? isNull(plans.folderId) : eq(plans.folderId, folderId);
 
-function insertContent(ctx: DataContext, planId: string, content: readonly PlanExerciseDraft[]) {
+function insertContent(ctx: DataContext, planId: string, content: readonly PlannedExercise[]) {
   content.forEach(({ sets, ...exercise }, exerciseIndex) => {
     const planExerciseId = ctx.newId();
     ctx.db
@@ -129,11 +159,23 @@ export function updatePlan(
 export function replacePlanContent(
   ctx: DataContext,
   planId: string,
-  content: readonly PlanExerciseDraft[],
+  content: readonly PlannedExercise[],
 ): void {
   inTransaction(ctx, (tx) => {
     tx.db.delete(planExercises).where(eq(planExercises.planId, planId)).run();
     insertContent(tx, planId, content);
+  });
+}
+
+/** Saves the editor: name, note and content of an existing plan, all or nothing. */
+export function savePlanEdits(
+  ctx: DataContext,
+  id: string,
+  edits: Pick<Plan, 'name' | 'note'> & { exercises: readonly PlannedExercise[] },
+): void {
+  inTransaction(ctx, (tx) => {
+    updatePlan(tx, id, { name: edits.name, note: edits.note });
+    replacePlanContent(tx, id, edits.exercises);
   });
 }
 
@@ -148,7 +190,7 @@ export function duplicatePlan(ctx: DataContext, id: string, name: string): Plan 
       name,
       folderId: source.folderId,
       note: source.note,
-      exercises: planToPlanDrafts(source),
+      exercises: planContent(source),
     });
   });
 }

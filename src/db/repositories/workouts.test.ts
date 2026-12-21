@@ -1,8 +1,9 @@
 import { count } from 'drizzle-orm';
 
 import { workoutSets } from '../schema';
-import { makeExercise } from '../testing/fixtures';
+import { makeExercise, makePlannedExercise } from '../testing/fixtures';
 import { createTestContext, TEST_START_TIME, type TestContext } from '../testing/testDatabase';
+import { createFolder } from './folders';
 import { getPlanDetail, createPlan } from './plans';
 import {
   addWorkoutExercise,
@@ -70,15 +71,14 @@ describe('starting a workout', () => {
     const plan = createPlan(ctx, {
       name: 'Legs',
       exercises: [
-        {
-          exerciseId: squat.id,
+        makePlannedExercise(squat.id, {
           restSeconds: 180,
           supersetGroup: 2,
           sets: [
             { setType: 'warmup', targetReps: 10, targetWeightKg: 60 },
             { targetReps: 5, targetWeightKg: 120 },
           ],
-        },
+        }),
       ],
     });
 
@@ -257,5 +257,45 @@ describe('saveWorkoutAsPlan', () => {
       targetWeightKg: null,
     });
     expect(saveWorkoutAsPlan(ctx, 'missing', { name: 'x' })).toBeNull();
+  });
+
+  it('keeps order, supersets and set types, and outlives the workout', () => {
+    const squat = makeExercise(ctx, 'Squat');
+    const curl = makeExercise(ctx, 'Leg Curl');
+    const raise = makeExercise(ctx, 'Calf Raise');
+    const folder = createFolder(ctx, 'Routine');
+    const workout = startWorkout(ctx, { name: 'Legs' });
+    const first = addWorkoutExercise(ctx, workout.id, squat.id);
+    addWorkoutSet(ctx, first.id, { setType: 'warmup', weightKg: 60, reps: 8 });
+    addWorkoutSet(ctx, first.id, { weightKg: 100, reps: 5, rpe: 8, completedAt: ctx.now() });
+    addWorkoutSet(ctx, first.id, { setType: 'failure', weightKg: 100, reps: 4 });
+    const second = addWorkoutExercise(ctx, workout.id, curl.id, { supersetGroup: 1 });
+    addWorkoutSet(ctx, second.id, { setType: 'drop', weightKg: 30, reps: 12 });
+    addWorkoutExercise(ctx, workout.id, raise.id, { supersetGroup: 1 });
+    finishWorkout(ctx, workout.id);
+
+    const plan = saveWorkoutAsPlan(ctx, workout.id, { name: 'Legs', folderId: folder.id });
+    deleteWorkout(ctx, workout.id);
+    const detail = getPlanDetail(ctx.db, plan?.id ?? '');
+
+    expect(detail?.folderId).toBe(folder.id);
+    expect(detail?.exercises.map((entry) => [entry.exerciseId, entry.supersetGroup])).toEqual([
+      [squat.id, null],
+      [curl.id, 1],
+      [raise.id, 1],
+    ]);
+    expect(
+      detail?.exercises.map((entry) =>
+        entry.sets.map((set) => [set.setType, set.targetWeightKg, set.targetReps]),
+      ),
+    ).toEqual([
+      [
+        ['warmup', 60, 8],
+        ['normal', 100, 5],
+        ['failure', 100, 4],
+      ],
+      [['drop', 30, 12]],
+      [],
+    ]);
   });
 });

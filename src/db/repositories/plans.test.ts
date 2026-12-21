@@ -1,6 +1,15 @@
-import { makeExercise } from '../testing/fixtures';
+import type { PlannedExercise } from '@/lib/planContent';
+
+import { makeExercise, makePlannedExercise } from '../testing/fixtures';
 import { createTestContext, type TestContext } from '../testing/testDatabase';
-import { createFolder, deleteFolder, listFolders, renameFolder, reorderFolders } from './folders';
+import {
+  createFolder,
+  deleteFolder,
+  getFolder,
+  listFolders,
+  renameFolder,
+  reorderFolders,
+} from './folders';
 import {
   createPlan,
   deletePlan,
@@ -10,10 +19,10 @@ import {
   movePlan,
   reorderPlans,
   replacePlanContent,
+  savePlanEdits,
   updatePlan,
-  type PlanExerciseDraft,
 } from './plans';
-import { getWorkoutDetail, startWorkout } from './workouts';
+import { finishWorkout, getWorkoutDetail, startWorkout } from './workouts';
 
 let ctx: TestContext;
 
@@ -27,13 +36,12 @@ afterEach(() => {
 
 const names = (rows: { name: string }[]) => rows.map((row) => row.name);
 
-function legDay(): PlanExerciseDraft[] {
+function legDay(): PlannedExercise[] {
   const squat = makeExercise(ctx, 'Squat');
   const curl = makeExercise(ctx, 'Leg Curl');
   const extension = makeExercise(ctx, 'Leg Extension');
   return [
-    {
-      exerciseId: squat.id,
+    makePlannedExercise(squat.id, {
       restSeconds: 180,
       note: 'Belt on working sets',
       sets: [
@@ -41,9 +49,9 @@ function legDay(): PlanExerciseDraft[] {
         { targetReps: 5, targetWeightKg: 120 },
         { targetReps: 5, targetWeightKg: 120 },
       ],
-    },
-    { exerciseId: curl.id, supersetGroup: 1, sets: [{ targetReps: 12 }] },
-    { exerciseId: extension.id, supersetGroup: 1, sets: [{ targetReps: 12 }] },
+    }),
+    makePlannedExercise(curl.id, { supersetGroup: 1, sets: [{ targetReps: 12 }] }),
+    makePlannedExercise(extension.id, { supersetGroup: 1, sets: [{ targetReps: 12 }] }),
   ];
 }
 
@@ -78,10 +86,53 @@ describe('plans', () => {
     ]);
   });
 
+  it('tells when a plan was last done, from finished workouts only', () => {
+    const plan = createPlan(ctx, { name: 'Legs', exercises: legDay() });
+    const lastPerformed = () =>
+      listPlans(ctx.db).find((row) => row.id === plan.id)?.lastPerformedAt;
+    expect(lastPerformed()).toBeNull();
+
+    const first = startWorkout(ctx, { name: 'Legs', planId: plan.id });
+    finishWorkout(ctx, first.id);
+    ctx.advance(60_000);
+    const second = startWorkout(ctx, { name: 'Legs', planId: plan.id });
+    expect(lastPerformed()).toBe(first.startedAt);
+
+    finishWorkout(ctx, second.id);
+    expect(lastPerformed()).toBe(second.startedAt);
+    expect(getPlanDetail(ctx.db, plan.id)?.lastPerformedAt).toBe(second.startedAt);
+    expect(listPlans(ctx.db).find((row) => row.id === plan.id)?.exerciseCount).toBe(3);
+  });
+
+  it('saves name, note and content of an edit together', () => {
+    const plan = createPlan(ctx, { name: 'Legs', exercises: legDay() });
+    const press = makeExercise(ctx, 'Leg Press');
+    savePlanEdits(ctx, plan.id, {
+      name: 'Lower',
+      note: null,
+      exercises: [makePlannedExercise(press.id)],
+    });
+    expect(getPlanDetail(ctx.db, plan.id)).toMatchObject({ name: 'Lower', note: null });
+    expect(getPlanDetail(ctx.db, plan.id)?.exercises.map((entry) => entry.exerciseId)).toEqual([
+      press.id,
+    ]);
+
+    expect(() =>
+      savePlanEdits(ctx, plan.id, {
+        name: 'Broken',
+        note: null,
+        exercises: [makePlannedExercise('missing-exercise')],
+      }),
+    ).toThrow();
+    expect(getPlanDetail(ctx.db, plan.id)?.name).toBe('Lower');
+  });
+
   it('replaces the content in one go', () => {
     const plan = createPlan(ctx, { name: 'Legs', exercises: legDay() });
     const press = makeExercise(ctx, 'Leg Press');
-    replacePlanContent(ctx, plan.id, [{ exerciseId: press.id, sets: [{ targetReps: 15 }] }]);
+    replacePlanContent(ctx, plan.id, [
+      makePlannedExercise(press.id, { sets: [{ targetReps: 15 }] }),
+    ]);
 
     const detail = getPlanDetail(ctx.db, plan.id);
     expect(detail?.exercises.map((entry) => entry.exercise.name)).toEqual(['Leg Press']);
@@ -91,7 +142,7 @@ describe('plans', () => {
   it('rolls back a failed content replacement', () => {
     const plan = createPlan(ctx, { name: 'Legs', exercises: legDay() });
     expect(() =>
-      replacePlanContent(ctx, plan.id, [{ exerciseId: 'missing-exercise', sets: [] }]),
+      replacePlanContent(ctx, plan.id, [makePlannedExercise('missing-exercise')]),
     ).toThrow();
     expect(getPlanDetail(ctx.db, plan.id)?.exercises).toHaveLength(3);
   });
@@ -136,6 +187,8 @@ describe('folders', () => {
     createPlan(ctx, { name: 'Push', folderId: routine.id });
     createPlan(ctx, { name: 'Pull', folderId: routine.id });
     renameFolder(ctx, summer.id, ' Summer cut ');
+    expect(getFolder(ctx.db, summer.id)?.name).toBe('Summer cut');
+    expect(getFolder(ctx.db, 'missing')).toBeNull();
 
     expect(listFolders(ctx.db).map(({ name, planCount }) => [name, planCount])).toEqual([
       ['Summer cut', 0],

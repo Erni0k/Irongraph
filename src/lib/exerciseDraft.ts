@@ -1,6 +1,6 @@
 import { MUSCLES, type Equipment, type ExerciseType, type Muscle } from './exerciseCatalog';
+import { MAX_EXERCISE_NAME_LENGTH, nameError, type NameError } from './names';
 
-export const MAX_EXERCISE_NAME_LENGTH = 80;
 export const MAX_EXERCISE_NOTE_LENGTH = 500;
 
 /** A custom exercise as the form edits it. */
@@ -41,7 +41,7 @@ export function sameExerciseDraft(a: ExerciseDraft, b: ExerciseDraft): boolean {
   );
 }
 
-export type ExerciseDraftError = 'nameRequired' | 'nameTooLong';
+export type ExerciseDraftError = NameError;
 
 /** A checked draft, ready to store as a custom exercise. */
 export type ValidExerciseDraft = Omit<ExerciseDraft, 'primaryMuscles' | 'secondaryMuscles'> & {
@@ -69,11 +69,9 @@ export function sortMuscles(muscles: Iterable<Muscle>): Muscle[] {
  */
 export function validateExerciseDraft(draft: ExerciseDraft): ExerciseDraftResult {
   const name = normalizeExerciseName(draft.name);
-  if (name === '') {
-    return { ok: false, error: 'nameRequired' };
-  }
-  if (name.length > MAX_EXERCISE_NAME_LENGTH) {
-    return { ok: false, error: 'nameTooLong' };
+  const error = nameError(name, MAX_EXERCISE_NAME_LENGTH);
+  if (error !== null) {
+    return { ok: false, error };
   }
   const primary = new Set(draft.primaryMuscles);
   return {

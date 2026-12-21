@@ -1,11 +1,10 @@
-import { Minus, Plus } from 'lucide-react-native';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet } from 'react-native';
 
 import { useSetting } from '@/features/settings/useSettings';
 import { t } from '@/i18n';
 import { formatElapsed } from '@/lib/duration';
 import { stepRestSeconds } from '@/lib/rest';
-import { Button, Card, IconButton, Text } from '@/ui';
+import { Button, Card, Stepper, Text } from '@/ui';
 import { spacing } from '@/ui/theme';
 
 type RestTimerCardProps = {
@@ -18,31 +17,21 @@ type RestTimerCardProps = {
 export function RestTimerCard({ restSeconds, onChange }: RestTimerCardProps) {
   const [defaultRest] = useSetting('defaultRestSeconds');
   const current = restSeconds ?? defaultRest;
-  const step = (direction: 1 | -1) => onChange(stepRestSeconds(current, direction));
 
   return (
     <Card style={styles.card}>
       <Text variant="headline">{t('exercise.rest')}</Text>
-      <View style={styles.stepper}>
-        <IconButton
-          icon={Minus}
-          accessibilityLabel={t('exercise.restDecrease')}
-          onPress={() => step(-1)}
-        />
-        <View style={styles.value} accessibilityLiveRegion="polite">
-          <Text variant="title">{formatElapsed(current)}</Text>
-          {restSeconds === null ? (
-            <Text variant="caption" tone="secondary">
-              {t('exercise.restDefault', { time: formatElapsed(defaultRest) })}
-            </Text>
-          ) : null}
-        </View>
-        <IconButton
-          icon={Plus}
-          accessibilityLabel={t('exercise.restIncrease')}
-          onPress={() => step(1)}
-        />
-      </View>
+      <Stepper
+        value={formatElapsed(current)}
+        caption={
+          restSeconds === null
+            ? t('exercise.restDefault', { time: formatElapsed(defaultRest) })
+            : undefined
+        }
+        decreaseLabel={t('common.decreaseRest')}
+        increaseLabel={t('common.increaseRest')}
+        onStep={(direction) => onChange(stepRestSeconds(current, direction))}
+      />
       {restSeconds !== null ? (
         <Button
           label={t('exercise.restUseDefault')}
@@ -60,14 +49,5 @@ export function RestTimerCard({ restSeconds, onChange }: RestTimerCardProps) {
 const styles = StyleSheet.create({
   card: {
     gap: spacing.md,
-  },
-  stepper: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-  },
-  value: {
-    flex: 1,
-    alignItems: 'center',
   },
 });

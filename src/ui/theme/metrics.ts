@@ -38,6 +38,8 @@ export const layout = {
   /** Exercise rows; fixed so long lists can skip measuring. */
   listRowHeight: 64,
   listSectionHeight: 40,
+  /** Folder and plan tiles on the Plans screen. */
+  planTileHeight: 128,
 } as const;
 
 export const opacities = {

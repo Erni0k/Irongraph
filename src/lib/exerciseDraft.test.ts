@@ -1,5 +1,4 @@
 import {
-  MAX_EXERCISE_NAME_LENGTH,
   normalizeExerciseName,
   normalizeExerciseNote,
   sameExerciseDraft,
@@ -9,6 +8,7 @@ import {
   validateExerciseDraft,
   type ExerciseDraft,
 } from './exerciseDraft';
+import { MAX_EXERCISE_NAME_LENGTH } from './names';
 
 const draft = (overrides: Partial<ExerciseDraft> = {}): ExerciseDraft => ({
   name: 'Landmine Press',

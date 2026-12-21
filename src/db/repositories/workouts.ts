@@ -9,7 +9,7 @@ import {
   withNormalizedName,
   type DataContext,
 } from './context';
-import { planToWorkoutDrafts, workoutToPlanDrafts } from './contentMapping';
+import { planToWorkoutDrafts, workoutToPlanContent } from './contentMapping';
 import type { Exercise } from './exercises';
 import { createPlan, getPlanDetail, type Plan } from './plans';
 
@@ -349,6 +349,6 @@ export function saveWorkoutAsPlan(
     if (workout === null) {
       return null;
     }
-    return createPlan(tx, { ...input, exercises: workoutToPlanDrafts(workout) });
+    return createPlan(tx, { ...input, exercises: workoutToPlanContent(workout) });
   });
 }

@@ -18,6 +18,10 @@ export function listFolders(db: Db): FolderWithCount[] {
     .all();
 }
 
+export function getFolder(db: Db, id: string): Folder | null {
+  return db.select().from(folders).where(eq(folders.id, id)).get() ?? null;
+}
+
 export function createFolder(ctx: DataContext, name: string): Folder {
   const now = ctx.now();
   return ctx.db

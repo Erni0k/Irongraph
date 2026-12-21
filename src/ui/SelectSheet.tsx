@@ -1,14 +1,12 @@
 import { Check } from 'lucide-react-native';
-import type { ReactNode } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import Animated, { SlideInDown } from 'react-native-reanimated';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { StyleSheet, View } from 'react-native';
 
 import { t } from '@/i18n';
 
 import { Button } from './Button';
+import { Sheet, SheetRow } from './Sheet';
 import { Text } from './Text';
-import { colors, layout, radii, spacing } from './theme';
+import { colors, layout, spacing } from './theme';
 
 /** One choice in a sheet. A `null` value stands for "none", e.g. no equipment. */
 export type SelectOption<V extends string | null> = {
@@ -16,54 +14,6 @@ export type SelectOption<V extends string | null> = {
   label: string;
   hint?: string;
 };
-
-const sheetEntering = SlideInDown.springify().damping(20).stiffness(220);
-
-type SheetFrameProps = {
-  visible: boolean;
-  title: string;
-  onClose: () => void;
-  /** Extra header button left of Done, e.g. Clear. */
-  headerAction?: ReactNode;
-  children: ReactNode;
-};
-
-/** Modal bottom sheet with a backdrop, a title row with Done, and scrolling content. */
-function SheetFrame({ visible, title, onClose, headerAction, children }: SheetFrameProps) {
-  const insets = useSafeAreaInsets();
-  return (
-    <Modal
-      visible={visible}
-      transparent
-      animationType="fade"
-      statusBarTranslucent
-      navigationBarTranslucent
-      onRequestClose={onClose}
-    >
-      <View style={styles.root}>
-        <Pressable
-          style={styles.backdrop}
-          onPress={onClose}
-          accessibilityRole="button"
-          accessibilityLabel={t('common.done')}
-        />
-        <Animated.View
-          entering={sheetEntering}
-          style={[styles.sheet, { paddingBottom: insets.bottom + spacing.lg }]}
-        >
-          <View style={styles.header}>
-            <Text variant="headline" accessibilityRole="header" style={styles.title}>
-              {title}
-            </Text>
-            {headerAction}
-            <Button label={t('common.done')} variant="surface" onPress={onClose} />
-          </View>
-          <ScrollView contentContainerStyle={styles.options}>{children}</ScrollView>
-        </Animated.View>
-      </View>
-    </Modal>
-  );
-}
 
 const optionKey = (value: string | null) => value ?? '';
 
@@ -93,7 +43,7 @@ export function SingleSelectSheet<V extends string | null>({
     onClose();
   };
   return (
-    <SheetFrame visible={visible} title={title} onClose={onClose}>
+    <Sheet visible={visible} title={title} onClose={onClose}>
       {options.map((option) => (
         <OptionRow
           key={optionKey(option.value)}
@@ -103,7 +53,7 @@ export function SingleSelectSheet<V extends string | null>({
           onPress={() => pick(option.value)}
         />
       ))}
-    </SheetFrame>
+    </Sheet>
   );
 }
 
@@ -131,7 +81,7 @@ export function MultiSelectSheet<T extends string>({
       selected.includes(value) ? selected.filter((item) => item !== value) : [...selected, value],
     );
   return (
-    <SheetFrame
+    <Sheet
       visible={visible}
       title={title}
       onClose={onClose}
@@ -153,7 +103,7 @@ export function MultiSelectSheet<T extends string>({
           onPress={() => toggle(option.value)}
         />
       ))}
-    </SheetFrame>
+    </Sheet>
   );
 }
 
@@ -166,11 +116,10 @@ type OptionRowProps = {
 
 function OptionRow({ option, selected, role, onPress }: OptionRowProps) {
   return (
-    <Pressable
+    <SheetRow
       onPress={onPress}
       accessibilityRole={role}
       accessibilityState={role === 'checkbox' ? { checked: selected } : { selected }}
-      style={({ pressed }) => [styles.option, pressed && styles.optionPressed]}
     >
       <View style={styles.optionText}>
         <Text variant="body" tone={selected ? 'primary' : 'secondary'}>
@@ -189,53 +138,11 @@ function OptionRow({ option, selected, role, onPress }: OptionRowProps) {
           strokeWidth={layout.iconStrokeWidth}
         />
       ) : null}
-    </Pressable>
+    </SheetRow>
   );
 }
 
 const styles = StyleSheet.create({
-  root: {
-    flex: 1,
-    justifyContent: 'flex-end',
-  },
-  backdrop: {
-    ...StyleSheet.absoluteFill,
-    backgroundColor: colors.scrim,
-  },
-  sheet: {
-    maxHeight: '80%',
-    paddingTop: spacing.lg,
-    paddingHorizontal: layout.screenPadding,
-    gap: spacing.md,
-    borderTopLeftRadius: radii.xl,
-    borderTopRightRadius: radii.xl,
-    borderWidth: layout.hairline,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-  },
-  title: {
-    flex: 1,
-  },
-  options: {
-    paddingBottom: spacing.sm,
-  },
-  option: {
-    minHeight: layout.controlHeight,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    borderRadius: radii.sm,
-  },
-  optionPressed: {
-    backgroundColor: colors.surfacePressed,
-  },
   optionText: {
     flex: 1,
     gap: spacing.xxs,

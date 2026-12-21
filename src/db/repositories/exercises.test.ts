@@ -1,5 +1,5 @@
 import { exercises } from '../schema';
-import { makeExercise } from '../testing/fixtures';
+import { makeExercise, makePlannedExercise } from '../testing/fixtures';
 import { createTestContext, TEST_START_TIME, type TestContext } from '../testing/testDatabase';
 import {
   createCustomExercise,
@@ -156,7 +156,7 @@ describe('deleteExercise', () => {
 
   it('archives a custom exercise that is part of a plan', () => {
     const exercise = makeExercise(ctx, 'Cable Fly');
-    createPlan(ctx, { name: 'Push', exercises: [{ exerciseId: exercise.id, sets: [] }] });
+    createPlan(ctx, { name: 'Push', exercises: [makePlannedExercise(exercise.id)] });
     expect(deleteExercise(ctx, exercise.id)).toBe('archived');
   });
 

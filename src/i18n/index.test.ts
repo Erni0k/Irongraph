@@ -1,5 +1,11 @@
 import { t, tCount } from './index';
-import { exerciseTypeLabel, muscleLabel, muscleList } from './labels';
+import {
+  exerciseTypeLabel,
+  muscleLabel,
+  muscleList,
+  relativeDayText,
+  setLabelText,
+} from './labels';
 
 describe('t', () => {
   it('returns the string for a key', () => {
@@ -29,5 +35,15 @@ describe('labels', () => {
   it('joins muscles or falls back to the empty text', () => {
     expect(muscleList(['chest', 'triceps'], '-')).toBe('Chest, Triceps');
     expect(muscleList([], '-')).toBe('-');
+  });
+});
+
+describe('plan labels', () => {
+  it('names set labels and relative days', () => {
+    expect(setLabelText({ kind: 'number', number: 2 })).toBe('2');
+    expect(setLabelText({ kind: 'type', type: 'warmup' })).toBe('W');
+    expect(relativeDayText({ unit: 'yesterday' })).toBe('yesterday');
+    expect(relativeDayText({ unit: 'weeks', count: 1 })).toBe('1 week ago');
+    expect(relativeDayText({ unit: 'days', count: 3 })).toBe('3 days ago');
   });
 });

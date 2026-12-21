@@ -1,12 +1,12 @@
-import { Redirect, useLocalSearchParams, usePreventRemove, useRouter } from 'expo-router';
+import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Alert, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { data } from '@/db/client';
 import { createCustomExercise, updateExercise } from '@/db/repositories/exercises';
 import { t } from '@/i18n';
+import { nameErrorText } from '@/i18n/labels';
 import {
-  MAX_EXERCISE_NAME_LENGTH,
   sameExerciseDraft,
   toExerciseDraft,
   validateExerciseDraft,
@@ -25,6 +25,7 @@ import {
   SingleSelectField,
   Text,
   TextField,
+  useDiscardGuard,
 } from '@/ui';
 import { spacing } from '@/ui/theme';
 
@@ -91,34 +92,15 @@ type ExerciseFormProps = {
   onSaved: (exerciseId: string) => void;
 };
 
-const errorText = (error: ExerciseDraftError) =>
-  error === 'nameRequired'
-    ? t('exerciseForm.nameRequired')
-    : t('exerciseForm.nameTooLong', { max: MAX_EXERCISE_NAME_LENGTH });
-
 function ExerciseForm({ title, initial, save, onSaved }: ExerciseFormProps) {
   // The starting point for "unsaved changes"; later updates of `initial` must not move it.
   const [start] = useState(initial);
   const [draft, setDraft] = useState(initial);
   const [error, setError] = useState<ExerciseDraftError | null>(null);
 
-  // Set once the form is saved or discarded, so leaving is no longer blocked.
-  const [leaving, setLeaving] = useState(false);
-  const allowLeaving = usePreventRemove(
-    !leaving && !sameExerciseDraft(draft, start),
-    ({ repeat }) => {
-      Alert.alert(t('exerciseForm.discardTitle'), t('exerciseForm.discardMessage'), [
-        { text: t('common.cancel'), style: 'cancel' },
-        {
-          text: t('exerciseForm.discard'),
-          style: 'destructive',
-          onPress: () => {
-            setLeaving(true);
-            repeat();
-          },
-        },
-      ]);
-    },
+  const releaseGuard = useDiscardGuard(
+    !sameExerciseDraft(draft, start),
+    t('exerciseForm.discardMessage'),
   );
 
   const update = (patch: Partial<ExerciseDraft>) =>
@@ -132,8 +114,7 @@ function ExerciseForm({ title, initial, save, onSaved }: ExerciseFormProps) {
     }
     const exerciseId = await save(result.value);
     if (exerciseId !== null) {
-      setLeaving(true);
-      allowLeaving();
+      releaseGuard();
       onSaved(exerciseId);
     }
   };
@@ -164,7 +145,7 @@ function ExerciseForm({ title, initial, save, onSaved }: ExerciseFormProps) {
         />
         {error !== null ? (
           <Text variant="caption" tone="accent" accessibilityLiveRegion="polite">
-            {errorText(error)}
+            {nameErrorText(error, 'exercise')}
           </Text>
         ) : null}
       </View>
