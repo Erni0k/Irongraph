@@ -32,10 +32,8 @@ export function MonthCalendar({
   const months = Array.from({ length: lastMonth - firstMonth + 1 }, (_, i) => firstMonth + i);
 
   const goTo = (next: Month) => {
-    if (next >= firstMonth && next <= lastMonth) {
-      setChosen(next);
-      pager.current?.scrollToIndex({ index: next - firstMonth });
-    }
+    setChosen(next);
+    pager.current?.scrollToIndex({ index: next - firstMonth });
   };
 
   return (
@@ -45,6 +43,7 @@ export function MonthCalendar({
           icon={ChevronLeft}
           accessibilityLabel={t('history.previousMonth')}
           onPress={() => goTo(month - 1)}
+          disabled={month === firstMonth}
         />
         <Text variant="headline" accessibilityLiveRegion="polite">
           {monthText(month)}
@@ -53,6 +52,7 @@ export function MonthCalendar({
           icon={ChevronRight}
           accessibilityLabel={t('history.nextMonth')}
           onPress={() => goTo(month + 1)}
+          disabled={month === lastMonth}
         />
       </View>
       <View style={styles.weekdays} importantForAccessibility="no-hide-descendants">
