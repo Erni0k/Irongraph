@@ -22,23 +22,28 @@ type ActionSheetProps = {
 export function ActionSheet({ visible, title, actions, onClose }: ActionSheetProps) {
   return (
     <Sheet visible={visible} title={title} onClose={onClose}>
-      {actions.map(({ key, label, icon: Icon, onPress }) => (
-        <SheetRow
-          key={key}
-          accessibilityRole="button"
-          onPress={() => {
-            onClose();
-            onPress();
-          }}
-        >
-          <Icon
-            color={colors.textPrimary}
-            size={layout.iconSize}
-            strokeWidth={layout.iconStrokeWidth}
-          />
-          <Text variant="body">{label}</Text>
-        </SheetRow>
-      ))}
+      <ActionRows actions={actions} onClose={onClose} />
     </Sheet>
   );
+}
+
+/** Rows of actions, for a menu of their own or below the options of another sheet. */
+export function ActionRows({ actions, onClose }: Pick<ActionSheetProps, 'actions' | 'onClose'>) {
+  return actions.map(({ key, label, icon: Icon, onPress }) => (
+    <SheetRow
+      key={key}
+      accessibilityRole="button"
+      onPress={() => {
+        onClose();
+        onPress();
+      }}
+    >
+      <Icon
+        color={colors.textPrimary}
+        size={layout.iconSize}
+        strokeWidth={layout.iconStrokeWidth}
+      />
+      <Text variant="body">{label}</Text>
+    </SheetRow>
+  ));
 }

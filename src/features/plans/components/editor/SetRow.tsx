@@ -1,30 +1,23 @@
 import { X } from 'lucide-react-native';
-import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { fieldTitle } from '@/features/sets/format';
+import { SetFieldInput } from '@/features/sets/SetFieldInput';
+import { SET_LABEL_WIDTH, SetLabelButton } from '@/features/sets/SetLabelButton';
 import { t } from '@/i18n';
-import { setLabelText, setTypeLabel } from '@/i18n/labels';
-import { SET_TYPES, type SetType } from '@/lib/exerciseCatalog';
+import { setLabelText } from '@/i18n/labels';
 import type { PlannedSet } from '@/lib/planContent';
 import type { DraftSet } from '@/lib/planDraft';
 import type { SetLabel } from '@/lib/setLabels';
-import { TARGETS, type TargetContext, type TargetField } from '@/lib/setTargets';
-import { SingleSelectSheet, Text, type SelectOption } from '@/ui';
+import { TARGET_COLUMNS, type FieldContext, type MeasureField } from '@/lib/setFields';
+import { Text } from '@/ui';
 import { colors, layout, opacities, spacing } from '@/ui/theme';
-
-import { targetTitle } from '../../format';
-import { TargetInput } from './TargetInput';
 
 const REMOVE_ICON_SIZE = 18;
 
-const setTypeOptions: SelectOption<SetType>[] = SET_TYPES.map((value) => ({
-  value,
-  label: setTypeLabel(value),
-}));
-
 type TargetLayout = {
-  fields: readonly TargetField[];
-  context: TargetContext;
+  fields: readonly MeasureField[];
+  context: FieldContext;
 };
 
 /** Titles above the set rows, lined up with their columns. */
@@ -32,11 +25,11 @@ export function SetColumnHeader({ fields, context }: TargetLayout) {
   return (
     <View style={styles.row} importantForAccessibility="no-hide-descendants">
       <Text variant="label" tone="tertiary" style={[styles.label, styles.title]}>
-        {t('planEditor.columnSet')}
+        {t('set.column')}
       </Text>
       {fields.map((field) => (
         <Text key={field} variant="label" tone="tertiary" style={[styles.input, styles.title]}>
-          {targetTitle(field, context)}
+          {fieldTitle(field, context)}
         </Text>
       ))}
       <View style={styles.remove} />
@@ -53,30 +46,23 @@ type SetRowProps = TargetLayout & {
 
 /** A planned set: its label (tap to change the type), one input per target, remove. */
 export function SetRow({ set, label, fields, context, onChange, onRemove }: SetRowProps) {
-  const [choosingType, setChoosingType] = useState(false);
   const labelText = setLabelText(label);
   return (
     <View style={styles.row}>
-      <Pressable
-        onPress={() => setChoosingType(true)}
-        accessibilityRole="button"
-        accessibilityLabel={t('planEditor.changeSetType', { label: labelText })}
-        hitSlop={spacing.xs}
-        style={({ pressed }) => [styles.label, pressed && styles.pressed]}
-      >
-        <Text variant="callout" tone={label.kind === 'type' ? 'primary' : 'secondary'}>
-          {labelText}
-        </Text>
-      </Pressable>
+      <SetLabelButton
+        label={label}
+        setType={set.setType}
+        onChangeType={(setType) => onChange({ setType })}
+      />
       {fields.map((field) => {
-        const { column } = TARGETS[field];
+        const column = TARGET_COLUMNS[field];
         return (
-          <TargetInput
+          <SetFieldInput
             key={field}
             field={field}
             value={set[column]}
             context={context}
-            accessibilityLabel={`${labelText} ${targetTitle(field, context)}`}
+            accessibilityLabel={`${labelText} ${fieldTitle(field, context)}`}
             onChange={(value) => onChange({ [column]: value })}
           />
         );
@@ -84,7 +70,7 @@ export function SetRow({ set, label, fields, context, onChange, onRemove }: SetR
       <Pressable
         onPress={onRemove}
         accessibilityRole="button"
-        accessibilityLabel={t('planEditor.removeSet', { label: labelText })}
+        accessibilityLabel={t('set.remove', { label: labelText })}
         hitSlop={spacing.xs}
         style={({ pressed }) => [styles.remove, pressed && styles.pressed]}
       >
@@ -94,14 +80,6 @@ export function SetRow({ set, label, fields, context, onChange, onRemove }: SetR
           strokeWidth={layout.iconStrokeWidth}
         />
       </Pressable>
-      <SingleSelectSheet
-        visible={choosingType}
-        title={t('planEditor.setType')}
-        options={setTypeOptions}
-        selected={set.setType}
-        onSelect={(setType) => onChange({ setType })}
-        onClose={() => setChoosingType(false)}
-      />
     </View>
   );
 }
@@ -113,16 +91,12 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   label: {
-    width: layout.iconButtonSize,
-    minHeight: layout.chipHeight,
-    alignItems: 'center',
-    justifyContent: 'center',
+    width: SET_LABEL_WIDTH,
   },
   input: {
     flex: 1,
   },
   title: {
-    minHeight: 0,
     textAlign: 'center',
   },
   remove: {

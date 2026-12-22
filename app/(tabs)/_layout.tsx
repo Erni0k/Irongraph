@@ -4,13 +4,14 @@ import { CalendarDays, ChartColumn, ClipboardList, LayoutGrid } from 'lucide-rea
 import { TabBar } from '@/features/navigation/TabBar';
 import { tabOptions } from '@/features/navigation/tabOptions';
 import { TabSceneInsets } from '@/features/navigation/TabSceneInsets';
+import { FloatingWorkoutBar } from '@/features/workout/FloatingWorkoutBar';
 
 export default function TabsLayout() {
   return (
     <Tabs
       screenOptions={{ headerShown: false }}
       screenLayout={({ children }) => <TabSceneInsets>{children}</TabSceneInsets>}
-      tabBar={(props) => <TabBar {...props} />}
+      tabBar={(props) => <TabBar {...props} accessory={<FloatingWorkoutBar />} />}
     >
       <Tabs.Screen name="index" options={tabOptions('tabs.dashboard', LayoutGrid)} />
       <Tabs.Screen name="plans" options={tabOptions('tabs.plans', ClipboardList)} />

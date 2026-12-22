@@ -1,5 +1,5 @@
 import type { SetType } from './exerciseCatalog';
-import type { SetTargets } from './setTargets';
+import type { SetTargets } from './setFields';
 
 /**
  * Plan content as stored (SPEC §5): the one model plan repositories write and the editor,
@@ -17,7 +17,7 @@ export type PlannedExercise = {
 
 // Every field of each shape, once: the pickers and the equality below all read these maps, and
 // a field added to the types fails to compile until it is listed here.
-const SET_FIELDS: Record<keyof PlannedSet, true> = {
+const PLANNED_SET_FIELDS: Record<keyof PlannedSet, true> = {
   setType: true,
   targetReps: true,
   targetWeightKg: true,
@@ -25,7 +25,7 @@ const SET_FIELDS: Record<keyof PlannedSet, true> = {
   targetDistanceM: true,
 };
 
-const EXERCISE_FIELDS: Record<Exclude<keyof PlannedExercise, 'sets'>, true> = {
+const PLANNED_EXERCISE_FIELDS: Record<Exclude<keyof PlannedExercise, 'sets'>, true> = {
   exerciseId: true,
   supersetGroup: true,
   restSeconds: true,
@@ -34,8 +34,8 @@ const EXERCISE_FIELDS: Record<Exclude<keyof PlannedExercise, 'sets'>, true> = {
 
 // Object.keys loses the key type; the maps above hold exactly these keys.
 const keysOf = <K extends string>(map: Record<K, true>) => Object.keys(map) as K[];
-const setKeys = keysOf(SET_FIELDS);
-const exerciseKeys = keysOf(EXERCISE_FIELDS);
+const setKeys = keysOf(PLANNED_SET_FIELDS);
+const exerciseKeys = keysOf(PLANNED_EXERCISE_FIELDS);
 
 function pick<T, K extends keyof T>(source: T, keys: readonly K[]): Pick<T, K> {
   // Object.fromEntries is untyped; it gets one entry per key of `Pick<T, K>`.
@@ -60,14 +60,15 @@ export const emptyPlannedSet = (): PlannedSet => ({
   targetDistanceM: null,
 });
 
-const sameSet = (a: PlannedSet, b: PlannedSet) => setKeys.every((key) => a[key] === b[key]);
+export const samePlannedSet = (a: PlannedSet, b: PlannedSet) =>
+  setKeys.every((key) => a[key] === b[key]);
 
 const sameExercise = (a: PlannedExercise, b: PlannedExercise) =>
   exerciseKeys.every((key) => a[key] === b[key]) &&
   a.sets.length === b.sets.length &&
   a.sets.every((set, index) => {
     const other = b.sets[index];
-    return other !== undefined && sameSet(set, other);
+    return other !== undefined && samePlannedSet(set, other);
   });
 
 /** Whether two lists hold the same plan content; extra fields such as editor keys do not count. */

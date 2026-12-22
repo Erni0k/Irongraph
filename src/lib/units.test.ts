@@ -4,6 +4,7 @@ import {
   formatWeight,
   KG_PER_LB,
   kmToMeters,
+  maskDurationInput,
   parseDecimalInput,
   parseDurationInput,
   weightFromKg,
@@ -99,5 +100,22 @@ describe('parseDurationInput', () => {
     expect(parseDurationInput('1:2:3:4')).toBeNull();
     expect(parseDurationInput('1.5')).toBeNull();
     expect(parseDurationInput('-30')).toBeNull();
+  });
+});
+
+describe('maskDurationInput', () => {
+  it('fills minutes and hours from the right', () => {
+    expect(maskDurationInput('9')).toBe('9');
+    expect(maskDurationInput('90')).toBe('90');
+    expect(maskDurationInput('130')).toBe('1:30');
+    expect(maskDurationInput('4500')).toBe('45:00');
+    expect(maskDurationInput('13000')).toBe('1:30:00');
+  });
+
+  it('re-masks its own output as digits are added or removed', () => {
+    expect(maskDurationInput('1:300')).toBe('13:00');
+    expect(maskDurationInput('1:3')).toBe('13');
+    expect(maskDurationInput('')).toBe('');
+    expect(maskDurationInput('0:05')).toBe('5');
   });
 });

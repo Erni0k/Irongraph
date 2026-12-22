@@ -130,6 +130,7 @@ describe('plans', () => {
   it('replaces the content in one go', () => {
     const plan = createPlan(ctx, { name: 'Legs', exercises: legDay() });
     const press = makeExercise(ctx, 'Leg Press');
+    ctx.advance(1000);
     replacePlanContent(ctx, plan.id, [
       makePlannedExercise(press.id, { sets: [{ targetReps: 15 }] }),
     ]);
@@ -137,6 +138,7 @@ describe('plans', () => {
     const detail = getPlanDetail(ctx.db, plan.id);
     expect(detail?.exercises.map((entry) => entry.exercise.name)).toEqual(['Leg Press']);
     expect(detail?.exercises[0]?.sets).toHaveLength(1);
+    expect(detail?.updatedAt).toBe(plan.updatedAt + 1000);
   });
 
   it('rolls back a failed content replacement', () => {

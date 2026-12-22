@@ -36,6 +36,7 @@ export function useFolder(id: string): Folder | null {
   return useLiveRead(() => getFolder(data.db, id), FOLDER_TABLES, [id]);
 }
 
-export function usePlanDetail(id: string): PlanDetail | null {
-  return useLiveRead(() => getPlanDetail(data.db, id), DETAIL_TABLES, [id]);
+/** A plan with its content; null when it does not exist, or for no plan at all. */
+export function usePlanDetail(id: string | null): PlanDetail | null {
+  return useLiveRead(() => (id === null ? null : getPlanDetail(data.db, id)), DETAIL_TABLES, [id]);
 }

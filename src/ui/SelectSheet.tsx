@@ -3,7 +3,9 @@ import { StyleSheet, View } from 'react-native';
 
 import { t } from '@/i18n';
 
+import { ActionRows, type SheetAction } from './ActionSheet';
 import { Button } from './Button';
+import { Divider } from './Divider';
 import { Sheet, SheetRow } from './Sheet';
 import { Text } from './Text';
 import { colors, layout, spacing } from './theme';
@@ -25,6 +27,8 @@ export type SingleSelectSheetProps<V extends string | null> = {
   /** Called with a different value than `selected`; picking the current one only closes. */
   onSelect: (value: V) => void;
   onClose: () => void;
+  /** Actions on the same thing, listed below the options. */
+  actions?: readonly SheetAction[];
 };
 
 /** One value: a tap picks it and closes the sheet. */
@@ -35,6 +39,7 @@ export function SingleSelectSheet<V extends string | null>({
   selected,
   onSelect,
   onClose,
+  actions = [],
 }: SingleSelectSheetProps<V>) {
   const pick = (value: V) => {
     if (value !== selected) {
@@ -53,6 +58,8 @@ export function SingleSelectSheet<V extends string | null>({
           onPress={() => pick(option.value)}
         />
       ))}
+      {actions.length > 0 ? <Divider /> : null}
+      <ActionRows actions={actions} onClose={onClose} />
     </Sheet>
   );
 }

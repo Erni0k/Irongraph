@@ -48,6 +48,8 @@ export function useLiveRead<T>(
   tables: readonly SQLiteTable[],
   deps: DependencyList,
 ): T {
+  // The compiler takes `read` for pure and would keep its first result for every later version.
+  'use no memo';
   const version = useTablesVersion(tables);
   const [snapshot, setSnapshot] = useState(() => ({ deps, version, value: read() }));
   // Re-read during render when the inputs or the data changed (React's "adjust state when a

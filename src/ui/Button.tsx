@@ -12,6 +12,8 @@ type ButtonProps = {
   variant?: ButtonVariant;
   icon?: LucideIcon;
   disabled?: boolean;
+  /** For labels that need more words when read aloud. */
+  accessibilityLabel?: string;
   style?: StyleProp<ViewStyle>;
 };
 
@@ -44,6 +46,7 @@ export function Button({
   variant = 'surface',
   icon: Icon,
   disabled = false,
+  accessibilityLabel,
   style,
 }: ButtonProps) {
   const { container, pressed: pressedStyle, content } = variants[variant];
@@ -52,6 +55,7 @@ export function Button({
       onPress={onPress}
       disabled={disabled}
       accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
       accessibilityState={{ disabled }}
       style={({ pressed }) => [
         styles.base,

@@ -6,39 +6,29 @@ import { StyleSheet, View } from 'react-native';
 import { data } from '@/db/client';
 import { createPlan, savePlanEdits } from '@/db/repositories/plans';
 import { ExercisePicker } from '@/features/exercises/ExercisePicker';
-import { useAllExercises } from '@/features/exercises/useExercises';
+import { useExerciseMap } from '@/features/exercises/useExercises';
+import { ExerciseReorderList } from '@/features/sets/ExerciseReorderList';
+import { supersetActions } from '@/features/sets/supersetActions';
 import { useSettings } from '@/features/settings/useSettings';
-import { t, tCount } from '@/i18n';
+import { t } from '@/i18n';
 import { nameErrorText } from '@/i18n/labels';
+import { moveExercise, removeExerciseAt } from '@/lib/exerciseOrder';
 import type { NameError } from '@/lib/names';
 import {
   addExercises,
   createKeySource,
   EMPTY_PLAN_DRAFT,
-  linkedWithNext,
-  linkWithNext,
-  moveExercise,
-  removeExercise,
   samePlanDraft,
   toPlanDraft,
-  unlinkFromSuperset,
   updateExerciseAt,
+  updateExercises,
   validatePlanDraft,
   type KeySource,
   type PlanDraft,
   type ValidPlan,
 } from '@/lib/planDraft';
-import {
-  BackButton,
-  Button,
-  DraggableList,
-  NotFoundScreen,
-  Screen,
-  Text,
-  TextField,
-  useDiscardGuard,
-} from '@/ui';
-import { layout, spacing } from '@/ui/theme';
+import { BackButton, Button, NotFoundScreen, Screen, Text, TextField, useDiscardGuard } from '@/ui';
+import { spacing } from '@/ui/theme';
 
 import { ExerciseEditorCard } from './components/editor/ExerciseEditorCard';
 import { usePlanDetail } from './usePlans';
@@ -98,7 +88,7 @@ function PlanEditor({ title, initial, save, onSaved }: PlanEditorProps) {
   const [picking, setPicking] = useState(false);
   const [reordering, setReordering] = useState(false);
   const settings = useSettings();
-  const exercises = new Map(useAllExercises().map((exercise) => [exercise.id, exercise]));
+  const exercises = useExerciseMap();
 
   const releaseGuard = useDiscardGuard(
     !samePlanDraft(draft, start),
@@ -116,7 +106,8 @@ function PlanEditor({ title, initial, save, onSaved }: PlanEditorProps) {
     onSaved(planId);
   };
 
-  const exerciseName = (exerciseId: string) => exercises.get(exerciseId)?.name ?? '';
+  const editExercises = (update: Parameters<typeof updateExercises>[1]) =>
+    setDraft((current) => updateExercises(current, update));
 
   return (
     <Screen title={title} leading={<BackButton />}>
@@ -162,7 +153,7 @@ function PlanEditor({ title, initial, save, onSaved }: PlanEditorProps) {
         </Text>
         {draft.exercises.length > 1 ? (
           <Button
-            label={reordering ? t('planEditor.reorderDone') : t('planEditor.reorder')}
+            label={reordering ? t('common.done') : t('exerciseList.reorder')}
             variant="plain"
             onPress={() => setReordering((current) => !current)}
           />
@@ -174,24 +165,11 @@ function PlanEditor({ title, initial, save, onSaved }: PlanEditorProps) {
           {t('planEditor.noExercises')}
         </Text>
       ) : reordering ? (
-        <DraggableList
-          items={draft.exercises}
+        <ExerciseReorderList
+          entries={draft.exercises}
           keyOf={(entry) => entry.key}
-          rowHeight={layout.listRowHeight}
-          handleLabel={(entry) =>
-            t('planEditor.dragHandle', { name: exerciseName(entry.exerciseId) })
-          }
-          onMove={(from, to) => setDraft((current) => moveExercise(current, from, to))}
-          renderItem={(entry) => (
-            <View style={styles.reorderRow}>
-              <Text variant="body" numberOfLines={1}>
-                {exerciseName(entry.exerciseId)}
-              </Text>
-              <Text variant="caption" tone="secondary">
-                {tCount('plan.sets', entry.sets.length)}
-              </Text>
-            </View>
-          )}
+          exercises={exercises}
+          onMove={(from, to) => editExercises((current) => moveExercise(current, from, to))}
         />
       ) : (
         draft.exercises.map((entry, index) => {
@@ -207,19 +185,15 @@ function PlanEditor({ title, initial, save, onSaved }: PlanEditorProps) {
               fallbackRest={exercise.restSeconds ?? settings.defaultRestSeconds}
               newKey={newKey}
               onChange={(update) => setDraft((current) => updateExerciseAt(current, index, update))}
-              canLinkNext={
-                index < draft.exercises.length - 1 && !linkedWithNext(draft.exercises, index)
-              }
-              onLinkNext={() => setDraft((current) => linkWithNext(current, index))}
-              onUnlink={() => setDraft((current) => unlinkFromSuperset(current, index))}
-              onRemove={() => setDraft((current) => removeExercise(current, index))}
+              supersetActions={supersetActions(draft.exercises, index, editExercises)}
+              onRemove={() => editExercises((current) => removeExerciseAt(current, index))}
             />
           );
         })
       )}
 
       {!reordering ? (
-        <Button label={t('planEditor.addExercises')} icon={Plus} onPress={() => setPicking(true)} />
+        <Button label={t('exerciseList.add')} icon={Plus} onPress={() => setPicking(true)} />
       ) : null}
       <Button label={t('common.save')} variant="solid" onPress={submit} />
 
@@ -246,8 +220,5 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     flex: 1,
-  },
-  reorderRow: {
-    gap: spacing.xxs,
   },
 });

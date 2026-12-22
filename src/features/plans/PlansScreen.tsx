@@ -1,11 +1,14 @@
 import { useRouter } from 'expo-router';
 import { ClipboardList, FolderPlus, Plus } from 'lucide-react-native';
 import { useState } from 'react';
+import { StyleSheet } from 'react-native';
 
 import { data } from '@/db/client';
 import { createFolder } from '@/db/repositories/folders';
+import { useStartWorkout } from '@/features/workout/useStartWorkout';
 import { t } from '@/i18n';
 import { ActionSheet, Button, EmptyState, IconButton, Screen } from '@/ui';
+import { layout, spacing } from '@/ui/theme';
 
 import { FolderNameDialog } from './components/FolderNameDialog';
 import { PlanGrid } from './components/PlanGrid';
@@ -14,6 +17,7 @@ import { useFolders, usePlansIn } from './usePlans';
 /** Folders and loose plans on one grid, with "+" for a new plan or folder (SPEC §5). */
 export function PlansScreen() {
   const router = useRouter();
+  const startWorkout = useStartWorkout();
   const folders = useFolders();
   const loosePlans = usePlansIn(null);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -25,11 +29,18 @@ export function PlansScreen() {
     <Screen
       title={t('plans.title')}
       actions={
-        <IconButton
-          icon={Plus}
-          accessibilityLabel={t('plans.create')}
-          onPress={() => setMenuOpen(true)}
-        />
+        <>
+          <Button
+            label={t('workout.empty')}
+            onPress={() => startWorkout({ name: t('workout.defaultName'), planId: null })}
+            style={styles.start}
+          />
+          <IconButton
+            icon={Plus}
+            accessibilityLabel={t('plans.create')}
+            onPress={() => setMenuOpen(true)}
+          />
+        </>
       }
     >
       {folders.length === 0 && loosePlans.length === 0 ? (
@@ -69,3 +80,11 @@ export function PlansScreen() {
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  // As tall as the round button next to it, and narrow enough to leave room for the title.
+  start: {
+    minHeight: layout.iconButtonSize,
+    paddingHorizontal: spacing.lg,
+  },
+});

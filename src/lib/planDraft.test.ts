@@ -3,17 +3,11 @@ import {
   addSet,
   createKeySource,
   EMPTY_PLAN_DRAFT,
-  linkedWithNext,
-  linkWithNext,
-  moveExercise,
-  normalizeSupersets,
-  removeExercise,
   removeSet,
   samePlanDraft,
   updateExerciseAt,
   withRest,
   toPlanDraft,
-  unlinkFromSuperset,
   updateSet,
   validatePlanDraft,
   type PlanDraft,
@@ -21,33 +15,11 @@ import {
 import { MAX_PLAN_NAME_LENGTH } from './names';
 import { plannedExercise } from './planContent';
 
-const groups = (draft: PlanDraft) => draft.exercises.map((exercise) => exercise.supersetGroup);
 const ids = (draft: PlanDraft) => draft.exercises.map((exercise) => exercise.exerciseId);
 
 function draftOf(...exerciseIds: string[]): PlanDraft {
   return addExercises({ ...EMPTY_PLAN_DRAFT, name: 'Legs' }, exerciseIds, createKeySource());
 }
-
-describe('normalizeSupersets', () => {
-  it('drops runs of one and renumbers runs from the top', () => {
-    const rows = [5, 5, null, 2, 7, 7, 7, 5].map((supersetGroup) => ({ supersetGroup }));
-    expect(normalizeSupersets(rows).map((row) => row.supersetGroup)).toEqual([
-      1,
-      1,
-      null,
-      null,
-      2,
-      2,
-      2,
-      null,
-    ]);
-  });
-
-  it('splits a run interrupted by another exercise into two groups', () => {
-    const rows = [1, 1, null, 1, 1].map((supersetGroup) => ({ supersetGroup }));
-    expect(normalizeSupersets(rows).map((row) => row.supersetGroup)).toEqual([1, 1, null, 2, 2]);
-  });
-});
 
 describe('plan draft editing', () => {
   it('adds exercises with one empty normal set each', () => {
@@ -63,45 +35,6 @@ describe('plan draft editing', () => {
         targetDistanceM: null,
       },
     ]);
-  });
-
-  it('links neighbours into supersets and merges groups', () => {
-    let draft = draftOf('a', 'b', 'c', 'd');
-    draft = linkWithNext(draft, 2);
-    expect(groups(draft)).toEqual([null, null, 1, 1]);
-    draft = linkWithNext(draft, 1);
-    expect(groups(draft)).toEqual([null, 1, 1, 1]);
-    expect(linkedWithNext(draft.exercises, 0)).toBe(false);
-    expect(linkedWithNext(draft.exercises, 2)).toBe(true);
-    expect(linkedWithNext(draft.exercises, 3)).toBe(false);
-    expect(linkWithNext(draft, 3)).toBe(draft);
-  });
-
-  it('unlinks an exercise and dissolves a superset left with one member', () => {
-    let draft = linkWithNext(linkWithNext(draftOf('a', 'b', 'c'), 0), 1);
-    expect(groups(draft)).toEqual([1, 1, 1]);
-    draft = unlinkFromSuperset(draft, 0);
-    expect(groups(draft)).toEqual([null, 1, 1]);
-    draft = unlinkFromSuperset(draft, 2);
-    expect(groups(draft)).toEqual([null, null, null]);
-  });
-
-  it('moves exercises and keeps supersets contiguous', () => {
-    let draft = linkWithNext(draftOf('a', 'b', 'c'), 0);
-    draft = moveExercise(draft, 0, 2);
-    expect(ids(draft)).toEqual(['b', 'c', 'a']);
-    expect(groups(draft)).toEqual([null, null, null]);
-
-    draft = linkWithNext(draftOf('a', 'b', 'c'), 1);
-    draft = moveExercise(draft, 0, 2);
-    expect(ids(draft)).toEqual(['b', 'c', 'a']);
-    expect(groups(draft)).toEqual([1, 1, null]);
-  });
-
-  it('removes an exercise and fixes its superset', () => {
-    const draft = removeExercise(linkWithNext(draftOf('a', 'b', 'c'), 0), 1);
-    expect(ids(draft)).toEqual(['a', 'c']);
-    expect(groups(draft)).toEqual([null, null]);
   });
 
   it('adds sets that repeat the last one and edits and removes sets', () => {

@@ -1,8 +1,9 @@
-import { Ellipsis, Link2, Plus, Trash2, Unlink2 } from 'lucide-react-native';
+import { Ellipsis, Plus, Trash2 } from 'lucide-react-native';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import type { Exercise } from '@/db/repositories/exercises';
+import { SupersetBadge } from '@/features/sets/SupersetBadge';
 import { t } from '@/i18n';
 import {
   addSet,
@@ -13,12 +14,11 @@ import {
   type KeySource,
 } from '@/lib/planDraft';
 import { labelSets } from '@/lib/setLabels';
-import { isSignedWeight, targetFields } from '@/lib/setTargets';
+import { fieldContext, measureFields } from '@/lib/setFields';
 import type { WeightUnit } from '@/lib/units';
 import { ActionSheet, Button, Card, IconButton, Text, type SheetAction } from '@/ui';
 import { spacing } from '@/ui/theme';
 
-import { SupersetBadge } from '../SupersetBadge';
 import { RestRow } from './RestRow';
 import { SetColumnHeader, SetRow } from './SetRow';
 
@@ -31,10 +31,8 @@ type ExerciseEditorCardProps = {
   newKey: KeySource;
   /** Changes to this exercise alone: its rest and sets. */
   onChange: (update: (exercise: DraftExercise) => DraftExercise) => void;
-  /** Whether an exercise follows that is not in this exercise's superset yet. */
-  canLinkNext: boolean;
-  onLinkNext: () => void;
-  onUnlink: () => void;
+  /** Menu entries that depend on the neighbours, see `supersetActions`. */
+  supersetActions: readonly SheetAction[];
   onRemove: () => void;
 };
 
@@ -46,40 +44,19 @@ export function ExerciseEditorCard({
   fallbackRest,
   newKey,
   onChange,
-  canLinkNext,
-  onLinkNext,
-  onUnlink,
+  supersetActions,
   onRemove,
 }: ExerciseEditorCardProps) {
   const [menuOpen, setMenuOpen] = useState(false);
-  const fields = targetFields(exercise.type);
-  const context = { unit, signedWeight: isSignedWeight(exercise.type) };
+  const fields = measureFields(exercise.type);
+  const context = fieldContext(exercise.type, unit);
   const labelled = labelSets(entry.sets);
 
   const actions: SheetAction[] = [
-    ...(canLinkNext
-      ? [
-          {
-            key: 'link',
-            label: t('planEditor.linkNext'),
-            icon: Link2,
-            onPress: onLinkNext,
-          },
-        ]
-      : []),
-    ...(entry.supersetGroup !== null
-      ? [
-          {
-            key: 'unlink',
-            label: t('planEditor.unlink'),
-            icon: Unlink2,
-            onPress: onUnlink,
-          },
-        ]
-      : []),
+    ...supersetActions,
     {
       key: 'remove',
-      label: t('planEditor.removeExercise'),
+      label: t('exerciseList.remove'),
       icon: Trash2,
       onPress: onRemove,
     },
@@ -94,7 +71,7 @@ export function ExerciseEditorCard({
         </Text>
         <IconButton
           icon={Ellipsis}
-          accessibilityLabel={t('planEditor.exerciseActions', { name: exercise.name })}
+          accessibilityLabel={t('exerciseList.actions', { name: exercise.name })}
           onPress={() => setMenuOpen(true)}
         />
       </View>
@@ -116,7 +93,7 @@ export function ExerciseEditorCard({
         />
       ))}
       <Button
-        label={t('planEditor.addSet')}
+        label={t('set.add')}
         icon={Plus}
         variant="plain"
         onPress={() => onChange((current) => addSet(current, newKey))}

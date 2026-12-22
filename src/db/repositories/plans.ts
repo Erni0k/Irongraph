@@ -164,6 +164,7 @@ export function replacePlanContent(
   inTransaction(ctx, (tx) => {
     tx.db.delete(planExercises).where(eq(planExercises.planId, planId)).run();
     insertContent(tx, planId, content);
+    tx.db.update(plans).set({ updatedAt: tx.now() }).where(eq(plans.id, planId)).run();
   });
 }
 

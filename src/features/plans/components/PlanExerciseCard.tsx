@@ -2,6 +2,8 @@ import { useRouter } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import type { PlanDetail } from '@/db/repositories/plans';
+import { setTargetsText } from '@/features/sets/format';
+import { SupersetBadge } from '@/features/sets/SupersetBadge';
 import { t } from '@/i18n';
 import { setLabelText } from '@/i18n/labels';
 import { formatElapsed } from '@/lib/duration';
@@ -9,9 +11,6 @@ import { labelSets } from '@/lib/setLabels';
 import type { WeightUnit } from '@/lib/units';
 import { Card, Text } from '@/ui';
 import { opacities, spacing } from '@/ui/theme';
-
-import { setTargetsText } from '../format';
-import { SupersetBadge } from './SupersetBadge';
 
 type PlanExerciseCardProps = {
   entry: PlanDetail['exercises'][number];

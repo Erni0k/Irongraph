@@ -21,6 +21,11 @@ export function useAllExercises(): Exercise[] {
   return useLiveRead(() => listExercises(data.db, { includeArchived: true }), EXERCISE_TABLES, []);
 }
 
+/** Every exercise by id, archived ones included: what plans and workouts refer to. Live. */
+export function useExerciseMap(): ReadonlyMap<string, Exercise> {
+  return new Map(useAllExercises().map((exercise) => [exercise.id, exercise]));
+}
+
 /** Unarchived exercises only, sorted by name; what pickers offer. Live. */
 export function useActiveExercises(): Exercise[] {
   return useLiveRead(() => listExercises(data.db), EXERCISE_TABLES, []);

@@ -16,7 +16,7 @@ export function SupersetBadge({ group }: { group: number | null }) {
     <View style={styles.badge}>
       <Link2 color={colors.textSecondary} size={ICON_SIZE} strokeWidth={layout.iconStrokeWidth} />
       <Text variant="label" tone="secondary">
-        {t('plan.superset', { number: group })}
+        {t('superset.label', { number: group })}
       </Text>
     </View>
   );

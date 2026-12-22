@@ -1,5 +1,5 @@
 import { X } from 'lucide-react-native';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Modal, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -19,10 +19,13 @@ import { NoMatchState } from './components/NoMatchState';
 import { useExerciseFilter } from './useExerciseFilter';
 import { useActiveExercises, useRecentExercises } from './useExercises';
 
-export type ExercisePickerProps = {
+type PickerModalProps = {
   visible: boolean;
   /** Called for the close button and Android back. The owner hides the picker. */
   onClose: () => void;
+};
+
+type ExercisePickerProps = PickerModalProps & {
   /**
    * The chosen exercise ids in the order they were tapped. The owner hides the picker; it
    * opens with nothing selected every time.
@@ -31,10 +34,40 @@ export type ExercisePickerProps = {
 };
 
 /**
- * Full-screen modal to choose exercises for a plan or workout: search, filters, recently
+ * Full-screen modal to choose exercises to add to a plan or workout: search, filters, recently
  * used exercises on top. Archived exercises are never offered.
  */
-export function ExercisePicker({ visible, onClose, onConfirm }: ExercisePickerProps) {
+export function ExercisePicker({ onConfirm, ...modal }: ExercisePickerProps) {
+  const insets = useSafeAreaInsets();
+  return (
+    <PickerModal {...modal} title={t('picker.addTitle')}>
+      <MultiPickerList onConfirm={onConfirm} bottomInset={insets.bottom} />
+    </PickerModal>
+  );
+}
+
+type ExerciseReplacePickerProps = PickerModalProps & {
+  /** The exercise tapped. The owner hides the picker. */
+  onPick: (exercise: Exercise) => void;
+};
+
+/** The same modal to choose the one exercise that takes another's place, with a single tap. */
+export function ExerciseReplacePicker({ onPick, ...modal }: ExerciseReplacePickerProps) {
+  const insets = useSafeAreaInsets();
+  return (
+    <PickerModal {...modal} title={t('picker.replaceTitle')}>
+      <PickerList onPressExercise={onPick} bottomInset={insets.bottom} />
+    </PickerModal>
+  );
+}
+
+/** The modal around a list, which mounts anew each time it opens. */
+function PickerModal({
+  visible,
+  title,
+  onClose,
+  children,
+}: PickerModalProps & { title: string; children: ReactNode }) {
   return (
     <Modal
       visible={visible}
@@ -43,40 +76,34 @@ export function ExercisePicker({ visible, onClose, onConfirm }: ExercisePickerPr
       navigationBarTranslucent
       onRequestClose={onClose}
     >
-      {visible ? <PickerContent onClose={onClose} onConfirm={onConfirm} /> : null}
+      {visible ? (
+        <ScreenFrame>
+          <View style={styles.header}>
+            <ScreenHeader
+              title={title}
+              leading={
+                <IconButton icon={X} accessibilityLabel={t('common.close')} onPress={onClose} />
+              }
+            />
+          </View>
+          <AfterFirstFrame fallback={<ExerciseListPlaceholder />}>{children}</AfterFirstFrame>
+        </ScreenFrame>
+      ) : null}
     </Modal>
   );
 }
 
-type PickerContentProps = Omit<ExercisePickerProps, 'visible'>;
-
-function PickerContent({ onClose, onConfirm }: PickerContentProps) {
-  const insets = useSafeAreaInsets();
-
-  return (
-    <ScreenFrame>
-      <View style={styles.header}>
-        <ScreenHeader
-          title={t('picker.title')}
-          leading={<IconButton icon={X} accessibilityLabel={t('common.close')} onPress={onClose} />}
-        />
-      </View>
-      <AfterFirstFrame fallback={<ExerciseListPlaceholder />}>
-        <PickerList onConfirm={onConfirm} bottomInset={insets.bottom} />
-      </AfterFirstFrame>
-    </ScreenFrame>
-  );
-}
-
-type PickerListProps = Pick<PickerContentProps, 'onConfirm'> & {
-  bottomInset: number;
+type PickerListProps = {
+  onPressExercise: (exercise: Exercise) => void;
+  selectedIds?: ReadonlySet<string>;
+  bottomInset?: number;
 };
 
-function PickerList({ onConfirm, bottomInset }: PickerListProps) {
+/** Searchable exercises with the recently used ones on top. */
+function PickerList({ onPressExercise, selectedIds, bottomInset }: PickerListProps) {
   const exercises = useActiveExercises();
   const recent = useRecentExercises();
   const search = useExerciseFilter(exercises);
-  const [selected, setSelected] = useState<string[]>([]);
 
   const items: ExerciseListItem[] =
     search.active || recent.length === 0
@@ -88,7 +115,25 @@ function PickerList({ onConfirm, bottomInset }: PickerListProps) {
           ...toListItems(search.results),
         ];
 
-  const onPressExercise = (exercise: Exercise) =>
+  return (
+    <ExerciseList
+      items={items}
+      onPressExercise={onPressExercise}
+      selectedIds={selectedIds}
+      header={<ExerciseFilterBar filter={search.filter} onChange={search.update} />}
+      empty={<NoMatchState onClearFilters={search.reset} />}
+      bottomInset={bottomInset}
+    />
+  );
+}
+
+type MultiPickerListProps = Pick<ExercisePickerProps, 'onConfirm'> & { bottomInset: number };
+
+/** The list with checkboxes, and a button that confirms the choice. */
+function MultiPickerList({ onConfirm, bottomInset }: MultiPickerListProps) {
+  const [selected, setSelected] = useState<string[]>([]);
+
+  const toggle = (exercise: Exercise) =>
     setSelected((current) =>
       current.includes(exercise.id)
         ? current.filter((id) => id !== exercise.id)
@@ -97,13 +142,7 @@ function PickerList({ onConfirm, bottomInset }: PickerListProps) {
 
   return (
     <View style={styles.list}>
-      <ExerciseList
-        items={items}
-        onPressExercise={onPressExercise}
-        selectedIds={new Set(selected)}
-        header={<ExerciseFilterBar filter={search.filter} onChange={search.update} />}
-        empty={<NoMatchState onClearFilters={search.reset} />}
-      />
+      <PickerList onPressExercise={toggle} selectedIds={new Set(selected)} />
       <View style={[styles.footer, { paddingBottom: bottomInset + spacing.md }]}>
         <Button
           label={t('picker.add', { count: selected.length })}

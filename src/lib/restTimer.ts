@@ -1,0 +1,75 @@
+import { isRecord } from './guards';
+import { isDone, type WorkoutContent } from './workoutContent';
+
+/**
+ * A running rest. It holds points in time, not a ticking counter: whoever shows it derives the
+ * remaining time from the clock, so it stays right in the background and after a restart, and
+ * an alarm can be set for `endsAt` directly. A rest that is over is simply one in the past.
+ */
+export type RestTimer = {
+  /** The set that started it; the rest lasts only while that set is done (see `restFor`). */
+  setId: string;
+  /** UTC ms. */
+  startedAt: number;
+  /** UTC ms. */
+  endsAt: number;
+};
+
+/** One tap on "+15s". */
+export const REST_EXTENSION_SECONDS = 15;
+
+/** Rest after a set: the plan's, else the exercise's, else the settings default (SPEC §6). */
+export function resolveRestSeconds(rests: {
+  plan: number | null;
+  exercise: number | null;
+  settings: number;
+}): number {
+  return rests.plan ?? rests.exercise ?? rests.settings;
+}
+
+/** A rest starting now, or null when the rest is zero: no timer. */
+export function startRest(setId: string, seconds: number, now: number): RestTimer | null {
+  return seconds > 0 ? { setId, startedAt: now, endsAt: now + seconds * 1000 } : null;
+}
+
+export function extendRest(rest: RestTimer, seconds: number): RestTimer {
+  return { ...rest, endsAt: rest.endsAt + seconds * 1000 };
+}
+
+/** The rest, unless the set that started it was unticked or removed. */
+export function restFor(content: WorkoutContent, rest: RestTimer | null): RestTimer | null {
+  const done = content.some(({ sets }) =>
+    sets.some((set) => set.id === rest?.setId && isDone(set)),
+  );
+  return done ? rest : null;
+}
+
+/** Whole seconds left, rounded up so the countdown shows 0:01 until the very end. */
+export function remainingRestSeconds(rest: RestTimer, now: number): number {
+  return Math.max(0, Math.ceil((rest.endsAt - now) / 1000));
+}
+
+/** The fraction of the rest that is left, from 1 down to 0. */
+export function restProgress(rest: RestTimer, now: number): number {
+  const left = (rest.endsAt - now) / (rest.endsAt - rest.startedAt);
+  return Math.min(Math.max(left, 0), 1);
+}
+
+/** Reads a stored rest; anything unreadable counts as no rest. */
+export function parseRestTimer(text: string | null): RestTimer | null {
+  let value: unknown;
+  try {
+    value = JSON.parse(text ?? 'null');
+  } catch {
+    return null;
+  }
+  if (
+    !isRecord(value) ||
+    typeof value.setId !== 'string' ||
+    typeof value.startedAt !== 'number' ||
+    typeof value.endsAt !== 'number'
+  ) {
+    return null;
+  }
+  return { setId: value.setId, startedAt: value.startedAt, endsAt: value.endsAt };
+}

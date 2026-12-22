@@ -85,3 +85,12 @@ export function parseDurationInput(text: string): number | null {
   }
   return numbers.reduce((total, value) => total * 60 + value, 0);
 }
+
+/**
+ * Puts the colons into a duration typed on a digits-only keyboard, filling from the right like
+ * a kitchen timer: `130` → `1:30`, `4500` → `45:00`. At most `hh:mm:ss`; later digits are cut.
+ */
+export function maskDurationInput(text: string): string {
+  const digits = text.replace(/\D/g, '').replace(/^0+/, '').slice(0, 6);
+  return digits.replace(/\B(?=(\d{2})+$)/g, ':');
+}

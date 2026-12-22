@@ -1,5 +1,10 @@
 import { exercises } from '../schema';
-import { makeExercise, makePlannedExercise } from '../testing/fixtures';
+import {
+  logWorkout,
+  makeExercise,
+  makeLoggedExercise,
+  makePlannedExercise,
+} from '../testing/fixtures';
 import { createTestContext, TEST_START_TIME, type TestContext } from '../testing/testDatabase';
 import {
   createCustomExercise,
@@ -12,7 +17,6 @@ import {
   updateExercise,
 } from './exercises';
 import { createPlan } from './plans';
-import { addWorkoutExercise, finishWorkout, startWorkout } from './workouts';
 
 let ctx: TestContext;
 
@@ -105,22 +109,22 @@ describe('listExercises', () => {
 });
 
 describe('listRecentExercises', () => {
-  const logWorkout = (exerciseIds: string[]) => {
-    const workout = startWorkout(ctx, { name: 'Session' });
-    exerciseIds.forEach((id) => addWorkoutExercise(ctx, workout.id, id));
-    finishWorkout(ctx, workout.id);
-    ctx.advance(60_000);
-  };
+  const logExercises = (exerciseIds: string[]) =>
+    logWorkout(
+      ctx,
+      'Session',
+      exerciseIds.map((id) => makeLoggedExercise(ctx, id)),
+    );
 
   it('lists exercises of the latest workouts first, once each, without archived ones', () => {
     const squat = makeExercise(ctx, 'Squat');
     const bench = makeExercise(ctx, 'Bench Press');
     const row = makeExercise(ctx, 'Row');
     const curl = makeExercise(ctx, 'Curl');
-    logWorkout([squat.id, bench.id]);
-    logWorkout([row.id]);
-    logWorkout([squat.id, squat.id]);
-    logWorkout([curl.id]);
+    logExercises([squat.id, bench.id]);
+    logExercises([row.id]);
+    logExercises([squat.id, squat.id]);
+    logExercises([curl.id]);
     setExerciseArchived(ctx, curl.id, true);
 
     expect(listRecentExercises(ctx.db, 10).map((exercise) => exercise.name)).toEqual([
@@ -146,8 +150,7 @@ describe('deleteExercise', () => {
 
   it('archives a custom exercise that is part of a workout', () => {
     const exercise = makeExercise(ctx, 'Cable Fly');
-    const workout = startWorkout(ctx, { name: 'Chest' });
-    addWorkoutExercise(ctx, workout.id, exercise.id);
+    logWorkout(ctx, 'Chest', [makeLoggedExercise(ctx, exercise.id)]);
 
     expect(isExerciseInUse(ctx.db, exercise.id)).toBe(true);
     expect(deleteExercise(ctx, exercise.id)).toBe('archived');

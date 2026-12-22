@@ -1,15 +1,11 @@
 import { and, asc, desc, eq, gte, inArray, lt } from 'drizzle-orm';
 
+import type { WorkoutContent } from '@/lib/workoutContent';
+
 import type { Db } from '../database';
 import { workoutExercises, workouts, workoutSets } from '../schema';
-import {
-  applyOrder,
-  inTransaction,
-  nextPosition,
-  withNormalizedName,
-  type DataContext,
-} from './context';
-import { planToWorkoutDrafts, workoutToPlanContent } from './contentMapping';
+import { inTransaction, withNormalizedName, type DataContext } from './context';
+import { planToWorkoutContent, workoutToPlanContent } from './contentMapping';
 import type { Exercise } from './exercises';
 import { createPlan, getPlanDetail, type Plan } from './plans';
 
@@ -21,14 +17,6 @@ export type WorkoutDetail = Workout & {
   exercises: (WorkoutExercise & { exercise: Exercise; sets: WorkoutSet[] })[];
 };
 
-/** Values of a set; omitted ones stay empty. */
-export type SetValues = Partial<
-  Pick<
-    WorkoutSet,
-    'setType' | 'weightKg' | 'reps' | 'durationS' | 'distanceM' | 'rpe' | 'completedAt'
-  >
->;
-
 /** One occurrence of an exercise in a finished workout, sets in order. */
 export type ExerciseOccurrence = {
   workoutId: string;
@@ -38,39 +26,68 @@ export type ExerciseOccurrence = {
   sets: WorkoutSet[];
 };
 
-/** One exercise of a workout with its sets, in order. */
-export type WorkoutExerciseDraft = Omit<
-  typeof workoutExercises.$inferInsert,
-  'id' | 'workoutId' | 'position'
-> & { sets: SetValues[] };
-
-/** Mirrors `insertContent` of plans: exercises and their sets, positions from the order. */
-function insertWorkoutContent(
+/**
+ * Saves a change to a workout's exercises and sets: writes the rows that differ between the two
+ * versions and deletes the ones that are gone, all or nothing. Entries are compared by identity,
+ * so edits must copy what they change (see `WorkoutContent`). `before` is what is stored now.
+ *
+ * A finished workout also gets a new `updatedAt`: live reads of previous results watch only
+ * `workouts`. The one in progress does not, as every key typed in it is saved.
+ */
+export function saveWorkoutContent(
   ctx: DataContext,
   workoutId: string,
-  content: readonly WorkoutExerciseDraft[],
-) {
-  content.forEach(({ sets, ...exercise }, exerciseIndex) => {
-    const workoutExerciseId = ctx.newId();
-    ctx.db
-      .insert(workoutExercises)
-      .values({ ...exercise, id: workoutExerciseId, workoutId, position: exerciseIndex })
+  before: WorkoutContent,
+  after: WorkoutContent,
+): void {
+  inTransaction(ctx, ({ db, now }) => {
+    const setIds = (content: WorkoutContent) =>
+      content.flatMap((exercise) => exercise.sets.map((set) => set.id));
+    const goneExercises = without(
+      before.map((exercise) => exercise.id),
+      after.map((exercise) => exercise.id),
+    );
+    db.delete(workoutExercises).where(inArray(workoutExercises.id, goneExercises)).run();
+    db.delete(workoutSets)
+      .where(inArray(workoutSets.id, without(setIds(before), setIds(after))))
       .run();
-    if (sets.length > 0) {
-      ctx.db
-        .insert(workoutSets)
-        .values(
-          sets.map((set, setIndex) => ({
-            ...set,
-            id: ctx.newId(),
-            workoutExerciseId,
-            position: setIndex,
-          })),
-        )
+
+    const stored = new Map(
+      before.map((exercise, position) => [exercise.id, { exercise, position }]),
+    );
+    after.forEach((exercise, position) => {
+      const old = stored.get(exercise.id);
+      if (old?.exercise === exercise && old.position === position) {
+        return;
+      }
+      const { sets, ...fields } = exercise;
+      const exerciseRow = { ...fields, workoutId, position };
+      db.insert(workoutExercises)
+        .values(exerciseRow)
+        .onConflictDoUpdate({ target: workoutExercises.id, set: exerciseRow })
         .run();
-    }
+      sets.forEach((set, setPosition) => {
+        if (old?.exercise.sets[setPosition] === set) {
+          return;
+        }
+        const setRow = { ...set, workoutExerciseId: exercise.id, position: setPosition };
+        db.insert(workoutSets)
+          .values(setRow)
+          .onConflictDoUpdate({ target: workoutSets.id, set: setRow })
+          .run();
+      });
+    });
+    db.update(workouts)
+      .set({ updatedAt: now() })
+      .where(and(eq(workouts.id, workoutId), eq(workouts.status, 'finished')))
+      .run();
   });
 }
+
+const without = (ids: readonly string[], kept: readonly string[]): string[] => {
+  const keep = new Set(kept);
+  return ids.filter((id) => !keep.has(id));
+};
 
 export function getActiveWorkout(db: Db): Workout | null {
   return db.select().from(workouts).where(eq(workouts.status, 'active')).get() ?? null;
@@ -148,7 +165,9 @@ export function startWorkout(
       })
       .returning()
       .get();
-    insertWorkoutContent(tx, workout.id, plan === null ? [] : planToWorkoutDrafts(plan));
+    if (plan !== null) {
+      saveWorkoutContent(tx, workout.id, [], planToWorkoutContent(plan, tx.newId));
+    }
     return workout;
   });
 }
@@ -181,88 +200,6 @@ export function finishWorkout(ctx: DataContext, id: string): boolean {
 /** Deletes a workout with all its exercises and sets (discarding or deleting from history). */
 export function deleteWorkout(ctx: DataContext, id: string): void {
   ctx.db.delete(workouts).where(eq(workouts.id, id)).run();
-}
-
-export function addWorkoutExercise(
-  ctx: DataContext,
-  workoutId: string,
-  exerciseId: string,
-  options: Partial<Pick<WorkoutExercise, 'supersetGroup' | 'restSeconds' | 'note'>> = {},
-): WorkoutExercise {
-  return ctx.db
-    .insert(workoutExercises)
-    .values({
-      id: ctx.newId(),
-      workoutId,
-      exerciseId,
-      position: nextPosition(
-        ctx.db,
-        workoutExercises,
-        workoutExercises.position,
-        eq(workoutExercises.workoutId, workoutId),
-      ),
-      ...options,
-    })
-    .returning()
-    .get();
-}
-
-/** Edits an exercise of a workout; a new `exerciseId` swaps the exercise and keeps the sets. */
-export function updateWorkoutExercise(
-  ctx: DataContext,
-  id: string,
-  patch: Partial<Pick<WorkoutExercise, 'exerciseId' | 'supersetGroup' | 'restSeconds' | 'note'>>,
-): void {
-  ctx.db.update(workoutExercises).set(patch).where(eq(workoutExercises.id, id)).run();
-}
-
-export function removeWorkoutExercise(ctx: DataContext, id: string): void {
-  ctx.db.delete(workoutExercises).where(eq(workoutExercises.id, id)).run();
-}
-
-export function reorderWorkoutExercises(
-  ctx: DataContext,
-  workoutId: string,
-  ids: readonly string[],
-): void {
-  applyOrder(ctx, ids, (db, id, position) => {
-    db.update(workoutExercises)
-      .set({ position })
-      .where(and(eq(workoutExercises.id, id), eq(workoutExercises.workoutId, workoutId)))
-      .run();
-  });
-}
-
-/** Appends a set to an exercise of a workout. */
-export function addWorkoutSet(
-  ctx: DataContext,
-  workoutExerciseId: string,
-  values: SetValues = {},
-): WorkoutSet {
-  return ctx.db
-    .insert(workoutSets)
-    .values({
-      id: ctx.newId(),
-      workoutExerciseId,
-      position: nextPosition(
-        ctx.db,
-        workoutSets,
-        workoutSets.position,
-        eq(workoutSets.workoutExerciseId, workoutExerciseId),
-      ),
-      ...values,
-    })
-    .returning()
-    .get();
-}
-
-/** Edits a set; ticking it off is `{ completedAt: now }`, unticking `{ completedAt: null }`. */
-export function updateWorkoutSet(ctx: DataContext, id: string, patch: SetValues): void {
-  ctx.db.update(workoutSets).set(patch).where(eq(workoutSets.id, id)).run();
-}
-
-export function removeWorkoutSet(ctx: DataContext, id: string): void {
-  ctx.db.delete(workoutSets).where(eq(workoutSets.id, id)).run();
 }
 
 /**
@@ -349,6 +286,6 @@ export function saveWorkoutAsPlan(
     if (workout === null) {
       return null;
     }
-    return createPlan(tx, { ...input, exercises: workoutToPlanContent(workout) });
+    return createPlan(tx, { ...input, exercises: workoutToPlanContent(workout.exercises) });
   });
 }

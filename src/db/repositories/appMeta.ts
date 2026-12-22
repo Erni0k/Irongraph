@@ -8,6 +8,8 @@ export const META_KEYS = {
   exerciseLibraryVersion: 'exercise_library_version',
   /** Set once the default dashboard was created, so deleting every tile sticks. */
   dashboardSeeded: 'dashboard_seeded',
+  /** The rest running in the active workout, as JSON; survives the app being killed. */
+  restTimer: 'rest_timer',
 } as const;
 
 export type MetaKey = (typeof META_KEYS)[keyof typeof META_KEYS];

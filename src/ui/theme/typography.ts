@@ -25,6 +25,14 @@ export const textVariants = {
     lineHeight: 22,
     fontVariant: ['tabular-nums'],
   },
+  /** The rest countdown, readable at arm's length. */
+  countdown: {
+    fontFamily: fonts.semibold,
+    fontSize: 28,
+    lineHeight: 34,
+    letterSpacing: -0.5,
+    fontVariant: ['tabular-nums'],
+  },
 } as const satisfies Record<string, TextStyle>;
 
 export type TextVariant = keyof typeof textVariants;

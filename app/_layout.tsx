@@ -15,7 +15,9 @@ export default function RootLayout() {
       <DatabaseGate>
         <SettingsThemeProvider>
           <NavigationThemeProvider value={navigationTheme}>
-            <Stack screenOptions={{ headerShown: false }} />
+            <Stack screenOptions={{ headerShown: false }}>
+              <Stack.Screen name="workout/index" options={{ animation: 'slide_from_bottom' }} />
+            </Stack>
           </NavigationThemeProvider>
         </SettingsThemeProvider>
       </DatabaseGate>

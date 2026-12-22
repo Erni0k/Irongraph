@@ -17,7 +17,9 @@ import { Overlay } from './Overlay';
 import { Text } from './Text';
 import { colors, layout, radii, spacing } from './theme';
 
-const sheetEntering = SlideInDown.springify().damping(20).stiffness(220);
+// Critically damped: an overshoot would lift the sheet off the bottom edge and move its rows
+// away from under the finger.
+const sheetEntering = SlideInDown.springify().damping(30).stiffness(220).mass(1);
 
 type SheetProps = {
   visible: boolean;

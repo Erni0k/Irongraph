@@ -6,6 +6,7 @@ import { Alert } from 'react-native';
 import { data } from '@/db/client';
 import { deletePlan, duplicatePlan, movePlan, type PlanDetail } from '@/db/repositories/plans';
 import { useSetting } from '@/features/settings/useSettings';
+import { useStartWorkout } from '@/features/workout/useStartWorkout';
 import { t } from '@/i18n';
 import {
   ActionSheet,
@@ -37,6 +38,7 @@ export function PlanPreviewScreen() {
 
 function PlanPreview({ plan }: { plan: PlanDetail }) {
   const router = useRouter();
+  const startWorkout = useStartWorkout();
   const [unit] = useSetting('weightUnit');
   const folders = useFolders();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -99,8 +101,13 @@ function PlanPreview({ plan }: { plan: PlanDetail }) {
           </Text>
         </Card>
       ) : null}
-      {/* Starting a workout from the plan arrives with the live workout. */}
-      <Button label={t('plan.start')} icon={Play} variant="solid" disabled onPress={() => {}} />
+      <Button
+        label={t('plan.start')}
+        icon={Play}
+        variant="solid"
+        disabled={plan.exercises.length === 0}
+        onPress={() => startWorkout({ name: plan.name, planId: plan.id })}
+      />
       {plan.exercises.length === 0 ? (
         <PlaceholderCard
           icon={Dumbbell}

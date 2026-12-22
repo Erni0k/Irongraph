@@ -1,22 +1,31 @@
 import { plannedExercise, type PlannedExercise, type PlannedSet } from '@/lib/planContent';
+import {
+  newSet,
+  setMeasures,
+  type LoggedExercise,
+  type LoggedSet,
+  type WorkoutContent,
+} from '@/lib/workoutContent';
 
 import type { PlanDetail } from './plans';
-import type { SetValues, WorkoutDetail, WorkoutExerciseDraft, WorkoutSet } from './workouts';
+import type { WorkoutDetail } from './workouts';
 
 /**
- * The one place that maps plan content to workout content and back (SPEC §5): a plan's
- * targets become the values to tick off, and logged values become targets ("Save as plan").
+ * The one place that maps stored rows to plan and workout content, and one kind of content to
+ * the other (SPEC §5): a plan's targets become the values to tick off, and logged values
+ * become targets ("Save as plan", "Update plan?").
  */
 
-const setValuesFromTargets = (set: PlannedSet): SetValues => ({
-  setType: set.setType,
-  weightKg: set.targetWeightKg,
-  reps: set.targetReps,
-  durationS: set.targetDurationS,
-  distanceM: set.targetDistanceM,
-});
+const setFromTargets = (set: PlannedSet, id: string): LoggedSet =>
+  newSet(id, {
+    setType: set.setType,
+    weightKg: set.targetWeightKg,
+    reps: set.targetReps,
+    durationS: set.targetDurationS,
+    distanceM: set.targetDistanceM,
+  });
 
-const targetsFromSetValues = (set: WorkoutSet): PlannedSet => ({
+const targetsFromSet = (set: LoggedSet): PlannedSet => ({
   setType: set.setType,
   targetWeightKg: set.weightKg,
   targetReps: set.reps,
@@ -28,13 +37,30 @@ const targetsFromSetValues = (set: WorkoutSet): PlannedSet => ({
 export const planContent = (plan: PlanDetail): PlannedExercise[] =>
   plan.exercises.map(plannedExercise);
 
-export const planToWorkoutDrafts = (plan: PlanDetail): WorkoutExerciseDraft[] =>
+/** A new workout's content: the plan's exercises with its targets as values to tick off. */
+export const planToWorkoutContent = (plan: PlanDetail, newId: () => string): LoggedExercise[] =>
   planContent(plan).map(({ sets, ...entry }) => ({
     ...entry,
-    sets: sets.map(setValuesFromTargets),
+    id: newId(),
+    sets: sets.map((set) => setFromTargets(set, newId())),
   }));
 
-export const workoutToPlanContent = (workout: WorkoutDetail): PlannedExercise[] =>
-  workout.exercises.map((entry) =>
-    plannedExercise({ ...entry, sets: entry.sets.map(targetsFromSetValues) }),
-  );
+/** A workout's stored content without row bookkeeping, ready to edit in memory. */
+export const workoutContent = (workout: WorkoutDetail): LoggedExercise[] =>
+  workout.exercises.map(({ id, exerciseId, supersetGroup, restSeconds, note, sets }) => ({
+    id,
+    exerciseId,
+    supersetGroup,
+    restSeconds,
+    note,
+    sets: sets.map((set) => ({
+      id: set.id,
+      setType: set.setType,
+      ...setMeasures(set),
+      rpe: set.rpe,
+      completedAt: set.completedAt,
+    })),
+  }));
+
+export const workoutToPlanContent = (content: WorkoutContent): PlannedExercise[] =>
+  content.map((entry) => plannedExercise({ ...entry, sets: entry.sets.map(targetsFromSet) }));
