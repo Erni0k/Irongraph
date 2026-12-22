@@ -306,6 +306,15 @@ export const en = {
   'rest.extend': '+{seconds}s',
   'rest.extendLabel': 'Rest {seconds} seconds longer',
   'rest.skip': 'Skip',
+  'rest.over': 'Rest over',
+
+  'notifications.channel': 'Workout timer',
+  'notifications.askTitle': 'Rest timer on your lock screen',
+  'notifications.askMessage':
+    'Allow notifications to see the workout and the rest countdown while your phone is locked.',
+  'notifications.notNow': 'Not now',
+  'notifications.off':
+    'Notifications are off. Turn them on to see the rest timer on your lock screen.',
 
   'summary.title': 'Workout done',
   'summary.duration': 'Duration',

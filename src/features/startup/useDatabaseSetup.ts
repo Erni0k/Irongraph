@@ -5,7 +5,7 @@ import { bundledLibrary } from '@/db/bundledLibrary';
 import { data, expoDb } from '@/db/client';
 import migrations from '@/db/migrations/migrations';
 import { seedDatabase } from '@/db/seed';
-import { workoutActions } from '@/features/workout/workoutStore';
+import { resumeWorkout } from '@/features/workout/resumeWorkout';
 
 export type DatabaseSetup =
   { status: 'loading' } | { status: 'ready' } | { status: 'error'; error: Error };
@@ -23,7 +23,7 @@ export function useDatabaseSetup(): DatabaseSetup {
     }
     let active = true;
     seedDatabase(data, bundledLibrary)
-      .then(() => workoutActions.resume())
+      .then(() => resumeWorkout())
       .then(
         () => active && setSeed({ status: 'ready' }),
         (error: unknown) => active && setSeed({ status: 'error', error: toError(error) }),

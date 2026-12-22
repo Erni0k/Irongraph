@@ -19,11 +19,13 @@ import {
 import { finishedContent, type OpenSets } from '@/lib/finishWorkout';
 import {
   extendRest,
+  moveRestEnd,
   parseRestTimer,
   resolveRestSeconds,
   REST_EXTENSION_SECONDS,
   restFor,
   startRest,
+  type Rest,
   type RestTimer,
 } from '@/lib/restTimer';
 import { completeSets, type Completion, type LoggingContext } from '@/lib/setLogging';
@@ -62,6 +64,8 @@ export type WorkoutActions = {
   setNote: (note: string) => void;
   extendRest: () => void;
   skipRest: () => void;
+  /** Takes over a rest extended or skipped from the notification; ignores any other rest. */
+  moveRestEnd: (moved: Rest) => void;
   /**
    * Ends the workout and returns its id, or returns null, changing nothing, when no done set
    * would be left to keep.
@@ -196,6 +200,14 @@ export function createWorkoutStore(ctx: DataContext): WorkoutStore {
       },
 
       skipRest: () => changeRest(null),
+
+      moveRestEnd: (moved) => {
+        const { rest } = get();
+        const next = moveRestEnd(rest, moved, ctx.now());
+        if (next !== rest) {
+          changeRest(next);
+        }
+      },
 
       finish: (openSets) => {
         const { workout } = get();

@@ -10,6 +10,8 @@ export const META_KEYS = {
   dashboardSeeded: 'dashboard_seeded',
   /** The rest running in the active workout, as JSON; survives the app being killed. */
   restTimer: 'rest_timer',
+  /** Set once the app asked to show notifications, so it asks only at the first workout. */
+  notificationsAsked: 'notifications_asked',
 } as const;
 
 export type MetaKey = (typeof META_KEYS)[keyof typeof META_KEYS];

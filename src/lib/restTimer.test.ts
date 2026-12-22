@@ -1,5 +1,6 @@
 import {
   extendRest,
+  moveRestEnd,
   parseRestTimer,
   remainingRestSeconds,
   resolveRestSeconds,
@@ -34,6 +35,18 @@ describe('rest timer', () => {
 
   it('is extended at its end', () => {
     expect(extendRest(rest, 15)).toEqual({ ...rest, endsAt: 115_000 });
+  });
+
+  it('takes over a new end, but not one meant for another rest', () => {
+    const moved = { startedAt: 10_000, endsAt: 115_000 };
+    expect(moveRestEnd(rest, moved, 50_000)).toEqual({ ...rest, endsAt: 115_000 });
+    expect(moveRestEnd(rest, { ...moved, startedAt: 9_000 }, 50_000)).toBe(rest);
+    expect(moveRestEnd(null, moved, 50_000)).toBeNull();
+  });
+
+  it('is gone when skipped outside the app, but not when it just ran out', () => {
+    expect(moveRestEnd(rest, { startedAt: 10_000, endsAt: 50_000 }, 50_000)).toBeNull();
+    expect(moveRestEnd(rest, { startedAt: 10_000, endsAt: 100_000 }, 200_000)).toBe(rest);
   });
 
   it('lasts only while the set that started it is done', () => {

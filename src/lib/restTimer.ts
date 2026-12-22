@@ -1,18 +1,17 @@
 import { isRecord } from './guards';
 import { isDone, type WorkoutContent } from './workoutContent';
 
+/** From when to when a rest lasts, in UTC ms. */
+export type Rest = { startedAt: number; endsAt: number };
+
 /**
  * A running rest. It holds points in time, not a ticking counter: whoever shows it derives the
  * remaining time from the clock, so it stays right in the background and after a restart, and
  * an alarm can be set for `endsAt` directly. A rest that is over is simply one in the past.
  */
-export type RestTimer = {
+export type RestTimer = Rest & {
   /** The set that started it; the rest lasts only while that set is done (see `restFor`). */
   setId: string;
-  /** UTC ms. */
-  startedAt: number;
-  /** UTC ms. */
-  endsAt: number;
 };
 
 /** One tap on "+15s". */
@@ -34,6 +33,17 @@ export function startRest(setId: string, seconds: number, now: number): RestTime
 
 export function extendRest(rest: RestTimer, seconds: number): RestTimer {
   return { ...rest, endsAt: rest.endsAt + seconds * 1000 };
+}
+
+/**
+ * The rest with an end set outside the app, unless that was for another rest; `startedAt` tells
+ * them apart. An end that is no longer ahead means the rest was skipped, so none is left.
+ */
+export function moveRestEnd(rest: RestTimer | null, moved: Rest, now: number): RestTimer | null {
+  if (rest === null || rest.startedAt !== moved.startedAt || rest.endsAt === moved.endsAt) {
+    return rest;
+  }
+  return moved.endsAt > now ? { ...rest, endsAt: moved.endsAt } : null;
 }
 
 /** The rest, unless the set that started it was unticked or removed. */

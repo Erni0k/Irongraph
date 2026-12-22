@@ -6,13 +6,18 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { SettingsThemeProvider } from '@/features/settings/SettingsThemeProvider';
 import { DatabaseGate } from '@/features/startup/DatabaseGate';
+import { WorkoutSystemEffects } from '@/features/workout/WorkoutSystemEffects';
 import { navigationTheme } from '@/ui/theme';
+
+// A link that starts the app, like the one in the workout notification, opens above the tabs.
+export const unstable_settings = { anchor: '(tabs)' };
 
 export default function RootLayout() {
   return (
     <GestureHandlerRootView style={styles.root}>
       <StatusBar style="light" />
       <DatabaseGate>
+        <WorkoutSystemEffects />
         <SettingsThemeProvider>
           <NavigationThemeProvider value={navigationTheme}>
             <Stack screenOptions={{ headerShown: false }}>

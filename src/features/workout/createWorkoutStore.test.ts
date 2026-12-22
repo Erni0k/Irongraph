@@ -162,6 +162,63 @@ describe('ticking sets', () => {
   });
 });
 
+describe('a rest changed from the notification', () => {
+  /** Ticks a set off and returns the rest it started, as the notification knows it. */
+  function startRest(set = sets()[0]!) {
+    actions().completeSet(set.id);
+    const { startedAt, endsAt } = live().rest!;
+    return { startedAt, endsAt };
+  }
+
+  it('is extended or skipped, and stays so after a restart', () => {
+    startPlanned('Squat');
+    const shown = startRest();
+    actions().moveRestEnd({ ...shown, endsAt: shown.endsAt + 15_000 });
+    expect(live().rest?.endsAt).toBe(shown.endsAt + 15_000);
+    expect(restarted()).toEqual(live());
+
+    ctx.advance(20_000);
+    actions().moveRestEnd({ ...shown, endsAt: ctx.now() });
+    expect(live().rest).toBeNull();
+    expect(restarted()).toEqual(live());
+  });
+
+  it('keeps counting from the new end when extended in the app afterwards', () => {
+    startPlanned('Squat');
+    const shown = startRest();
+    actions().moveRestEnd({ ...shown, endsAt: shown.endsAt + 15_000 });
+    actions().extendRest();
+    expect(live().rest?.endsAt).toBe(shown.endsAt + 30_000);
+  });
+
+  it('catches up on a change made while the app was closed', () => {
+    startPlanned('Squat');
+    const shown = startRest();
+    const reopened = createWorkoutStore(ctx);
+    reopened.getState().resume();
+    reopened.getState().moveRestEnd({ ...shown, endsAt: shown.endsAt + 15_000 });
+    expect(reopened.getState().rest?.endsAt).toBe(shown.endsAt + 15_000);
+    expect(restarted().rest).toEqual(reopened.getState().rest);
+  });
+
+  it('ignores a change to an earlier or cancelled rest', () => {
+    startPlanned('Squat', 'Leg Curl');
+    actions().edit((content) => linkWithNext(content, 0));
+    actions().completeSet(sets(0)[0]!.id);
+    const earlier = startRest(sets(1)[0]);
+    const late = { ...earlier, endsAt: earlier.endsAt + 15_000 };
+
+    // The next superset round starts, which drops the rest, and ends with a new one.
+    ctx.advance(30_000);
+    actions().completeSet(sets(0)[1]!.id);
+    actions().moveRestEnd(late);
+    expect(live().rest).toBeNull();
+    const current = startRest(sets(1)[1]);
+    actions().moveRestEnd(late);
+    expect(live().rest).toMatchObject(current);
+  });
+});
+
 describe('ending a workout', () => {
   it('removes open sets and the exercises left empty', () => {
     startPlanned('Squat', 'Leg Curl');
@@ -231,6 +288,7 @@ describe('ending a workout', () => {
     actions().edit(() => []);
     actions().reopenSet(setId);
     actions().setNote('late');
+    actions().moveRestEnd({ startedAt: TEST_START_TIME, endsAt: TEST_START_TIME });
     expect(actions().completeSet(setId)).toBeNull();
     expect(actions().finish('remove')).toBeNull();
     expect(live()).toEqual({ workout: null, rest: null });

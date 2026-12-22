@@ -1,3 +1,4 @@
+import { Redirect } from 'expo-router';
 import { Plus, Trash2 } from 'lucide-react-native';
 import { useState } from 'react';
 import { KeyboardAvoidingView, ScrollView, StyleSheet } from 'react-native';
@@ -17,6 +18,7 @@ import { workoutTotals } from '@/lib/workoutStats';
 import { BackButton, Button, Screen, ScreenFrame, Text, TextField } from '@/ui';
 import { layout, spacing } from '@/ui/theme';
 
+import { NotificationsOffNotice } from './components/NotificationsOffNotice';
 import { RestTimerBar } from './components/RestTimerBar';
 import { WorkoutExerciseCard } from './components/WorkoutExerciseCard';
 import { WorkoutHeader } from './components/WorkoutHeader';
@@ -27,6 +29,12 @@ import { useWorkoutState, workoutActions } from './workoutStore';
 /** The live workout. Leaving it keeps it running; only Finish and Discard end it. */
 export function WorkoutScreen() {
   const workout = useWorkoutState((state) => state.workout);
+  const [openedWithout] = useState(workout === null);
+  if (openedWithout) {
+    // Through an old link: Android restores the app with the one that once started it, which
+    // is also why `+native-intent` prefers the latest link.
+    return <Redirect href="/" />;
+  }
   // Empty for the moment it takes to leave after the workout ended.
   return workout === null ? (
     <Screen title="" leading={<BackButton />} />
@@ -72,6 +80,7 @@ function LiveWorkout({ workout }: { workout: ActiveWorkout }) {
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
         >
+          <NotificationsOffNotice />
           {entries.length === 0 ? (
             <>
               <Text variant="headline">{t('workout.emptyTitle')}</Text>
