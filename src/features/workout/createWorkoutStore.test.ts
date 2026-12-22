@@ -11,7 +11,7 @@ import {
 } from '@/db/testing/fixtures';
 import { createTestContext, TEST_START_TIME, type TestContext } from '@/db/testing/testDatabase';
 import { linkWithNext } from '@/lib/exerciseOrder';
-import { addExercises, removeSet, updateSet } from '@/lib/workoutContent';
+import { addExercises, addSet, removeSet, updateEntry, updateSet } from '@/lib/workoutContent';
 
 import { createWorkoutStore, type WorkoutStore } from './createWorkoutStore';
 
@@ -96,6 +96,32 @@ describe('ticking sets', () => {
 
     expect(actions().completeSet(sets()[0]!.id)?.done).toBe(true);
     expect(sets()[0]).toMatchObject({ weightKg: 80, reps: 6, completedAt: ctx.now() });
+  });
+
+  it('tells which records the set broke, over the last workouts and the sets before it', () => {
+    const bench = makeExercise(ctx, 'Bench Press');
+    logWorkout(ctx, 'Push', [
+      makeLoggedExercise(ctx, bench.id, { sets: [{ weightKg: 80, reps: 6, completedAt: 1 }] }),
+    ]);
+    actions().start({ name: 'Workout', planId: null });
+    actions().edit((content) => addExercises(content, [bench.id], ctx.newId));
+    actions().edit((content) =>
+      updateEntry(content, content[0]!.id, (entry) => addSet(entry, ctx.newId())),
+    );
+    const tick = (setId: string, weightKg: number) => {
+      actions().edit((content) => updateSet(content, setId, { weightKg, reps: 1 }));
+      const result = actions().completeSet(setId);
+      return result?.done ? result.records : null;
+    };
+    const heaviest = { kind: 'heaviest_weight', value: 85 };
+    const [first, second] = sets();
+
+    expect(tick(first!.id, 85)).toEqual([heaviest, { kind: 'rep_record', reps: 1, value: 85 }]);
+    expect(tick(second!.id, 85)).toEqual([]);
+    // Ticked by mistake: once undone, the set no longer has a record to defend.
+    actions().reopenSet(first!.id);
+    actions().reopenSet(second!.id);
+    expect(tick(second!.id, 85)).toContainEqual(heaviest);
   });
 
   it('refuses a set without values', () => {

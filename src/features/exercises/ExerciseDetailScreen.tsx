@@ -1,12 +1,5 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import {
-  Archive,
-  ArchiveRestore,
-  ChartColumn,
-  Pencil,
-  Trash2,
-  type LucideIcon,
-} from 'lucide-react-native';
+import { Archive, ArchiveRestore, Pencil, Trash2, type LucideIcon } from 'lucide-react-native';
 import { Alert, StyleSheet, View } from 'react-native';
 
 import { data } from '@/db/client';
@@ -17,6 +10,7 @@ import {
   type Exercise,
   type ExercisePatch,
 } from '@/db/repositories/exercises';
+import { ExerciseResults } from '@/features/records/ExerciseResults';
 import { t, type TranslationKey } from '@/i18n';
 import { categoryLabel, equipmentLabel, muscleList } from '@/i18n/labels';
 import type { ExerciseType } from '@/lib/exerciseCatalog';
@@ -27,7 +21,6 @@ import {
   Card,
   Divider,
   IconButton,
-  PlaceholderCard,
   Screen,
   SingleSelectField,
   Text,
@@ -89,11 +82,7 @@ export function ExerciseDetailScreen() {
         restSeconds={exercise.restSeconds}
         onChange={(restSeconds) => update({ restSeconds })}
       />
-      <PlaceholderCard
-        icon={ChartColumn}
-        title={t('exercise.statsTitle')}
-        message={t('exercise.statsMessage')}
-      />
+      <ExerciseResults exercise={exercise} />
       {exercise.instructions.length > 0 ? <InstructionsCard steps={exercise.instructions} /> : null}
       {exercise.archived ? (
         <Button

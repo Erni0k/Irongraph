@@ -7,15 +7,31 @@ type StatSet = Pick<SetValues, 'setType' | 'weightKg' | 'reps' | 'completedAt'>;
 export const isWorkingSet = (set: Pick<SetValues, 'setType' | 'completedAt'>): boolean =>
   isDone(set) && set.setType !== 'warmup';
 
-/** Exercises measured by time or distance have no volume (SPEC §9). */
-export const VOLUME_TYPES: readonly ExerciseType[] = ['weight_reps', 'bodyweight_reps'];
+/** Exercises measured by time or distance have no volume and no records (SPEC §9). */
+export const LIFT_TYPES: readonly ExerciseType[] = ['weight_reps', 'bodyweight_reps'];
+
+/** What volume and records are made of: a weight moved for a number of reps. */
+export type Lift = { weightKg: number; reps: number };
+
+type LiftSet = Pick<StatSet, 'weightKg' | 'reps'>;
 
 /**
- * Weight × reps in kilograms. Body-weight sets count only their added load, so assistance gives
- * 0 (SPEC §9).
+ * The lift a set stands for; null when a value is missing or the exercise is measured otherwise.
+ * Body-weight sets count their added load: 0 without any, negative for assistance.
  */
-export const setVolumeKg = (type: ExerciseType, set: Pick<StatSet, 'weightKg' | 'reps'>): number =>
-  VOLUME_TYPES.includes(type) ? Math.max(0, set.weightKg ?? 0) * (set.reps ?? 0) : 0;
+export function liftOf(type: ExerciseType, { weightKg, reps }: LiftSet): Lift | null {
+  const load = type === 'bodyweight_reps' ? (weightKg ?? 0) : weightKg;
+  return LIFT_TYPES.includes(type) && load !== null && reps !== null
+    ? { weightKg: load, reps }
+    : null;
+}
+
+/** The lifts among `sets`, in order. */
+export const liftsOf = (type: ExerciseType, sets: readonly LiftSet[]): Lift[] =>
+  sets.map((set) => liftOf(type, set)).filter((lift) => lift !== null);
+
+/** Weight × reps in kilograms. Assistance gives 0 (SPEC §9). */
+export const liftVolumeKg = ({ weightKg, reps }: Lift): number => Math.max(0, weightKg) * reps;
 
 export type WorkoutTotals = {
   volumeKg: number;
@@ -28,9 +44,10 @@ export function workoutTotals(
 ): WorkoutTotals {
   const totals: WorkoutTotals = { volumeKg: 0, workingSets: 0 };
   for (const { type, sets } of exercises) {
-    for (const set of sets.filter(isWorkingSet)) {
-      totals.volumeKg += setVolumeKg(type, set);
-      totals.workingSets += 1;
+    const working = sets.filter(isWorkingSet);
+    totals.workingSets += working.length;
+    for (const lift of liftsOf(type, working)) {
+      totals.volumeKg += liftVolumeKg(lift);
     }
   }
   return totals;

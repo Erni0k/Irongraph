@@ -1,4 +1,5 @@
 import { isOneOf, isRecord } from './guards';
+import type { SessionMetric } from './exerciseStats';
 import type { TileSize } from './tileGrid';
 
 /** Dashboard tile types (SPEC §10). */
@@ -22,7 +23,10 @@ export const TILE_TYPE_SIZES: Readonly<Record<TileType, TileSize>> = {
   exercise_metric: 'small',
 };
 
-export const EXERCISE_TILE_METRICS = ['e1rm', 'heaviest_weight'] as const;
+export const EXERCISE_TILE_METRICS = [
+  'e1rm',
+  'heaviest_weight',
+] as const satisfies readonly SessionMetric[];
 export type ExerciseTileMetric = (typeof EXERCISE_TILE_METRICS)[number];
 
 /** Per-type tile configuration. Types without options store no config. */

@@ -14,7 +14,7 @@ import {
 
 import type { WorkoutTimes } from '@/lib/duration';
 import type { FinishedWorkout, WorkoutContent } from '@/lib/workoutContent';
-import { VOLUME_TYPES, type WorkoutTotals } from '@/lib/workoutStats';
+import { LIFT_TYPES, type WorkoutTotals } from '@/lib/workoutStats';
 
 import type { Db } from '../database';
 import { exercises, workoutExercises, workouts, workoutSets } from '../schema';
@@ -136,6 +136,12 @@ export function getFinishedWorkout(db: Db, id: string): FinishedWorkoutDetail | 
   return { ...workout, endedAt: workout.endedAt ?? workout.startedAt };
 }
 
+/** The SQL side of `isWorkingSet`. */
+export const workingSets = and(
+  isNotNull(workoutSets.completedAt),
+  ne(workoutSets.setType, 'warmup'),
+);
+
 /**
  * Every finished workout with its totals, newest first, for the history list and calendar.
  *
@@ -147,7 +153,7 @@ export function listFinishedWorkouts(db: Db): WorkoutSummary[] {
   const totals = db
     .select({
       workoutId: workoutExercises.workoutId,
-      volumeKg: sql<number>`sum(iif(${inArray(exercises.type, VOLUME_TYPES)}, ${load}, 0))`.as(
+      volumeKg: sql<number>`sum(iif(${inArray(exercises.type, LIFT_TYPES)}, ${load}, 0))`.as(
         'volume_kg',
       ),
       workingSets: count().as('working_sets'),
@@ -155,7 +161,7 @@ export function listFinishedWorkouts(db: Db): WorkoutSummary[] {
     .from(workoutExercises)
     .innerJoin(exercises, eq(exercises.id, workoutExercises.exerciseId))
     .innerJoin(workoutSets, eq(workoutSets.workoutExerciseId, workoutExercises.id))
-    .where(and(isNotNull(workoutSets.completedAt), ne(workoutSets.setType, 'warmup')))
+    .where(workingSets)
     .groupBy(workoutExercises.workoutId)
     .as('totals');
   return db

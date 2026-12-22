@@ -1,12 +1,13 @@
 import { Redirect } from 'expo-router';
 import { Plus, Trash2 } from 'lucide-react-native';
-import { useState } from 'react';
-import { KeyboardAvoidingView, ScrollView, StyleSheet } from 'react-native';
+import { useCallback, useState } from 'react';
+import { KeyboardAvoidingView, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { data } from '@/db/client';
 import { ExercisePicker } from '@/features/exercises/ExercisePicker';
 import { useExerciseMap } from '@/features/exercises/useExercises';
+import { RecordBanner, type RecordNotice } from '@/features/records/components/RecordBanner';
 import { ExerciseReorderList } from '@/features/sets/ExerciseReorderList';
 import { supersetActions } from '@/features/sets/supersetActions';
 import { useSettings } from '@/features/settings/useSettings';
@@ -50,6 +51,8 @@ function LiveWorkout({ workout }: { workout: ActiveWorkout }) {
   const { finish, discard } = useEndWorkout();
   const [picking, setPicking] = useState(false);
   const [reordering, setReordering] = useState(false);
+  const [records, setRecords] = useState<RecordNotice | null>(null);
+  const dismissRecords = useCallback(() => setRecords(null), []);
 
   // Exercises are never missing: workouts reference them with ON DELETE RESTRICT and the
   // lookup includes archived ones. Leaving out the impossible case only narrows the type.
@@ -75,66 +78,81 @@ function LiveWorkout({ workout }: { workout: ActiveWorkout }) {
           unit={settings.weightUnit}
           onFinish={finish}
         />
-        <ScrollView
-          contentContainerStyle={styles.content}
-          showsVerticalScrollIndicator={false}
-          keyboardShouldPersistTaps="handled"
-        >
-          <NotificationsOffNotice />
-          {entries.length === 0 ? (
-            <>
-              <Text variant="headline">{t('workout.emptyTitle')}</Text>
-              <Text variant="caption" tone="secondary">
-                {t('workout.emptyMessage')}
-              </Text>
-            </>
+        <View style={styles.sets}>
+          {records !== null ? (
+            <RecordBanner
+              key={records.setId}
+              notice={records}
+              unit={settings.weightUnit}
+              onDismiss={dismissRecords}
+            />
           ) : null}
-          {reordering ? (
-            <>
-              <ExerciseReorderList
-                entries={workout.exercises}
-                keyOf={(entry) => entry.id}
-                exercises={exercises}
-                onMove={(from, to) =>
-                  workoutActions.edit((content) => moveExercise(content, from, to))
-                }
-              />
-              <Button
-                label={t('common.done')}
-                variant="solid"
-                onPress={() => setReordering(false)}
-              />
-            </>
-          ) : (
-            <>
-              {entries.map(({ entry, exercise, index }) => (
-                <WorkoutExerciseCard
-                  key={entry.id}
-                  entry={entry}
-                  exercise={exercise}
-                  settings={settings}
-                  activeSetId={entry.sets.some((set) => set.id === active) ? active : null}
-                  supersetActions={supersetActions(workout.exercises, index, workoutActions.edit)}
-                  onReorder={() => setReordering(true)}
+          <ScrollView
+            contentContainerStyle={styles.content}
+            showsVerticalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
+          >
+            <NotificationsOffNotice />
+            {entries.length === 0 ? (
+              <>
+                <Text variant="headline">{t('workout.emptyTitle')}</Text>
+                <Text variant="caption" tone="secondary">
+                  {t('workout.emptyMessage')}
+                </Text>
+              </>
+            ) : null}
+            {reordering ? (
+              <>
+                <ExerciseReorderList
+                  entries={workout.exercises}
+                  keyOf={(entry) => entry.id}
+                  exercises={exercises}
+                  onMove={(from, to) =>
+                    workoutActions.edit((content) => moveExercise(content, from, to))
+                  }
                 />
-              ))}
-              <Button label={t('exerciseList.add')} icon={Plus} onPress={() => setPicking(true)} />
-              <TextField
-                value={workout.note ?? ''}
-                onChangeText={workoutActions.setNote}
-                placeholder={t('workout.notePlaceholder')}
-                accessibilityLabel={t('workout.note')}
-                multiline
-              />
-              <Button
-                label={t('workout.discard')}
-                icon={Trash2}
-                variant="plain"
-                onPress={discard}
-              />
-            </>
-          )}
-        </ScrollView>
+                <Button
+                  label={t('common.done')}
+                  variant="solid"
+                  onPress={() => setReordering(false)}
+                />
+              </>
+            ) : (
+              <>
+                {entries.map(({ entry, exercise, index }) => (
+                  <WorkoutExerciseCard
+                    key={entry.id}
+                    entry={entry}
+                    exercise={exercise}
+                    settings={settings}
+                    activeSetId={entry.sets.some((set) => set.id === active) ? active : null}
+                    supersetActions={supersetActions(workout.exercises, index, workoutActions.edit)}
+                    onReorder={() => setReordering(true)}
+                    onRecords={setRecords}
+                  />
+                ))}
+                <Button
+                  label={t('exerciseList.add')}
+                  icon={Plus}
+                  onPress={() => setPicking(true)}
+                />
+                <TextField
+                  value={workout.note ?? ''}
+                  onChangeText={workoutActions.setNote}
+                  placeholder={t('workout.notePlaceholder')}
+                  accessibilityLabel={t('workout.note')}
+                  multiline
+                />
+                <Button
+                  label={t('workout.discard')}
+                  icon={Trash2}
+                  variant="plain"
+                  onPress={discard}
+                />
+              </>
+            )}
+          </ScrollView>
+        </View>
         <RestTimerBar />
       </KeyboardAvoidingView>
       <ExercisePicker
@@ -151,6 +169,9 @@ function LiveWorkout({ workout }: { workout: ActiveWorkout }) {
 
 const styles = StyleSheet.create({
   body: {
+    flex: 1,
+  },
+  sets: {
     flex: 1,
   },
   content: {

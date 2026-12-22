@@ -7,6 +7,7 @@ import { data } from '@/db/client';
 import { updateExercise, type Exercise } from '@/db/repositories/exercises';
 import { PinnedNoteField } from '@/features/exercises/components/PinnedNoteField';
 import { ExerciseReplacePicker } from '@/features/exercises/ExercisePicker';
+import type { RecordNotice } from '@/features/records/components/RecordBanner';
 import { SupersetBadge } from '@/features/sets/SupersetBadge';
 import { t } from '@/i18n';
 import type { Settings } from '@/lib/settings';
@@ -33,6 +34,8 @@ type WorkoutExerciseCardProps = {
   /** Menu entries that depend on the other exercises: joining or leaving a superset. */
   supersetActions: readonly SheetAction[];
   onReorder: () => void;
+  /** See `WorkoutSetTable`. */
+  onRecords: (notice: RecordNotice | null) => void;
 };
 
 /** One exercise of the live workout: its menu, pinned note and sets to log. */
@@ -43,6 +46,7 @@ export function WorkoutExerciseCard({
   activeSetId,
   supersetActions,
   onReorder,
+  onRecords,
 }: WorkoutExerciseCardProps) {
   const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -122,9 +126,10 @@ export function WorkoutExerciseCard({
       ) : null}
       <WorkoutSetTable
         entry={entry}
-        type={exercise.type}
+        exercise={exercise}
         settings={settings}
         activeSetId={activeSetId}
+        onRecords={onRecords}
       />
       <ActionSheet
         visible={menuOpen}

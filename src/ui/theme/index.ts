@@ -1,6 +1,6 @@
 export { DEFAULT_ACCENT } from './accents';
 export { colors, type ColorRole } from './colors';
-export { glowGeometry } from './effects';
+export { glowGeometry, haloShadow } from './effects';
 export { dotSizes, layout, opacities, radii, spacing } from './metrics';
 export { springs } from './motion';
 export { navigationTheme } from './navigationTheme';

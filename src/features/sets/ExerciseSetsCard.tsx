@@ -1,26 +1,22 @@
 import { useRouter } from 'expo-router';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet } from 'react-native';
 
 import type { Exercise } from '@/db/repositories/exercises';
-import { setLabelText } from '@/i18n/labels';
-import type { SetType } from '@/lib/exerciseCatalog';
-import { labelSets } from '@/lib/setLabels';
 import { Card, Text } from '@/ui';
 import { opacities, spacing } from '@/ui/theme';
 
+import { SetList, type ListedSet, type SetListProps } from './SetList';
 import { SupersetBadge } from './SupersetBadge';
 
-type ExerciseSetsCardProps<S> = {
+type ExerciseSetsCardProps<S extends ListedSet> = SetListProps<S> & {
   exercise: Exercise;
   supersetGroup: number | null;
   /** A line under the name, e.g. the rest time or a note. */
   caption: string | null;
-  sets: readonly S[];
-  setText: (set: S) => string;
 };
 
 /** One exercise of a plan or a finished workout, read-only. The name opens the exercise. */
-export function ExerciseSetsCard<S extends { id: string; setType: SetType }>({
+export function ExerciseSetsCard<S extends ListedSet>({
   exercise,
   supersetGroup,
   caption,
@@ -43,16 +39,7 @@ export function ExerciseSetsCard<S extends { id: string; setType: SetType }>({
           {caption}
         </Text>
       ) : null}
-      {labelSets(sets).map(({ set, label }) => (
-        <View key={set.id} style={styles.set}>
-          <Text variant="callout" tone="tertiary" style={styles.setLabel}>
-            {setLabelText(label)}
-          </Text>
-          <Text variant="body" tone="secondary" style={styles.setText}>
-            {setText(set)}
-          </Text>
-        </View>
-      ))}
+      <SetList sets={sets} setText={setText} />
     </Card>
   );
 }
@@ -63,16 +50,5 @@ const styles = StyleSheet.create({
   },
   pressed: {
     opacity: opacities.pressed,
-  },
-  set: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-  },
-  setLabel: {
-    minWidth: spacing.xl,
-  },
-  setText: {
-    flex: 1,
   },
 });

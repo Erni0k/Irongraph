@@ -34,8 +34,8 @@ export function formatDecimal(value: number, maxDecimals: number): string {
 }
 
 /** A stored weight as the number shown next to the unit label, e.g. `102.5` or `225`. */
-export function formatWeight(kg: number, unit: WeightUnit): string {
-  return formatDecimal(weightFromKg(kg, unit), 2);
+export function formatWeight(kg: number, unit: WeightUnit, maxDecimals = 2): string {
+  return formatDecimal(weightFromKg(kg, unit), maxDecimals);
 }
 
 /** Distances under a kilometer show in meters, longer ones in kilometers. */

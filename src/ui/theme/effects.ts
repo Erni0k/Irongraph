@@ -1,3 +1,5 @@
+import type { BoxShadowValue } from 'react-native';
+
 /**
  * Halo around glowing dots (today, training days, new records, the active set).
  * Both scales are multiples of the dot size.
@@ -7,6 +9,17 @@ const glow = {
   blurScale: 0.75,
   opacity: 0.6,
 } as const;
+
+const HALO_BLUR = 24;
+const HALO_ALPHA = '66';
+
+/** The same kind of halo around a whole surface, in a six-digit hex `color`. */
+export const haloShadow = (color: string): BoxShadowValue => ({
+  offsetX: 0,
+  offsetY: 0,
+  blurRadius: HALO_BLUR,
+  color: `${color}${HALO_ALPHA}`,
+});
 
 /** A Gaussian blur is practically invisible past three sigmas. */
 const BLUR_REACH = 3;

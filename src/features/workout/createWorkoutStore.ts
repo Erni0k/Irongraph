@@ -4,6 +4,7 @@ import { META_KEYS, getMeta, setMeta } from '@/db/repositories/appMeta';
 import { workoutContent } from '@/db/repositories/contentMapping';
 import { inTransaction, type DataContext } from '@/db/repositories/context';
 import { getExercise, type Exercise } from '@/db/repositories/exercises';
+import { listSetRecords } from '@/db/repositories/records';
 import { getSettings } from '@/db/repositories/settings';
 import {
   deleteWorkout,
@@ -17,6 +18,7 @@ import {
   type Workout,
 } from '@/db/repositories/workouts';
 import { finishedContent, type OpenSets } from '@/lib/finishWorkout';
+import type { NewRecord } from '@/lib/records';
 import {
   extendRest,
   moveRestEnd,
@@ -28,7 +30,8 @@ import {
   type Rest,
   type RestTimer,
 } from '@/lib/restTimer';
-import { completeSets, type Completion, type LoggingContext } from '@/lib/setLogging';
+import { completeSets, type LoggingContext } from '@/lib/setLogging';
+import type { MeasureField } from '@/lib/setFields';
 import { restFollows } from '@/lib/setOrder';
 import { updateSet, type LoggedExercise, type WorkoutContent } from '@/lib/workoutContent';
 
@@ -42,6 +45,10 @@ export type WorkoutState = {
   /** The latest rest; it may be over already (see `RestTimer`). */
   rest: RestTimer | null;
 };
+
+/** A set ticked off with the records it broke, or the first field that still needs a value. */
+export type TickResult =
+  { done: true; records: NewRecord[] } | { done: false; missing: MeasureField };
 
 export type WorkoutActions = {
   /** Loads the workout in progress from the database, on app start. */
@@ -58,7 +65,7 @@ export type WorkoutActions = {
    * follows. Changes nothing while a required value is missing; the result tells which. Null
    * when there is no such set.
    */
-  completeSet: (setId: string) => Completion | null;
+  completeSet: (setId: string) => TickResult | null;
   /** Unticks a set and cancels the rest it started. */
   reopenSet: (setId: string) => void;
   setNote: (note: string) => void;
@@ -172,12 +179,18 @@ export function createWorkoutStore(ctx: DataContext): WorkoutStore {
         const exercise = exerciseOf(entry);
         const index = entry.sets.findIndex(({ id }) => id === setId);
         const completion = completeSets(entry.sets, loggingContext(exercise), ctx.now())[index]!;
-        if (completion.done) {
-          const exercises = updateSet(workout.exercises, setId, completion.set);
-          const rest = restFollows(exercises, setId) ? newRest(entry, exercise, setId) : null;
-          commit(workout, exercises, rest);
+        if (!completion.done) {
+          return completion;
         }
-        return completion;
+        const exercises = updateSet(workout.exercises, setId, completion.set);
+        const rest = restFollows(exercises, setId) ? newRest(entry, exercise, setId) : null;
+        commit(workout, exercises, rest);
+        const { e1rmFormula } = getSettings(ctx.db);
+        const ticked = { startedAt: workout.startedAt, exercises };
+        return {
+          done: true,
+          records: listSetRecords(ctx.db, ticked, exercise, setId, e1rmFormula),
+        };
       },
 
       reopenSet: (setId) =>

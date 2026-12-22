@@ -23,8 +23,17 @@ import {
 } from '@/lib/units';
 import type { WorkoutTotals } from '@/lib/workoutStats';
 
-const signedWeight = (kg: number, { unit, signedWeight }: FieldContext) =>
-  `${signedWeight && kg > 0 ? '+' : ''}${formatWeight(kg, unit)}`;
+const signedWeight = (
+  kg: number,
+  { unit, signedWeight }: FieldContext,
+  maxDecimals?: number,
+): string => `${signedWeight && kg > 0 ? '+' : ''}${formatWeight(kg, unit, maxDecimals)}`;
+
+/** "100 kg"; for body-weight exercises "+10 kg", "-20 kg" or "Body weight". */
+export const weightText = (kg: number, context: FieldContext, maxDecimals?: number): string =>
+  context.signedWeight && kg === 0
+    ? t('set.bodyWeight')
+    : `${signedWeight(kg, context, maxDecimals)} ${t(`unit.${context.unit}`)}`;
 
 const distanceText = (meters: number) => {
   const distance = formatDistance(meters);
@@ -33,7 +42,7 @@ const distanceText = (meters: number) => {
 
 /** How a stored value reads in lists, per field. */
 const VALUE_DISPLAY: Record<MeasureField, (value: number, context: FieldContext) => string> = {
-  weight: (kg, context) => `${signedWeight(kg, context)} ${t(`unit.${context.unit}`)}`,
+  weight: weightText,
   reps: (reps) => tCount('set.reps', reps),
   duration: formatElapsed,
   distance: distanceText,

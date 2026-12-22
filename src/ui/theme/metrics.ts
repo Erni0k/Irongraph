@@ -41,6 +41,7 @@ export const layout = {
   /** Workouts in the history list; fixed for the same reason. */
   workoutCardHeight: 96,
   calendarDayHeight: 44,
+  chartHeight: 180,
   /** Folder and plan tiles on the Plans screen. */
   planTileHeight: 128,
 } as const;

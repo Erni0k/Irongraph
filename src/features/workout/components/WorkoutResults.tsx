@@ -1,20 +1,20 @@
-import { Trophy } from 'lucide-react-native';
 import { StyleSheet, View } from 'react-native';
 
 import type { FinishedWorkoutDetail } from '@/db/repositories/workouts';
+import { WorkoutRecordsCard } from '@/features/records/components/WorkoutRecordsCard';
 import { volumeText } from '@/features/sets/format';
 import { t } from '@/i18n';
 import { formatElapsed, workoutSeconds } from '@/lib/duration';
 import type { WeightUnit } from '@/lib/units';
 import { workoutTotals } from '@/lib/workoutStats';
-import { PlaceholderCard, Text, Tile, TileGrid } from '@/ui';
+import { Text, Tile, TileGrid } from '@/ui';
 
 type WorkoutResultsProps = {
   workout: FinishedWorkoutDetail;
   unit: WeightUnit;
 };
 
-/** What a finished workout came to: duration, sets, volume and its records. */
+/** What a finished workout came to: duration, sets, volume and the records it broke. */
 export function WorkoutResults({ workout, unit }: WorkoutResultsProps) {
   const totals = workoutTotals(
     workout.exercises.map(({ exercise, sets }) => ({ type: exercise.type, sets })),
@@ -42,11 +42,7 @@ export function WorkoutResults({ workout, unit }: WorkoutResultsProps) {
           </>
         )}
       </TileGrid>
-      <PlaceholderCard
-        icon={Trophy}
-        title={t('workoutResults.recordsTitle')}
-        message={t('workoutResults.recordsMessage')}
-      />
+      <WorkoutRecordsCard workout={workout} unit={unit} />
     </>
   );
 }

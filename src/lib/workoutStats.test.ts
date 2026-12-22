@@ -1,5 +1,5 @@
 import { newSet } from './workoutContent';
-import { isWorkingSet, setVolumeKg, workoutTotals } from './workoutStats';
+import { isWorkingSet, liftOf, liftsOf, liftVolumeKg, workoutTotals } from './workoutStats';
 
 describe('isWorkingSet', () => {
   it('counts done sets of every type except warm-ups', () => {
@@ -14,21 +14,38 @@ describe('isWorkingSet', () => {
   });
 });
 
-describe('setVolumeKg', () => {
-  it('multiplies weight by reps', () => {
-    expect(setVolumeKg('weight_reps', { weightKg: 102.5, reps: 4 })).toBe(410);
-    expect(setVolumeKg('weight_reps', { weightKg: 100, reps: null })).toBe(0);
+describe('liftOf', () => {
+  it('takes the weight and reps of a set', () => {
+    expect(liftOf('weight_reps', { weightKg: 102.5, reps: 4 })).toEqual({
+      weightKg: 102.5,
+      reps: 4,
+    });
   });
 
-  it('counts only added load for body-weight sets', () => {
-    expect(setVolumeKg('bodyweight_reps', { weightKg: 10, reps: 8 })).toBe(80);
-    expect(setVolumeKg('bodyweight_reps', { weightKg: null, reps: 8 })).toBe(0);
-    expect(setVolumeKg('bodyweight_reps', { weightKg: -20, reps: 8 })).toBe(0);
+  it('counts the added load of body-weight sets: none is 0, assistance is negative', () => {
+    const loads = [10, null, -20].map(
+      (weightKg) => liftOf('bodyweight_reps', { weightKg, reps: 8 })?.weightKg,
+    );
+    expect(loads).toEqual([10, 0, -20]);
   });
 
-  it('is zero for time and distance', () => {
-    expect(setVolumeKg('duration', { weightKg: 10, reps: 1 })).toBe(0);
-    expect(setVolumeKg('distance_duration', { weightKg: 10, reps: 1 })).toBe(0);
+  it('needs every value', () => {
+    expect(liftOf('weight_reps', { weightKg: null, reps: 8 })).toBeNull();
+    expect(liftOf('weight_reps', { weightKg: 100, reps: null })).toBeNull();
+    expect(liftOf('bodyweight_reps', { weightKg: null, reps: null })).toBeNull();
+  });
+
+  it('is nothing for time and distance, whatever an earlier type left behind', () => {
+    expect(liftsOf('duration', [{ weightKg: 10, reps: 1 }])).toEqual([]);
+    expect(liftsOf('distance_duration', [{ weightKg: 10, reps: 1 }])).toEqual([]);
+  });
+});
+
+describe('liftVolumeKg', () => {
+  it('multiplies weight by reps, and gives 0 for assistance', () => {
+    expect(liftVolumeKg({ weightKg: 102.5, reps: 4 })).toBe(410);
+    expect(liftVolumeKg({ weightKg: 0, reps: 8 })).toBe(0);
+    expect(liftVolumeKg({ weightKg: -20, reps: 8 })).toBe(0);
   });
 });
 

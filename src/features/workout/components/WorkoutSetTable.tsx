@@ -1,8 +1,9 @@
 import { Plus } from 'lucide-react-native';
 
 import { data } from '@/db/client';
+import type { Exercise } from '@/db/repositories/exercises';
+import type { RecordNotice } from '@/features/records/components/RecordBanner';
 import { t } from '@/i18n';
-import type { ExerciseType } from '@/lib/exerciseCatalog';
 import { fieldContext, loggedFields } from '@/lib/setFields';
 import { labelSets } from '@/lib/setLabels';
 import { matchPrevious } from '@/lib/setLogging';
@@ -25,15 +26,24 @@ import { inputKey, WorkoutSetHeader, WorkoutSetRow, type SetColumns } from './Wo
 
 type WorkoutSetTableProps = {
   entry: LoggedExercise;
-  type: ExerciseType;
+  exercise: Exercise;
   settings: Pick<Settings, 'weightUnit' | 'rpeColumn'>;
   /** The set to do now, if it is one of this exercise's. */
   activeSetId: string | null;
+  /** Called for every set ticked off or undone: with the records it broke, or null. */
+  onRecords: (notice: RecordNotice | null) => void;
 };
 
 /** The sets of an exercise in the live workout: typing values, ticking off, adding a set. */
-export function WorkoutSetTable({ entry, type, settings, activeSetId }: WorkoutSetTableProps) {
+export function WorkoutSetTable({
+  entry,
+  exercise,
+  settings,
+  activeSetId,
+  onRecords,
+}: WorkoutSetTableProps) {
   const previous = matchPrevious(entry.sets, usePreviousSets(entry.exerciseId));
+  const { type } = exercise;
   const columns: SetColumns = {
     type,
     fields: loggedFields(type, settings.rpeColumn),
@@ -46,14 +56,24 @@ export function WorkoutSetTable({ entry, type, settings, activeSetId }: WorkoutS
   const toggleDone = (set: LoggedSet) => {
     if (isDone(set)) {
       workoutActions.reopenSet(set.id);
+      onRecords(null);
       return;
     }
-    const completion = workoutActions.completeSet(set.id);
-    if (completion?.done) {
-      haptics.tick();
-    } else if (completion !== null) {
+    const result = workoutActions.completeSet(set.id);
+    if (result === null) {
+      return;
+    }
+    if (!result.done) {
       haptics.refuse();
-      inputs.focus(inputKey(set.id, completion.missing));
+      inputs.focus(inputKey(set.id, result.missing));
+      return;
+    }
+    if (result.records.length > 0) {
+      haptics.record();
+      onRecords({ setId: set.id, exercise, records: result.records });
+    } else {
+      haptics.tick();
+      onRecords(null);
     }
   };
 

@@ -31,6 +31,7 @@ export { Text } from './Text';
 export { TextField, type TextFieldInstance } from './TextField';
 export { Tile } from './Tile';
 export { TileGrid } from './TileGrid';
+export { TimeChart } from './TimeChart';
 export { useDiscardGuard } from './useDiscardGuard';
 export { useFocusAfterSheet } from './useFocusAfterSheet';
 export { useToday } from './useToday';

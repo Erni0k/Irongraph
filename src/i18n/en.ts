@@ -122,6 +122,7 @@ export const en = {
   'set.options': 'Set {label}, options',
   'set.column': 'Set',
   'set.emptyValue': '–',
+  'set.bodyWeight': 'Body weight',
   'set.times': '×',
   'set.rpe': 'RPE {value}',
 
@@ -214,9 +215,8 @@ export const en = {
   'exercise.restDefault': 'Default ({time})',
   'exercise.restUseDefault': 'Use default',
   'exercise.restHint': 'Plans can set their own rest for this exercise.',
-  'exercise.statsTitle': 'Records and charts',
-  'exercise.statsMessage':
-    'Records, charts and history will show up here once you log this exercise.',
+  'exercise.statsTitle': 'Nothing logged yet',
+  'exercise.statsMessage': 'Your results will show up here once you log this exercise.',
   'exercise.instructions': 'Instructions',
   'exercise.archive': 'Archive exercise',
   'exercise.archiveTitle': 'Archive this exercise?',
@@ -353,8 +353,32 @@ export const en = {
   'workoutResults.duration': 'Duration',
   'workoutResults.volume': 'Volume',
   'workoutResults.sets': 'Sets',
-  'workoutResults.recordsTitle': 'Records',
-  'workoutResults.recordsMessage': 'New records from this workout will show up here.',
+
+  'metric.heaviest_weight': 'Heaviest weight',
+  'metric.e1rm': 'Estimated 1RM',
+  'metric.set_volume': 'Best set volume',
+  'metric.session_volume': 'Session volume',
+  'metric.total_reps': 'Total reps',
+  'metric.most_reps': 'Most reps',
+
+  'records.title': 'Records',
+  'records.new': 'New record',
+  'records.newInWorkout': 'New records',
+  'records.dismiss': 'Dismiss',
+  'records.repRecord': '{reps}-rep record',
+  'records.repRecords': 'Rep records',
+  'records.repRecordsHint': 'The heaviest weight for at least this many reps.',
+
+  'chart.title': 'Progress',
+  'chart.empty': 'No results in this period.',
+
+  'timeRange.month': '30 days',
+  'timeRange.quarter': '3 months',
+  'timeRange.year': 'Year',
+  'timeRange.all': 'All',
+
+  'exerciseHistory.title': 'History',
+  'exerciseHistory.showAll': 'Show all ({count})',
 
   'updatePlan.title': 'Update plan?',
   'updatePlan.message': 'This workout differed from “{name}”:',
