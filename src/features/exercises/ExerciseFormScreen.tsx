@@ -1,6 +1,5 @@
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
 
 import { data } from '@/db/client';
 import { createCustomExercise, updateExercise } from '@/db/repositories/exercises';
@@ -20,14 +19,13 @@ import {
   Button,
   Card,
   Divider,
+  Field,
   MultiSelectField,
   Screen,
   SingleSelectField,
-  Text,
   TextField,
   useDiscardGuard,
 } from '@/ui';
-import { spacing } from '@/ui/theme';
 
 import { ExerciseNotFound } from './components/ExerciseNotFound';
 import { confirmTypeChange } from './confirmTypeChange';
@@ -127,10 +125,10 @@ function ExerciseForm({ title, initial, save, onSaved }: ExerciseFormProps) {
 
   return (
     <Screen title={title} leading={<BackButton />}>
-      <View style={styles.field}>
-        <Text variant="callout" tone="secondary">
-          {t('exerciseForm.name')}
-        </Text>
+      <Field
+        label={t('exerciseForm.name')}
+        error={error === null ? null : nameErrorText(error, 'exercise')}
+      >
         <TextField
           value={draft.name}
           onChangeText={(name) => {
@@ -143,12 +141,7 @@ function ExerciseForm({ title, initial, save, onSaved }: ExerciseFormProps) {
           autoCapitalize="words"
           returnKeyType="done"
         />
-        {error !== null ? (
-          <Text variant="caption" tone="accent" accessibilityLiveRegion="polite">
-            {nameErrorText(error, 'exercise')}
-          </Text>
-        ) : null}
-      </View>
+      </Field>
 
       <Card>
         <SingleSelectField
@@ -188,9 +181,3 @@ function ExerciseForm({ title, initial, save, onSaved }: ExerciseFormProps) {
     </Screen>
   );
 }
-
-const styles = StyleSheet.create({
-  field: {
-    gap: spacing.sm,
-  },
-});

@@ -42,11 +42,15 @@ const sameDeps = (a: DependencyList, b: DependencyList) =>
  * Live query: runs the synchronous `read` now and again after every change to `tables` or to
  * `deps`, the values `read` depends on (like a `useMemo` dependency list). Unlike drizzle's
  * `useLiveQuery`, the first render already has data, so nothing flashes empty or default.
+ *
+ * While `paused` it keeps the last value and catches up afterwards. For expensive reads of
+ * screens that stay mounted out of sight, like tabs.
  */
 export function useLiveRead<T>(
   read: () => T,
   tables: readonly SQLiteTable[],
   deps: DependencyList,
+  { paused = false }: { paused?: boolean } = {},
 ): T {
   // The compiler takes `read` for pure and would keep its first result for every later version.
   'use no memo';
@@ -54,7 +58,7 @@ export function useLiveRead<T>(
   const [snapshot, setSnapshot] = useState(() => ({ deps, version, value: read() }));
   // Re-read during render when the inputs or the data changed (React's "adjust state when a
   // prop changes" pattern), so the new value shows in this render already.
-  if (snapshot.version !== version || !sameDeps(snapshot.deps, deps)) {
+  if (!paused && (snapshot.version !== version || !sameDeps(snapshot.deps, deps))) {
     const next = { deps, version, value: read() };
     setSnapshot(next);
     return next.value;

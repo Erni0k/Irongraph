@@ -85,9 +85,3 @@ export function validateExerciseDraft(draft: ExerciseDraft): ExerciseDraftResult
     },
   };
 }
-
-/** A pinned note as stored: trimmed, and null when nothing is left. */
-export function normalizeExerciseNote(text: string): string | null {
-  const note = text.trim();
-  return note === '' ? null : note;
-}

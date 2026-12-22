@@ -7,7 +7,11 @@ import {
   makeLoggedExercise,
   makePlannedExercise,
 } from '../testing/fixtures';
-import type { LoggedExercise } from '@/lib/workoutContent';
+import { EXERCISE_TYPES, SET_TYPES } from '@/lib/exerciseCatalog';
+import type { LoggedExercise, SetValues } from '@/lib/workoutContent';
+import { workoutTotals } from '@/lib/workoutStats';
+import { firstIndexByDay } from '@/lib/calendar';
+import { seedSyntheticHistory, SYNTHETIC_TOTALS } from '../testing/syntheticHistory';
 import { createTestContext, TEST_START_TIME, type TestContext } from '../testing/testDatabase';
 import { workoutContent } from './contentMapping';
 import { createFolder } from './folders';
@@ -17,11 +21,13 @@ import {
   finishWorkout,
   getActiveWorkout,
   getPreviousPerformance,
+  getFinishedWorkout,
   getWorkoutDetail,
   listExerciseHistory,
   listFinishedWorkouts,
   saveWorkoutAsPlan,
   saveWorkoutContent,
+  saveWorkoutEdits,
   startWorkout,
   updateWorkout,
 } from './workouts';
@@ -205,6 +211,29 @@ describe('editing a workout', () => {
     });
   });
 
+  it('saves the editor of a finished workout, all or nothing', () => {
+    const bench = makeExercise(ctx, 'Bench Press');
+    const entry = makeLoggedExercise(ctx, bench.id, { sets: [{ weightKg: 100, reps: 5 }] });
+    const { id } = logWorkout(ctx, 'Upper', [entry]);
+    const edited = { ...entry, sets: [{ ...entry.sets[0]!, reps: 6 }] };
+    const edits = {
+      name: 'Push',
+      note: 'Felt strong',
+      startedAt: TEST_START_TIME - DAY,
+      endedAt: TEST_START_TIME - DAY + HOUR,
+      exercises: [edited],
+    };
+    saveWorkoutEdits(ctx, id, [entry], edits);
+    const saved = getWorkoutDetail(ctx.db, id);
+    expect(saved).toMatchObject({ ...edits, exercises: [{ sets: [{ reps: 6 }] }] });
+
+    const broken = makeLoggedExercise(ctx, 'missing exercise');
+    expect(() =>
+      saveWorkoutEdits(ctx, id, [edited], { ...edits, name: 'Lost', exercises: [broken] }),
+    ).toThrow();
+    expect(getWorkoutDetail(ctx.db, id)).toEqual(saved);
+  });
+
   it('deletes a workout with all its sets', () => {
     const bench = makeExercise(ctx, 'Bench Press');
     const workout = logSets('Upper', bench.id, [[100, 5]]);
@@ -215,7 +244,7 @@ describe('editing a workout', () => {
 });
 
 describe('history queries', () => {
-  it('lists finished workouts newest first within a range', () => {
+  it('lists finished workouts newest first', () => {
     const bench = makeExercise(ctx, 'Bench Press');
     logSets('Monday', bench.id, [[100, 5]]);
     ctx.advance(DAY);
@@ -227,12 +256,55 @@ describe('history queries', () => {
       'Tuesday',
       'Monday',
     ]);
-    expect(
-      listFinishedWorkouts(ctx.db, { from: TEST_START_TIME + DAY }).map((workout) => workout.name),
-    ).toEqual(['Tuesday']);
-    expect(
-      listFinishedWorkouts(ctx.db, { to: TEST_START_TIME + DAY }).map((workout) => workout.name),
-    ).toEqual(['Monday']);
+  });
+
+  it('reads one finished workout, but not the one in progress', () => {
+    const workout = startWorkout(ctx, { name: 'Upper' });
+    expect(getFinishedWorkout(ctx.db, workout.id)).toBeNull();
+    ctx.advance(HOUR);
+    finishWorkout(ctx, workout.id);
+    expect(getFinishedWorkout(ctx.db, workout.id)?.endedAt).toBe(TEST_START_TIME + HOUR);
+    expect(getFinishedWorkout(ctx.db, 'missing')).toBeNull();
+  });
+
+  it('adds up volume and working sets like workoutTotals', () => {
+    const completedAt = ctx.now();
+    const done = { weightKg: 100, reps: 5, durationS: 60, completedAt };
+    // Every type of exercise and set, assistance, missing values and a set not done.
+    const sets: Partial<SetValues>[] = [
+      ...SET_TYPES.map((setType) => ({ ...done, setType })),
+      { ...done, weightKg: -20 },
+      { ...done, weightKg: null },
+      { ...done, reps: null },
+      { ...done, completedAt: null },
+    ];
+    const entries = EXERCISE_TYPES.map((type) =>
+      makeLoggedExercise(ctx, makeExercise(ctx, type, type).id, { sets }),
+    );
+    logWorkout(ctx, 'Everything', entries);
+    logWorkout(ctx, 'Nothing', []);
+
+    const [nothing, everything] = listFinishedWorkouts(ctx.db);
+    const totals = workoutTotals(EXERCISE_TYPES.map((type, i) => ({ type, ...entries[i]! })));
+    expect(totals.volumeKg).toBeGreaterThan(0);
+    expect(everything).toMatchObject(totals);
+    expect(nothing).toMatchObject({ volumeKg: 0, workingSets: 0 });
+  });
+
+  it('reads thousands of workouts for the list and calendar in no time', () => {
+    const workoutCount = 4000;
+    seedSyntheticHistory(ctx, workoutCount);
+
+    const start = performance.now();
+    const list = listFinishedWorkouts(ctx.db);
+    const days = firstIndexByDay(list.map((workout) => workout.startedAt));
+    const elapsed = performance.now() - start;
+
+    expect(list).toHaveLength(workoutCount);
+    expect(list.at(-1)).toMatchObject(SYNTHETIC_TOTALS);
+    expect(days.size).toBe(workoutCount);
+    // Takes well under 100 ms on a PC; the limit leaves room for a slow, busy machine.
+    expect(elapsed).toBeLessThan(1000);
   });
 
   it('returns the history of one exercise from finished workouts only', () => {

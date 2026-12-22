@@ -5,8 +5,7 @@ import { data } from '@/db/client';
 import { getMeta, META_KEYS, setMeta } from '@/db/repositories/appMeta';
 import { t } from '@/i18n';
 import { areNotificationsEnabled } from '@modules/rest-timer';
-
-import { onAppActive } from './onAppActive';
+import { onAppActive } from '@/ui/onAppActive';
 
 /**
  * Whether the system lets the app show notifications, live: the permission dialog and the system

@@ -60,6 +60,10 @@ const MEASURE_FIELDS: Record<ExerciseType, readonly MeasureField[]> = {
 /** The measures of a set of the given exercise type, in the order they are shown. */
 export const measureFields = (type: ExerciseType): readonly MeasureField[] => MEASURE_FIELDS[type];
 
+/** What can be typed for a logged set of the given exercise type: its measures, then its RPE. */
+export const loggedFields = (type: ExerciseType, withRpe: boolean): readonly SetField[] =>
+  withRpe ? [...measureFields(type), 'rpe'] : measureFields(type);
+
 /** The kind of text a set input takes, which picks the keyboard. */
 export type SetInputKind = 'decimal' | 'signedDecimal' | 'integer' | 'duration';
 

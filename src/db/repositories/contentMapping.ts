@@ -2,13 +2,14 @@ import { plannedExercise, type PlannedExercise, type PlannedSet } from '@/lib/pl
 import {
   newSet,
   setMeasures,
+  type FinishedWorkout,
   type LoggedExercise,
   type LoggedSet,
   type WorkoutContent,
 } from '@/lib/workoutContent';
 
 import type { PlanDetail } from './plans';
-import type { WorkoutDetail } from './workouts';
+import type { FinishedWorkoutDetail, WorkoutDetail } from './workouts';
 
 /**
  * The one place that maps stored rows to plan and workout content, and one kind of content to
@@ -61,6 +62,15 @@ export const workoutContent = (workout: WorkoutDetail): LoggedExercise[] =>
       completedAt: set.completedAt,
     })),
   }));
+
+/** A finished workout as the editor takes it and `saveWorkoutEdits` stores it. */
+export const finishedWorkout = (workout: FinishedWorkoutDetail): FinishedWorkout => ({
+  name: workout.name,
+  note: workout.note,
+  startedAt: workout.startedAt,
+  endedAt: workout.endedAt,
+  exercises: workoutContent(workout),
+});
 
 export const workoutToPlanContent = (content: WorkoutContent): PlannedExercise[] =>
   content.map((entry) => plannedExercise({ ...entry, sets: entry.sets.map(targetsFromSet) }));

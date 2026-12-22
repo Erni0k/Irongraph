@@ -1,6 +1,5 @@
-import { normalizeSupersets } from './exerciseOrder';
 import { completeSets, type LoggingContext } from './setLogging';
-import { isDone, type LoggedExercise, type WorkoutContent } from './workoutContent';
+import { isDone, keepSets, type LoggedExercise, type WorkoutContent } from './workoutContent';
 
 /** What to do with sets that were not ticked off when the workout ends. */
 export type OpenSets = 'remove' | 'complete';
@@ -18,13 +17,10 @@ export function finishedContent(
   contextOf: (exercise: LoggedExercise) => LoggingContext,
   now: number,
 ): LoggedExercise[] {
-  const finished = content.map((exercise) => {
-    const completions = completeSets(exercise.sets, contextOf(exercise), now);
-    const sets = completions.flatMap((completion, index) => {
+  return keepSets(content, (exercise) =>
+    completeSets(exercise.sets, contextOf(exercise), now).flatMap((completion, index) => {
       const kept = openSets === 'complete' || isDone(exercise.sets[index]!);
       return kept && completion.done ? [completion.set] : [];
-    });
-    return { ...exercise, sets };
-  });
-  return normalizeSupersets(finished.filter((exercise) => exercise.sets.length > 0));
+    }),
+  );
 }

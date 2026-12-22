@@ -1,5 +1,6 @@
+import type { WorkoutTimes } from './duration';
 import type { SetType } from './exerciseCatalog';
-import { removeExerciseAt } from './exerciseOrder';
+import { normalizeSupersets, removeExerciseAt } from './exerciseOrder';
 import type { SetMeasures } from './setFields';
 
 /** What is logged for a set (SPEC §6). */
@@ -29,6 +30,13 @@ export type LoggedExercise = {
  * untouched exercises and sets keep their identity: that is how saving finds what changed.
  */
 export type WorkoutContent = readonly LoggedExercise[];
+
+/** Everything that can be edited about a finished workout. */
+export type FinishedWorkout = WorkoutTimes & {
+  name: string;
+  note: string | null;
+  exercises: WorkoutContent;
+};
 
 const EMPTY_MEASURES: SetMeasures = {
   weightKg: null,
@@ -149,4 +157,19 @@ export function updateSet(
 
 export function removeSet(content: WorkoutContent, setId: string): LoggedExercise[] {
   return updateSetsAround(content, setId, (sets) => sets.filter((set) => set.id !== setId));
+}
+
+/** The content with only the sets `setsOf` returns; exercises left without any go away. */
+export function keepSets(
+  content: WorkoutContent,
+  setsOf: (exercise: LoggedExercise) => LoggedSet[],
+): LoggedExercise[] {
+  const kept = content.map((exercise) => {
+    const sets = setsOf(exercise);
+    const unchanged =
+      sets.length === exercise.sets.length &&
+      sets.every((set, index) => set === exercise.sets[index]);
+    return unchanged ? exercise : { ...exercise, sets };
+  });
+  return normalizeSupersets(kept.filter((exercise) => exercise.sets.length > 0));
 }

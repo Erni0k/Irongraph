@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import type { Exercise } from '@/db/repositories/exercises';
 import { t } from '@/i18n';
-import { equipmentLabel, muscleList } from '@/i18n/labels';
+import { equipmentLabel, joinDetails, muscleList } from '@/i18n/labels';
 import { Text } from '@/ui';
 import { colors, layout, opacities, spacing } from '@/ui/theme';
 
@@ -27,7 +27,7 @@ function describe(exercise: Exercise): string {
   if (exercise.source === 'custom') {
     parts.push(t('exercises.customBadge'));
   }
-  return parts.join(` ${t('common.separator')} `);
+  return joinDetails(parts);
 }
 
 /** One exercise in a list. Always `layout.listRowHeight` tall, so lists can skip measuring. */

@@ -48,6 +48,10 @@ function fillFromPrevious(
 const missingField = (set: SetMeasures, type: ExerciseType): MeasureField | null =>
   REQUIRED_FIELDS[type].find((field) => set[VALUE_COLUMNS[field]] === null) ?? null;
 
+/** Whether the set has every value it needs to count as done. */
+export const hasRequiredValues = (set: SetMeasures, type: ExerciseType): boolean =>
+  missingField(set, type) === null;
+
 /** What logging the sets of an exercise depends on besides the sets themselves. */
 export type LoggingContext = { type: ExerciseType; previous: readonly PreviousSet[] };
 
@@ -66,7 +70,7 @@ export function completeSets(
 ): Completion[] {
   const matched = matchPrevious(sets, previous);
   return sets.map((set, index) => {
-    if (isDone(set) && missingField(set, type) === null) {
+    if (isDone(set) && hasRequiredValues(set, type)) {
       return { done: true, set };
     }
     const filled = { ...set, ...fillFromPrevious(set, type, matched[index] ?? null) };

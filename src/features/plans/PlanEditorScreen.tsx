@@ -1,18 +1,13 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Plus } from 'lucide-react-native';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
 
 import { data } from '@/db/client';
 import { createPlan, savePlanEdits } from '@/db/repositories/plans';
-import { ExercisePicker } from '@/features/exercises/ExercisePicker';
 import { useExerciseMap } from '@/features/exercises/useExercises';
-import { ExerciseReorderList } from '@/features/sets/ExerciseReorderList';
-import { supersetActions } from '@/features/sets/supersetActions';
+import { ExerciseListEditor } from '@/features/sets/ExerciseListEditor';
 import { useSettings } from '@/features/settings/useSettings';
 import { t } from '@/i18n';
 import { nameErrorText } from '@/i18n/labels';
-import { moveExercise, removeExerciseAt } from '@/lib/exerciseOrder';
 import type { NameError } from '@/lib/names';
 import {
   addExercises,
@@ -27,10 +22,17 @@ import {
   type PlanDraft,
   type ValidPlan,
 } from '@/lib/planDraft';
-import { BackButton, Button, NotFoundScreen, Screen, Text, TextField, useDiscardGuard } from '@/ui';
-import { spacing } from '@/ui/theme';
+import {
+  BackButton,
+  Button,
+  Field,
+  NotFoundScreen,
+  Screen,
+  TextField,
+  useDiscardGuard,
+} from '@/ui';
 
-import { ExerciseEditorCard } from './components/editor/ExerciseEditorCard';
+import { PlanExerciseEditorCard } from './components/editor/PlanExerciseEditorCard';
 import { usePlanDetail } from './usePlans';
 
 export function CreatePlanScreen() {
@@ -85,8 +87,6 @@ function PlanEditor({ title, initial, save, onSaved }: PlanEditorProps) {
   const [start] = useState(() => initial(newKey));
   const [draft, setDraft] = useState(start);
   const [error, setError] = useState<NameError | null>(null);
-  const [picking, setPicking] = useState(false);
-  const [reordering, setReordering] = useState(false);
   const settings = useSettings();
   const exercises = useExerciseMap();
 
@@ -106,15 +106,12 @@ function PlanEditor({ title, initial, save, onSaved }: PlanEditorProps) {
     onSaved(planId);
   };
 
-  const editExercises = (update: Parameters<typeof updateExercises>[1]) =>
-    setDraft((current) => updateExercises(current, update));
-
   return (
     <Screen title={title} leading={<BackButton />}>
-      <View style={styles.field}>
-        <Text variant="callout" tone="secondary">
-          {t('planEditor.name')}
-        </Text>
+      <Field
+        label={t('planEditor.name')}
+        error={error === null ? null : nameErrorText(error, 'plan')}
+      >
         <TextField
           value={draft.name}
           onChangeText={(name) => {
@@ -127,17 +124,9 @@ function PlanEditor({ title, initial, save, onSaved }: PlanEditorProps) {
           autoCapitalize="words"
           returnKeyType="done"
         />
-        {error !== null ? (
-          <Text variant="caption" tone="accent" accessibilityLiveRegion="polite">
-            {nameErrorText(error, 'plan')}
-          </Text>
-        ) : null}
-      </View>
+      </Field>
 
-      <View style={styles.field}>
-        <Text variant="callout" tone="secondary">
-          {t('planEditor.note')}
-        </Text>
+      <Field label={t('planEditor.note')}>
         <TextField
           value={draft.note}
           onChangeText={(note) => setDraft((current) => ({ ...current, note }))}
@@ -145,80 +134,30 @@ function PlanEditor({ title, initial, save, onSaved }: PlanEditorProps) {
           accessibilityLabel={t('planEditor.note')}
           multiline
         />
-      </View>
+      </Field>
 
-      <View style={styles.sectionHeader}>
-        <Text variant="headline" accessibilityRole="header" style={styles.sectionTitle}>
-          {t('planEditor.exercises')}
-        </Text>
-        {draft.exercises.length > 1 ? (
-          <Button
-            label={reordering ? t('common.done') : t('exerciseList.reorder')}
-            variant="plain"
-            onPress={() => setReordering((current) => !current)}
+      <ExerciseListEditor
+        entries={draft.exercises}
+        keyOf={(entry) => entry.key}
+        exercises={exercises}
+        emptyText={t('planEditor.noExercises')}
+        onEdit={(update) => setDraft((current) => updateExercises(current, update))}
+        onAdd={(exerciseIds) => setDraft((current) => addExercises(current, exerciseIds, newKey))}
+        renderCard={(entry, { exercise, index, supersetActions, onRemove }) => (
+          <PlanExerciseEditorCard
+            key={entry.key}
+            entry={entry}
+            unit={settings.weightUnit}
+            exercise={exercise}
+            fallbackRest={exercise.restSeconds ?? settings.defaultRestSeconds}
+            newKey={newKey}
+            onChange={(update) => setDraft((current) => updateExerciseAt(current, index, update))}
+            supersetActions={supersetActions}
+            onRemove={onRemove}
           />
-        ) : null}
-      </View>
-
-      {draft.exercises.length === 0 ? (
-        <Text variant="caption" tone="secondary">
-          {t('planEditor.noExercises')}
-        </Text>
-      ) : reordering ? (
-        <ExerciseReorderList
-          entries={draft.exercises}
-          keyOf={(entry) => entry.key}
-          exercises={exercises}
-          onMove={(from, to) => editExercises((current) => moveExercise(current, from, to))}
-        />
-      ) : (
-        draft.exercises.map((entry, index) => {
-          // Never missing: plans reference exercises with ON DELETE RESTRICT and the lookup
-          // includes archived ones. The check only narrows the type.
-          const exercise = exercises.get(entry.exerciseId);
-          return exercise === undefined ? null : (
-            <ExerciseEditorCard
-              key={entry.key}
-              entry={entry}
-              exercise={exercise}
-              unit={settings.weightUnit}
-              fallbackRest={exercise.restSeconds ?? settings.defaultRestSeconds}
-              newKey={newKey}
-              onChange={(update) => setDraft((current) => updateExerciseAt(current, index, update))}
-              supersetActions={supersetActions(draft.exercises, index, editExercises)}
-              onRemove={() => editExercises((current) => removeExerciseAt(current, index))}
-            />
-          );
-        })
-      )}
-
-      {!reordering ? (
-        <Button label={t('exerciseList.add')} icon={Plus} onPress={() => setPicking(true)} />
-      ) : null}
-      <Button label={t('common.save')} variant="solid" onPress={submit} />
-
-      <ExercisePicker
-        visible={picking}
-        onClose={() => setPicking(false)}
-        onConfirm={(exerciseIds) => {
-          setPicking(false);
-          setDraft((current) => addExercises(current, exerciseIds, newKey));
-        }}
+        )}
       />
+      <Button label={t('common.save')} variant="solid" onPress={submit} />
     </Screen>
   );
 }
-
-const styles = StyleSheet.create({
-  field: {
-    gap: spacing.sm,
-  },
-  sectionHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-  },
-  sectionTitle: {
-    flex: 1,
-  },
-});

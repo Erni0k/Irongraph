@@ -1,7 +1,8 @@
 import { useEffect, useEffectEvent, useRef, useState, type Ref } from 'react';
 
 import { t } from '@/i18n';
-import { MAX_EXERCISE_NOTE_LENGTH, normalizeExerciseNote } from '@/lib/exerciseDraft';
+import { MAX_EXERCISE_NOTE_LENGTH } from '@/lib/exerciseDraft';
+import { normalizeNote } from '@/lib/notes';
 import { TextField, type TextFieldInstance } from '@/ui';
 
 type PinnedNoteFieldProps = {
@@ -22,7 +23,7 @@ export function PinnedNoteField({ note, onSave, ref }: PinnedNoteFieldProps) {
 
   const save = () => {
     if (pending.current !== null) {
-      onSave(normalizeExerciseNote(pending.current));
+      onSave(normalizeNote(pending.current));
       pending.current = null;
     }
   };

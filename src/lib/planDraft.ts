@@ -1,4 +1,5 @@
 import { MAX_PLAN_NAME_LENGTH, nameError, type NameError } from './names';
+import { normalizeNote } from './notes';
 import {
   emptyPlannedSet,
   plannedExercise,
@@ -135,12 +136,11 @@ export function validatePlanDraft(draft: PlanDraft): PlanDraftResult {
   if (error !== null) {
     return { ok: false, error };
   }
-  const note = draft.note.trim();
   return {
     ok: true,
     value: {
       name,
-      note: note === '' ? null : note,
+      note: normalizeNote(draft.note),
       exercises: draft.exercises.map(plannedExercise),
     },
   };

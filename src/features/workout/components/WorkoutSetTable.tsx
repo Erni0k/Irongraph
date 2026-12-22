@@ -3,7 +3,7 @@ import { Plus } from 'lucide-react-native';
 import { data } from '@/db/client';
 import { t } from '@/i18n';
 import type { ExerciseType } from '@/lib/exerciseCatalog';
-import { fieldContext, measureFields } from '@/lib/setFields';
+import { fieldContext, loggedFields } from '@/lib/setFields';
 import { labelSets } from '@/lib/setLabels';
 import { matchPrevious } from '@/lib/setLogging';
 import type { Settings } from '@/lib/settings';
@@ -36,7 +36,7 @@ export function WorkoutSetTable({ entry, type, settings, activeSetId }: WorkoutS
   const previous = matchPrevious(entry.sets, usePreviousSets(entry.exerciseId));
   const columns: SetColumns = {
     type,
-    fields: settings.rpeColumn ? [...measureFields(type), 'rpe'] : measureFields(type),
+    fields: loggedFields(type, settings.rpeColumn),
     context: fieldContext(type, settings.weightUnit),
   };
   const inputs = useInputChain(

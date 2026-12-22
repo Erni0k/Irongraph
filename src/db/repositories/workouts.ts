@@ -1,9 +1,23 @@
-import { and, asc, desc, eq, gte, inArray, lt } from 'drizzle-orm';
+import {
+  and,
+  asc,
+  count,
+  desc,
+  eq,
+  getTableColumns,
+  inArray,
+  isNotNull,
+  lt,
+  ne,
+  sql,
+} from 'drizzle-orm';
 
-import type { WorkoutContent } from '@/lib/workoutContent';
+import type { WorkoutTimes } from '@/lib/duration';
+import type { FinishedWorkout, WorkoutContent } from '@/lib/workoutContent';
+import { VOLUME_TYPES, type WorkoutTotals } from '@/lib/workoutStats';
 
 import type { Db } from '../database';
-import { workoutExercises, workouts, workoutSets } from '../schema';
+import { exercises, workoutExercises, workouts, workoutSets } from '../schema';
 import { inTransaction, withNormalizedName, type DataContext } from './context';
 import { planToWorkoutContent, workoutToPlanContent } from './contentMapping';
 import type { Exercise } from './exercises';
@@ -13,9 +27,14 @@ export type Workout = typeof workouts.$inferSelect;
 export type WorkoutExercise = typeof workoutExercises.$inferSelect;
 export type WorkoutSet = typeof workoutSets.$inferSelect;
 
+/** A finished workout with what it came to. */
+export type WorkoutSummary = Workout & WorkoutTimes & WorkoutTotals;
+
 export type WorkoutDetail = Workout & {
   exercises: (WorkoutExercise & { exercise: Exercise; sets: WorkoutSet[] })[];
 };
+
+export type FinishedWorkoutDetail = WorkoutDetail & WorkoutTimes;
 
 /** One occurrence of an exercise in a finished workout, sets in order. */
 export type ExerciseOccurrence = {
@@ -108,24 +127,47 @@ export function getWorkoutDetail(db: Db, id: string): WorkoutDetail | null {
   return workout ?? null;
 }
 
+/** A finished workout with its content; null for an unknown one and the one in progress. */
+export function getFinishedWorkout(db: Db, id: string): FinishedWorkoutDetail | null {
+  const workout = getWorkoutDetail(db, id);
+  if (workout === null || workout.status !== 'finished') {
+    return null;
+  }
+  return { ...workout, endedAt: workout.endedAt ?? workout.startedAt };
+}
+
 /**
- * Finished workouts, newest first, optionally limited to `startedAt` in [from, to).
- * Feeds the history list and calendar.
+ * Every finished workout with its totals, newest first, for the history list and calendar.
+ *
+ * SQLite adds up the sets, because loading every set ever logged would be slow. The sums follow
+ * `workoutTotals`, and a test holds the two together.
  */
-export function listFinishedWorkouts(
-  db: Db,
-  range: { from?: number; to?: number } = {},
-): Workout[] {
-  return db
-    .select()
-    .from(workouts)
-    .where(
-      and(
-        eq(workouts.status, 'finished'),
-        range.from === undefined ? undefined : gte(workouts.startedAt, range.from),
-        range.to === undefined ? undefined : lt(workouts.startedAt, range.to),
+export function listFinishedWorkouts(db: Db): WorkoutSummary[] {
+  const load = sql`max(0, coalesce(${workoutSets.weightKg}, 0)) * coalesce(${workoutSets.reps}, 0)`;
+  const totals = db
+    .select({
+      workoutId: workoutExercises.workoutId,
+      volumeKg: sql<number>`sum(iif(${inArray(exercises.type, VOLUME_TYPES)}, ${load}, 0))`.as(
+        'volume_kg',
       ),
-    )
+      workingSets: count().as('working_sets'),
+    })
+    .from(workoutExercises)
+    .innerJoin(exercises, eq(exercises.id, workoutExercises.exerciseId))
+    .innerJoin(workoutSets, eq(workoutSets.workoutExerciseId, workoutExercises.id))
+    .where(and(isNotNull(workoutSets.completedAt), ne(workoutSets.setType, 'warmup')))
+    .groupBy(workoutExercises.workoutId)
+    .as('totals');
+  return db
+    .select({
+      ...getTableColumns(workouts),
+      endedAt: sql<number>`coalesce(${workouts.endedAt}, ${workouts.startedAt})`,
+      volumeKg: sql<number>`coalesce(${totals.volumeKg}, 0)`,
+      workingSets: sql<number>`coalesce(${totals.workingSets}, 0)`,
+    })
+    .from(workouts)
+    .leftJoin(totals, eq(totals.workoutId, workouts.id))
+    .where(eq(workouts.status, 'finished'))
     .orderBy(desc(workouts.startedAt))
     .all();
 }
@@ -172,7 +214,7 @@ export function startWorkout(
   });
 }
 
-/** Edits workout fields; also used to correct dates and notes of finished workouts. */
+/** Edits workout fields. */
 export function updateWorkout(
   ctx: DataContext,
   id: string,
@@ -183,6 +225,22 @@ export function updateWorkout(
     .set({ ...withNormalizedName(patch), updatedAt: ctx.now() })
     .where(eq(workouts.id, id))
     .run();
+}
+
+/**
+ * Saves the editor of a finished workout: its fields and content, all or nothing. `before` is
+ * the content stored now, which the edited one was made from (see `saveWorkoutContent`).
+ */
+export function saveWorkoutEdits(
+  ctx: DataContext,
+  id: string,
+  before: WorkoutContent,
+  { exercises: after, ...fields }: FinishedWorkout,
+): void {
+  inTransaction(ctx, (tx) => {
+    updateWorkout(tx, id, fields);
+    saveWorkoutContent(tx, id, before, after);
+  });
 }
 
 /** Marks the active workout as finished now. Returns false if it was not active. */

@@ -1,11 +1,10 @@
-import { calendarDaysBetween, relativeDay } from './relativeDay';
+import { relativeDay } from './relativeDay';
 
 // Local times, so the calendar maths holds in any time zone the tests run in.
 const at = (day: number, hour = 12) => new Date(2026, 0, day, hour).getTime();
 
 describe('relativeDay', () => {
   it('counts calendar days, not 24-hour spans', () => {
-    expect(calendarDaysBetween(at(5, 23), at(6, 1))).toBe(1);
     expect(relativeDay(at(5, 23), at(6, 1))).toEqual({ unit: 'yesterday' });
     expect(relativeDay(at(6, 1), at(6, 23))).toEqual({ unit: 'today' });
   });

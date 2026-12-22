@@ -1,6 +1,5 @@
 import {
   normalizeExerciseName,
-  normalizeExerciseNote,
   sameExerciseDraft,
   toExerciseDraft,
   withPrimaryMuscles,
@@ -70,13 +69,6 @@ describe('sortMuscles', () => {
   it('returns muscles in catalog order, once each', () => {
     expect(sortMuscles(['traps', 'biceps', 'traps'])).toEqual(['biceps', 'traps']);
     expect(sortMuscles([])).toEqual([]);
-  });
-});
-
-describe('normalizeExerciseNote', () => {
-  it('trims the note and stores a blank one as null', () => {
-    expect(normalizeExerciseNote('  seat on 4\n')).toBe('seat on 4');
-    expect(normalizeExerciseNote(' \n ')).toBeNull();
   });
 });
 

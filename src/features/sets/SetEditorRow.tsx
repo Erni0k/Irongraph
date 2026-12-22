@@ -1,27 +1,27 @@
 import { X } from 'lucide-react-native';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { fieldTitle } from '@/features/sets/format';
-import { SetFieldInput } from '@/features/sets/SetFieldInput';
-import { SET_LABEL_WIDTH, SetLabelButton } from '@/features/sets/SetLabelButton';
 import { t } from '@/i18n';
 import { setLabelText } from '@/i18n/labels';
-import type { PlannedSet } from '@/lib/planContent';
-import type { DraftSet } from '@/lib/planDraft';
+import type { SetType } from '@/lib/exerciseCatalog';
+import type { FieldContext, SetField } from '@/lib/setFields';
 import type { SetLabel } from '@/lib/setLabels';
-import { TARGET_COLUMNS, type FieldContext, type MeasureField } from '@/lib/setFields';
 import { Text } from '@/ui';
 import { colors, layout, opacities, spacing } from '@/ui/theme';
 
+import { fieldTitle } from './format';
+import { SetFieldInput } from './SetFieldInput';
+import { SET_LABEL_WIDTH, SetLabelButton } from './SetLabelButton';
+
 const REMOVE_ICON_SIZE = 18;
 
-type TargetLayout = {
-  fields: readonly MeasureField[];
+type SetColumns<F extends SetField> = {
+  fields: readonly F[];
   context: FieldContext;
 };
 
 /** Titles above the set rows, lined up with their columns. */
-export function SetColumnHeader({ fields, context }: TargetLayout) {
+export function SetEditorHeader({ fields, context }: SetColumns<SetField>) {
   return (
     <View style={styles.row} importantForAccessibility="no-hide-descendants">
       <Text variant="label" tone="tertiary" style={[styles.label, styles.title]}>
@@ -37,36 +37,41 @@ export function SetColumnHeader({ fields, context }: TargetLayout) {
   );
 }
 
-type SetRowProps = TargetLayout & {
-  set: DraftSet;
+type SetEditorRowProps<F extends SetField> = SetColumns<F> & {
   label: SetLabel;
-  onChange: (patch: Partial<PlannedSet>) => void;
+  setType: SetType;
+  /** The stored value of a field; planned and logged sets keep them in different columns. */
+  valueOf: (field: F) => number | null;
+  onChangeType: (setType: SetType) => void;
+  onChangeValue: (field: F, value: number | null) => void;
   onRemove: () => void;
 };
 
-/** A planned set: its label (tap to change the type), one input per target, remove. */
-export function SetRow({ set, label, fields, context, onChange, onRemove }: SetRowProps) {
+/** A set in an editor: its label (tap to change the type), one input per field, remove. */
+export function SetEditorRow<F extends SetField>({
+  label,
+  setType,
+  fields,
+  context,
+  valueOf,
+  onChangeType,
+  onChangeValue,
+  onRemove,
+}: SetEditorRowProps<F>) {
   const labelText = setLabelText(label);
   return (
     <View style={styles.row}>
-      <SetLabelButton
-        label={label}
-        setType={set.setType}
-        onChangeType={(setType) => onChange({ setType })}
-      />
-      {fields.map((field) => {
-        const column = TARGET_COLUMNS[field];
-        return (
-          <SetFieldInput
-            key={field}
-            field={field}
-            value={set[column]}
-            context={context}
-            accessibilityLabel={`${labelText} ${fieldTitle(field, context)}`}
-            onChange={(value) => onChange({ [column]: value })}
-          />
-        );
-      })}
+      <SetLabelButton label={label} setType={setType} onChangeType={onChangeType} />
+      {fields.map((field) => (
+        <SetFieldInput
+          key={field}
+          field={field}
+          value={valueOf(field)}
+          context={context}
+          accessibilityLabel={`${labelText} ${fieldTitle(field, context)}`}
+          onChange={(value) => onChangeValue(field, value)}
+        />
+      ))}
       <Pressable
         onPress={onRemove}
         accessibilityRole="button"

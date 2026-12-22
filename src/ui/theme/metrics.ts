@@ -38,6 +38,9 @@ export const layout = {
   /** Exercise rows; fixed so long lists can skip measuring. */
   listRowHeight: 64,
   listSectionHeight: 40,
+  /** Workouts in the history list; fixed for the same reason. */
+  workoutCardHeight: 96,
+  calendarDayHeight: 44,
   /** Folder and plan tiles on the Plans screen. */
   planTileHeight: 128,
 } as const;

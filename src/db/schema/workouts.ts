@@ -19,6 +19,7 @@ export const workouts = sqliteTable(
     name: text('name').notNull(),
     status: text('status', { enum: WORKOUT_STATUSES }).notNull(),
     startedAt: integer('started_at').notNull(),
+    /** Always set by finishing; reads treat a finished workout without one as ending at its start. */
     endedAt: integer('ended_at'),
     note: text('note'),
     ...timestamps(),
@@ -74,7 +75,10 @@ export const workoutSets = sqliteTable(
     durationS: integer('duration_s'),
     distanceM: real('distance_m'),
     rpe: real('rpe'),
-    /** When the set was ticked off; null while it is not done. */
+    /**
+     * When the set was ticked off; null while it is not done. In a finished workout only that
+     * difference counts: editing its date leaves these times alone, and `position` gives the order.
+     */
     completedAt: integer('completed_at'),
   },
   (table) => [

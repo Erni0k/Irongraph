@@ -1,8 +1,8 @@
 import { data } from '@/db/client';
 import {
   getPreviousPerformance,
-  getWorkoutDetail,
-  type WorkoutDetail,
+  getFinishedWorkout,
+  type FinishedWorkoutDetail,
   type WorkoutSet,
 } from '@/db/repositories/workouts';
 import { exercises, workoutExercises, workouts, workoutSets } from '@/db/schema';
@@ -23,6 +23,6 @@ export function usePreviousSets(exerciseId: string): readonly WorkoutSet[] {
   );
 }
 
-export function useWorkoutDetail(id: string): WorkoutDetail | null {
-  return useLiveRead(() => getWorkoutDetail(data.db, id), DETAIL_TABLES, [id]);
+export function useFinishedWorkout(id: string): FinishedWorkoutDetail | null {
+  return useLiveRead(() => getFinishedWorkout(data.db, id), DETAIL_TABLES, [id]);
 }

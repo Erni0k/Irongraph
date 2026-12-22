@@ -7,20 +7,15 @@ type StatSet = Pick<SetValues, 'setType' | 'weightKg' | 'reps' | 'completedAt'>;
 export const isWorkingSet = (set: Pick<SetValues, 'setType' | 'completedAt'>): boolean =>
   isDone(set) && set.setType !== 'warmup';
 
+/** Exercises measured by time or distance have no volume (SPEC §9). */
+export const VOLUME_TYPES: readonly ExerciseType[] = ['weight_reps', 'bodyweight_reps'];
+
 /**
  * Weight × reps in kilograms. Body-weight sets count only their added load, so assistance gives
- * 0, and exercises measured by time or distance have no volume (SPEC §9).
+ * 0 (SPEC §9).
  */
-export function setVolumeKg(type: ExerciseType, set: Pick<StatSet, 'weightKg' | 'reps'>): number {
-  switch (type) {
-    case 'weight_reps':
-    case 'bodyweight_reps':
-      return Math.max(0, set.weightKg ?? 0) * (set.reps ?? 0);
-    case 'duration':
-    case 'distance_duration':
-      return 0;
-  }
-}
+export const setVolumeKg = (type: ExerciseType, set: Pick<StatSet, 'weightKg' | 'reps'>): number =>
+  VOLUME_TYPES.includes(type) ? Math.max(0, set.weightKg ?? 0) * (set.reps ?? 0) : 0;
 
 export type WorkoutTotals = {
   volumeKg: number;

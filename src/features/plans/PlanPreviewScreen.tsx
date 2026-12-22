@@ -8,6 +8,7 @@ import { deletePlan, duplicatePlan, movePlan, type PlanDetail } from '@/db/repos
 import { useSetting } from '@/features/settings/useSettings';
 import { useStartWorkout } from '@/features/workout/useStartWorkout';
 import { t } from '@/i18n';
+import { joinDetails } from '@/i18n/labels';
 import {
   ActionSheet,
   BackButton,
@@ -90,9 +91,10 @@ function PlanPreview({ plan }: { plan: PlanDetail }) {
       }
     >
       <Text variant="caption" tone="secondary">
-        {[exerciseCountText(plan.exercises.length), lastDoneText(plan.lastPerformedAt, now)].join(
-          ` ${t('common.separator')} `,
-        )}
+        {joinDetails([
+          exerciseCountText(plan.exercises.length),
+          lastDoneText(plan.lastPerformedAt, now),
+        ])}
       </Text>
       {plan.note !== null ? (
         <Card>

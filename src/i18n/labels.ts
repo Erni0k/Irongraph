@@ -3,6 +3,7 @@ import {
   MAX_EXERCISE_NAME_LENGTH,
   MAX_FOLDER_NAME_LENGTH,
   MAX_PLAN_NAME_LENGTH,
+  MAX_WORKOUT_NAME_LENGTH,
   type NameError,
 } from '@/lib/names';
 import type { SetLabel } from '@/lib/setLabels';
@@ -16,6 +17,9 @@ export const equipmentLabel = (equipment: Equipment) => t(`equipment.${equipment
 export const categoryLabel = (category: Category) => t(`category.${category}`);
 export const exerciseTypeLabel = (type: ExerciseType) => t(`exerciseType.${type}`);
 export const exerciseTypeHint = (type: ExerciseType) => t(`exerciseType.${type}.hint`);
+
+/** Joins the parts of a line of details: "a · b". */
+export const joinDetails = (parts: readonly string[]) => parts.join(` ${t('common.separator')} `);
 
 /** "Chest, Triceps", or `empty` when there are none. */
 export function muscleList(muscles: readonly Muscle[], empty: string): string {
@@ -44,6 +48,7 @@ const NAME_RULES = {
   exercise: { required: 'exerciseForm.nameRequired', max: MAX_EXERCISE_NAME_LENGTH },
   plan: { required: 'planEditor.nameRequired', max: MAX_PLAN_NAME_LENGTH },
   folder: { required: 'folder.nameRequired', max: MAX_FOLDER_NAME_LENGTH },
+  workout: { required: 'workoutEditor.nameRequired', max: MAX_WORKOUT_NAME_LENGTH },
 } as const satisfies Record<string, { required: TranslationKey; max: number }>;
 
 export type NamedThing = keyof typeof NAME_RULES;

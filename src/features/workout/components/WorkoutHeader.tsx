@@ -2,8 +2,8 @@ import { useRouter } from 'expo-router';
 import { ChevronDown } from 'lucide-react-native';
 import { StyleSheet, View } from 'react-native';
 
-import { volumeText } from '@/features/sets/format';
-import { t, tCount } from '@/i18n';
+import { totalsText } from '@/features/sets/format';
+import { t } from '@/i18n';
 import type { WeightUnit } from '@/lib/units';
 import type { WorkoutTotals } from '@/lib/workoutStats';
 import { Button, IconButton, Text } from '@/ui';
@@ -22,9 +22,7 @@ type WorkoutHeaderProps = {
 /** Stays above the scrolling sets: name, running time, volume and sets so far, Finish. */
 export function WorkoutHeader({ name, startedAt, totals, unit, onFinish }: WorkoutHeaderProps) {
   const router = useRouter();
-  const soFar = [volumeText(totals.volumeKg, unit), tCount('set.count', totals.workingSets)].join(
-    ` ${t('common.separator')} `,
-  );
+  const soFar = totalsText(totals, unit);
   return (
     <View style={styles.header}>
       <IconButton

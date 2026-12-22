@@ -2,8 +2,8 @@ import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { useEffect } from 'react';
 
 import { useSetting } from '@/features/settings/useSettings';
+import { onAppActive } from '@/ui';
 
-import { onAppActive } from './onAppActive';
 import { useWorkoutNotification } from './useWorkoutNotification';
 import { useWorkoutState } from './workoutStore';
 
