@@ -10,6 +10,10 @@ const RANGE_DAYS: Record<Exclude<TimeRange, 'all'>, number> = {
   year: 365,
 };
 
+/** The first day of the range that ends with `today`. */
+export const rangeFirstDay = (range: TimeRange, today: Day): Day =>
+  range === 'all' ? -Infinity : today - RANGE_DAYS[range] + 1;
+
 /** When the range that ends with `today` starts (UTC ms). */
 export const rangeStart = (range: TimeRange, today: Day): number =>
-  range === 'all' ? -Infinity : timeAt(today - RANGE_DAYS[range] + 1, 0);
+  range === 'all' ? -Infinity : timeAt(rangeFirstDay(range, today), 0);

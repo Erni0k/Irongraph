@@ -6,6 +6,7 @@ import {
   MAX_WORKOUT_NAME_LENGTH,
   type NameError,
 } from '@/lib/names';
+import type { MuscleGroup } from '@/lib/muscleGroups';
 import type { SetLabel } from '@/lib/setLabels';
 import type { RelativeDay } from '@/lib/relativeDay';
 
@@ -13,6 +14,7 @@ import { t, tCount, type TranslationKey } from './index';
 
 /** Display names for the catalog vocabulary; every slug has a key in `en.ts`. */
 export const muscleLabel = (muscle: Muscle) => t(`muscle.${muscle}`);
+export const muscleGroupLabel = (group: MuscleGroup) => t(`muscleGroup.${group}`);
 export const equipmentLabel = (equipment: Equipment) => t(`equipment.${equipment}`);
 export const categoryLabel = (category: Category) => t(`category.${category}`);
 export const exerciseTypeLabel = (type: ExerciseType) => t(`exerciseType.${type}`);

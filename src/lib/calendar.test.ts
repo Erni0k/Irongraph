@@ -1,4 +1,13 @@
-import { dayOf, firstDayOf, firstIndexByDay, monthGrid, monthOf, timeAt } from './calendar';
+import {
+  dayOf,
+  firstDayOf,
+  firstIndexByDay,
+  mondayOf,
+  monthGrid,
+  monthOf,
+  timeAt,
+  weekOf,
+} from './calendar';
 
 // Local times, so the calendar maths holds in any time zone the tests run in.
 const at = (month: number, day: number, hour = 12) => new Date(2026, month, day, hour).getTime();
@@ -19,6 +28,17 @@ describe('days and months', () => {
     const december = monthOf(dayOf(new Date(2025, 11, 31).getTime()));
     expect(monthOf(dayOf(at(0, 1)))).toBe(december + 1);
     expect(firstDayOf(december + 1)).toBe(dayOf(at(0, 1)));
+  });
+});
+
+describe('weeks', () => {
+  it('run from Monday to Sunday', () => {
+    // 5 January 2026 is a Monday.
+    const monday = dayOf(at(0, 5));
+    const week = weekOf(monday);
+    expect(mondayOf(week)).toBe(monday);
+    expect(weekOf(monday + 6)).toBe(week);
+    expect(weekOf(monday - 1)).toBe(week - 1);
   });
 });
 

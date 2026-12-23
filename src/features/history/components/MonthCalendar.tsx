@@ -1,11 +1,10 @@
-import { ChevronLeft, ChevronRight } from 'lucide-react-native';
 import { useRef, useState } from 'react';
 import { FlatList, StyleSheet, View } from 'react-native';
 
 import { t } from '@/i18n';
 import { monthText, WEEKDAY_NAMES } from '@/i18n/dates';
 import type { Month } from '@/lib/calendar';
-import { IconButton, Text } from '@/ui';
+import { PeriodHeader, Text } from '@/ui';
 import { spacing } from '@/ui/theme';
 
 import { MONTH_GRID_HEIGHT, MonthGrid, type CalendarDays } from './MonthGrid';
@@ -38,23 +37,14 @@ export function MonthCalendar({
 
   return (
     <View>
-      <View style={styles.header}>
-        <IconButton
-          icon={ChevronLeft}
-          accessibilityLabel={t('history.previousMonth')}
-          onPress={() => goTo(month - 1)}
-          disabled={month === firstMonth}
-        />
-        <Text variant="headline" accessibilityLiveRegion="polite">
-          {monthText(month)}
-        </Text>
-        <IconButton
-          icon={ChevronRight}
-          accessibilityLabel={t('history.nextMonth')}
-          onPress={() => goTo(month + 1)}
-          disabled={month === lastMonth}
-        />
-      </View>
+      <PeriodHeader
+        label={monthText(month)}
+        previousLabel={t('history.previousMonth')}
+        nextLabel={t('history.nextMonth')}
+        hasPrevious={month > firstMonth}
+        hasNext={month < lastMonth}
+        onStep={(direction) => goTo(month + direction)}
+      />
       <View style={styles.weekdays} importantForAccessibility="no-hide-descendants">
         {WEEKDAY_NAMES.map((name) => (
           <Text key={name} variant="label" tone="tertiary" style={styles.weekday}>
@@ -90,11 +80,6 @@ export function MonthCalendar({
 }
 
 const styles = StyleSheet.create({
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
   weekdays: {
     flexDirection: 'row',
     paddingTop: spacing.md,

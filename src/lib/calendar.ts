@@ -12,6 +12,9 @@ export type Day = number;
 /** A calendar month as the number of months since January of the year 0. */
 export type Month = number;
 
+/** A week from Monday to Sunday as the number of weeks since the one with 1 January 1970. */
+export type Week = number;
+
 /** The day it was in the local time zone at `time` (UTC ms). */
 export function dayOf(time: number): Day {
   const date = new Date(time);
@@ -41,14 +44,18 @@ export function monthOf(day: Day): Month {
 export const firstDayOf = (month: Month): Day =>
   Date.UTC(Math.floor(month / 12), month % 12, 1) / DAY_MS;
 
-/** Days since the last Monday: 0 for Monday, 6 for Sunday. 1 January 1970 was a Thursday. */
-const weekdayOf = (day: Day) => (((day + 3) % DAYS_PER_WEEK) + DAYS_PER_WEEK) % DAYS_PER_WEEK;
+/** 1 January 1970 was a Thursday, so its week started three days earlier. */
+const FIRST_MONDAY: Day = -3;
+
+export const weekOf = (day: Day): Week => Math.floor((day - FIRST_MONDAY) / DAYS_PER_WEEK);
+
+export const mondayOf = (week: Week): Day => FIRST_MONDAY + week * DAYS_PER_WEEK;
 
 /** The days of a month in weeks from Monday to Sunday; null outside the month. */
 export function monthGrid(month: Month): (Day | null)[][] {
   const first = firstDayOf(month);
   const next = firstDayOf(month + 1);
-  const start = first - weekdayOf(first);
+  const start = mondayOf(weekOf(first));
   return Array.from({ length: WEEKS_PER_GRID }, (_, week) =>
     Array.from({ length: DAYS_PER_WEEK }, (__, weekday) => {
       const day = start + week * DAYS_PER_WEEK + weekday;

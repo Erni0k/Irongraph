@@ -1,5 +1,5 @@
 import { dayOf } from './calendar';
-import { rangeStart } from './timeRange';
+import { rangeFirstDay, rangeStart } from './timeRange';
 
 describe('rangeStart', () => {
   const today = dayOf(new Date(2026, 2, 31, 15, 30).getTime());
@@ -12,5 +12,6 @@ describe('rangeStart', () => {
 
   it('has no start for everything', () => {
     expect(rangeStart('all', today)).toBe(-Infinity);
+    expect(rangeFirstDay('all', today)).toBe(-Infinity);
   });
 });

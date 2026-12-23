@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet } from 'react-native';
 
 import { t } from '@/i18n';
 import { dayText } from '@/i18n/dates';
@@ -11,11 +11,13 @@ import {
   type SessionMetric,
 } from '@/lib/exerciseStats';
 import type { FieldContext } from '@/lib/setFields';
-import { rangeStart, TIME_RANGES, type TimeRange } from '@/lib/timeRange';
-import { Card, Chip, Text, TimeChart, useToday } from '@/ui';
+import { rangeStart, type TimeRange } from '@/lib/timeRange';
+import { Card, ChoiceChips, RangeChips, Text, TimeChart, useToday } from '@/ui';
 import { spacing } from '@/ui/theme';
 
 import { METRIC_DISPLAY, metricLabel } from '../format';
+
+const METRIC_OPTIONS = SESSION_METRICS.map((value) => ({ value, label: metricLabel(value) }));
 
 const timeText = (time: number) => dayText(dayOf(time));
 
@@ -34,16 +36,7 @@ export function ProgressCard({ sessions, context }: ProgressCardProps) {
   return (
     <Card style={styles.card}>
       <Text variant="headline">{t('chart.title')}</Text>
-      <View style={styles.chips}>
-        {SESSION_METRICS.map((option) => (
-          <Chip
-            key={option}
-            label={metricLabel(option)}
-            selected={option === metric}
-            onPress={() => setMetric(option)}
-          />
-        ))}
-      </View>
+      <ChoiceChips options={METRIC_OPTIONS} selected={metric} onSelect={setMetric} />
       <TimeChart
         points={points}
         toAxis={(value) => display.axis(value, context.unit)}
@@ -51,16 +44,7 @@ export function ProgressCard({ sessions, context }: ProgressCardProps) {
         formatTime={timeText}
         emptyText={t('chart.empty')}
       />
-      <View style={styles.chips}>
-        {TIME_RANGES.map((option) => (
-          <Chip
-            key={option}
-            label={t(`timeRange.${option}`)}
-            selected={option === range}
-            onPress={() => setRange(option)}
-          />
-        ))}
-      </View>
+      <RangeChips selected={range} onSelect={setRange} />
     </Card>
   );
 }
@@ -68,10 +52,5 @@ export function ProgressCard({ sessions, context }: ProgressCardProps) {
 const styles = StyleSheet.create({
   card: {
     gap: spacing.lg,
-  },
-  chips: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: spacing.sm,
   },
 });

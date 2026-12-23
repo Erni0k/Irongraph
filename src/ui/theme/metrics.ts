@@ -42,6 +42,9 @@ export const layout = {
   workoutCardHeight: 96,
   calendarDayHeight: 44,
   chartHeight: 180,
+  /** The front and back view side by side, about as wide as a card on a common phone. */
+  bodyMapHeight: 264,
+  muscleBarsHeight: 32,
   /** Folder and plan tiles on the Plans screen. */
   planTileHeight: 128,
 } as const;
@@ -51,6 +54,6 @@ export const opacities = {
   disabled: 0.4,
   /** Rows that dim while pressed instead of changing their background. */
   pressed: 0.6,
-  /** Archived items in lists. */
+  /** Archived items in lists, and bars next to a highlighted one. */
   muted: 0.5,
 } as const;

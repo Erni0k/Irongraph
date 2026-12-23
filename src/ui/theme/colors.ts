@@ -21,6 +21,11 @@ export const colors = {
   dotIdle: '#2C2C31',
   ringTrack: '#232327',
 
+  /** Muscles without any sets on the body map; trained ones go up to `solid`. */
+  muscleIdle: '#34343A',
+  /** Parts of the body map that are not muscles, like the head and hands. */
+  bodyOutline: '#222226',
+
   /** Dims the screen behind sheets and dialogs. */
   scrim: 'rgba(0, 0, 0, 0.7)',
 } as const;

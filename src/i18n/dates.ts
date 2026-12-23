@@ -1,4 +1,14 @@
-import { DAYS_PER_WEEK, dayToUtcDate, firstDayOf, type Day, type Month } from '@/lib/calendar';
+import {
+  DAYS_PER_WEEK,
+  dayToUtcDate,
+  firstDayOf,
+  mondayOf,
+  type Day,
+  type Month,
+  type Week,
+} from '@/lib/calendar';
+
+import { t } from './index';
 
 /** Decides the order and the names of days and months in dates. */
 const DATE_LOCALE = 'en-GB';
@@ -10,6 +20,8 @@ const formatter = (options: Intl.DateTimeFormatOptions) =>
 
 const SHORT = formatter({ weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
 const FULL = formatter({ weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+const DAY_MONTH = formatter({ day: 'numeric', month: 'short' });
+const DAY_MONTH_YEAR = formatter({ day: 'numeric', month: 'short', year: 'numeric' });
 const MONTH = formatter({ month: 'long', year: 'numeric' });
 const WEEKDAY = formatter({ weekday: 'short' });
 
@@ -22,10 +34,14 @@ export const fullDayText = (day: Day): string => FULL.format(dayToUtcDate(day));
 /** "January 2026". */
 export const monthText = (month: Month): string => MONTH.format(dayToUtcDate(firstDayOf(month)));
 
-/** Monday, 5 January 1970; any Monday would do. */
-const A_MONDAY: Day = 4;
+/** "29 Dec – 4 Jan 2026", from Monday to Sunday. */
+export const weekText = (week: Week): string =>
+  t('common.dateRange', {
+    start: DAY_MONTH.format(dayToUtcDate(mondayOf(week))),
+    end: DAY_MONTH_YEAR.format(dayToUtcDate(mondayOf(week + 1) - 1)),
+  });
 
 /** "Mon" to "Sun", in the order of `monthGrid`. */
 export const WEEKDAY_NAMES: readonly string[] = Array.from({ length: DAYS_PER_WEEK }, (_, index) =>
-  WEEKDAY.format(dayToUtcDate(A_MONDAY + index)),
+  WEEKDAY.format(dayToUtcDate(mondayOf(0) + index)),
 );

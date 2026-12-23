@@ -16,23 +16,25 @@ import { useExerciseFilter, type ExerciseFilterState } from './useExerciseFilter
 import { useAllExercises } from './useExercises';
 
 type ExerciseLibraryProps = {
-  /** Content scrolling above the library, e.g. the screen title. */
+  /** Scrolls above everything and is there from the first frame, e.g. the screen title. */
   header: ReactElement;
+  /** Scrolls between the header and the library; mounts together with the list. */
+  overview: ReactElement;
 };
 
 /**
  * The exercise library at the bottom of Stats: search, filters and every exercise. The list
  * mounts one frame late so switching to the tab feels instant even with 800+ exercises.
  */
-export function ExerciseLibrary({ header }: ExerciseLibraryProps) {
+export function ExerciseLibrary({ header, overview }: ExerciseLibraryProps) {
   return (
     <AfterFirstFrame fallback={<ExerciseListPlaceholder header={header} />}>
-      <LibraryList header={header} />
+      <LibraryList header={header} overview={overview} />
     </AfterFirstFrame>
   );
 }
 
-function LibraryList({ header }: ExerciseLibraryProps) {
+function LibraryList({ header, overview }: ExerciseLibraryProps) {
   const router = useRouter();
   const exercises = useAllExercises();
   const search = useExerciseFilter(exercises);
@@ -48,6 +50,7 @@ function LibraryList({ header }: ExerciseLibraryProps) {
       header={
         <View>
           {header}
+          {overview}
           <View style={styles.titleRow}>
             <View style={styles.title}>
               <Text variant="title" accessibilityRole="header">
