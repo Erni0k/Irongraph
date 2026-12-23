@@ -2,14 +2,14 @@
  * Packs the exercise animations into one file for the phone, where the app adds them from its
  * settings. The animations belong to Gym visual (https://gymvisual.com/) and come from the
  * dataset named in assets/data/exercise-media.json, which grants no rights to them. That is why
- * they are not part of this repository or of the app, and why this script makes git ignore the
- * folder it writes to.
+ * they are not part of this repository or of the app, and why the .gitignore of the project lists
+ * the folder this script writes to.
  *
  * Usage: node scripts/build-exercise-media.ts
  *
- * Neither an npm script nor an entry in the .gitignore of the project: both would change the
- * runtime version of the app and keep updates from reaching the installed builds. Runs on Node's
- * built-in type stripping (Node 22.18+). Animations downloaded before are not downloaded again.
+ * Not an npm script: that would change the runtime version of the app and keep updates from
+ * reaching the installed builds. Runs on Node's built-in type stripping (Node 22.18+). Animations
+ * downloaded before are not downloaded again.
  *
  * assets/data/exercise-media.json is made by hand: it only lists animations that show the same
  * movement with the same equipment as the exercise.
@@ -47,7 +47,6 @@ async function download(name: string): Promise<Buffer> {
 const load = (name: string) => readFile(path.join(DOWNLOAD_DIR, name)).catch(() => download(name));
 
 await mkdir(DOWNLOAD_DIR, { recursive: true });
-await writeFile(path.join(OUTPUT_DIR, '.gitignore'), '*\n');
 
 const files: MediaFile[] = [];
 while (files.length < names.length) {

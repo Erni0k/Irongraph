@@ -53,6 +53,10 @@ coverage/
 !**/__fixtures__/**/*.csv
 backups/
 
+# Exercise animations, which may not be published. EAS Build uploads whatever is not ignored in
+# this file: it passes over a .gitignore inside a folder.
+/exercise-media/
+
 # OS / editors
 .DS_Store
 Thumbs.db
