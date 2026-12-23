@@ -97,11 +97,20 @@ Darmowa apka na Androida do zapisywania treningów siłowych. Inspiracja: Hevy (
   - rep records: dla każdego `r` od 1 do 12 największy ciężar z serii o co najmniej `r` powtórzeniach.
 - **Nowy rekord w trakcie treningu:** seria pobija dotychczasowy heaviest weight, best e1RM, best set volume albo rep record. Porównanie obejmuje historię sprzed treningu i wcześniejsze serie z bieżącego treningu.
 - **Serie na partię mięśniową:** każda seria robocza daje 1 dla każdego mięśnia głównego i 0,5 dla każdego pomocniczego.
+- **Grupy mięśni** (tylko wykres radarowy):
+  - Chest: chest,
+  - Shoulders: shoulders, neck,
+  - Arms: biceps, triceps, forearms,
+  - Legs: quadriceps, hamstrings, glutes, calves, abductors, adductors,
+  - Core: abdominals,
+  - Back: lats, middle back, lower back, traps.
+
+  Grupa liczy się jak jeden mięsień: seria daje jej 1, jeśli należy do niej którykolwiek mięsień główny, a 0,5, jeśli tylko pomocnicze. Seria przysiadów to jedna seria na nogi, niezależnie od liczby zaangażowanych mięśni nóg.
 
 **Ekran Stats (góra):**
 1. **Last 7 days:** sylwetka (przód i tył) z podświetlonymi trenowanymi mięśniami i liczba treningów.
 2. **Sets per muscle group:** wykres z wyborem mięśni. Zakresy: 30 dni, 3 miesiące, rok, całość.
-3. **Muscle distribution (chart):** wykres radarowy, bieżący miesiąc na tle poprzedniego.
+3. **Muscle distribution (chart):** wykres radarowy serii na grupę mięśni, bieżący miesiąc na tle poprzedniego.
 4. **Muscle distribution (body):** mapa ciepła na sylwetce dla wybranego tygodnia, przełączana tydzień po tygodniu.
 
 **Ekran Stats (dół):** lista wszystkich ćwiczeń z wyszukiwarką i filtrami (mięsień, sprzęt, własne). Biblioteka ćwiczeń mieszka tutaj.
