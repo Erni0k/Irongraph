@@ -108,7 +108,7 @@ Installed builds pick up JavaScript changes through EAS Update, without reinstal
 Publish an update to the channel of the build you want to reach:
 
 ```sh
-eas update --channel preview --message "Short description of the change"
+eas update --channel preview --environment preview --message "Short description of the change"
 ```
 
 The runtime version is computed from the project's native fingerprint, so an update only
