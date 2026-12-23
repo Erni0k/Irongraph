@@ -1,4 +1,4 @@
-import { dayOf, firstDayOf, mondayOf, monthOf, weekOf, type Day } from './calendar';
+import { dayOf, mondayOf, monthOf, weekOf, type Day } from './calendar';
 import type { Muscle } from './exerciseCatalog';
 import {
   heatOf,
@@ -7,9 +7,6 @@ import {
   setsPerMuscle,
   setsPerMuscleGroup,
   trainedMuscles,
-  workoutsBetween,
-  workoutsInMonth,
-  workoutsInWeek,
   type MuscleTimeline,
   type MuscleWorkout,
 } from './muscleStats';
@@ -68,21 +65,6 @@ describe('trainedMuscles', () => {
     const sets = setsPerMuscle([workout(DAY, [1, ['neck']], [3, ['chest'], ['triceps']])]);
     expect(trainedMuscles(sets)).toEqual(['chest', 'triceps', 'neck']);
     expect(mostSets(sets)).toBe(3);
-  });
-});
-
-describe('periods', () => {
-  const daysOf = (workouts: MuscleWorkout[]) => workouts.map(({ day }) => day);
-
-  it('include their first and last day', () => {
-    const month = monthOf(DAY);
-    const [first, last] = [firstDayOf(month), firstDayOf(month + 1) - 1];
-    const inMonth = [first - 1, first, last, last + 1].map((day) => workout(day));
-    expect(daysOf(workoutsInMonth(inMonth, month))).toEqual([first, last]);
-
-    const inWeek = [DAY - 1, DAY, DAY + 6, DAY + 7].map((day) => workout(day));
-    expect(daysOf(workoutsInWeek(inWeek, weekOf(DAY)))).toEqual([DAY, DAY + 6]);
-    expect(daysOf(workoutsBetween(inWeek, DAY - 1, DAY))).toEqual([DAY - 1, DAY]);
   });
 });
 

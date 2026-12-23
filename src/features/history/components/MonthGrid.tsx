@@ -10,10 +10,11 @@ import {
   type Day,
   type Month,
 } from '@/lib/calendar';
-import { GlowCircle, Text } from '@/ui';
-import { colors, dotSizes, glowGeometry, layout, opacities, radii, spacing } from '@/ui/theme';
+import { Text } from '@/ui';
+import { colors, glowGeometry, layout, opacities, radii, spacing } from '@/ui/theme';
 
-const DOT_SIZE = dotSizes.sm;
+import { DOT_SIZE, MonthDots } from './MonthDots';
+
 /** Where the dot of a day sits in its cell, below the number. */
 const DOT_CENTER_Y = layout.calendarDayHeight - spacing.sm;
 const GRID_HEIGHT = WEEKS_PER_GRID * layout.calendarDayHeight;
@@ -44,20 +45,14 @@ export function MonthGrid({ month, width, marked, ...days }: MonthGridProps) {
     <View style={{ width, height: MONTH_GRID_HEIGHT }}>
       {marked !== undefined ? (
         <Canvas style={styles.dots}>
-          {weeks.map((week, row) =>
-            week.map((day, column) =>
-              day === null ? null : (
-                <GlowCircle
-                  key={day}
-                  cx={(column + 0.5) * cellWidth}
-                  cy={row * layout.calendarDayHeight + DOT_CENTER_Y}
-                  size={DOT_SIZE}
-                  color={marked.has(day) ? colors.glow : colors.dotIdle}
-                  glow={marked.has(day)}
-                />
-              ),
-            ),
-          )}
+          <MonthDots
+            month={month}
+            marked={marked}
+            x={cellWidth / 2}
+            y={DOT_CENTER_Y}
+            columnWidth={cellWidth}
+            rowHeight={layout.calendarDayHeight}
+          />
         </Canvas>
       ) : null}
       {weeks.map((week, row) => (

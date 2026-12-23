@@ -1,5 +1,6 @@
 /** The list with the item at `from` taken out and put back at `to`; out-of-range moves are no-ops. */
 export function moveItem<T>(items: readonly T[], from: number, to: number): T[] {
+  'worklet';
   const result = [...items];
   if (from < 0 || from >= items.length || to < 0 || to >= items.length || from === to) {
     return result;

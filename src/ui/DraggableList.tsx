@@ -10,9 +10,9 @@ import Animated, {
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
-import { t } from '@/i18n';
 import { dragShift, dragTargetIndex } from '@/lib/reorder';
 
+import { moveActions } from './moveActions';
 import { colors, layout, springs } from './theme';
 
 const NO_ROW = -1;
@@ -150,11 +150,6 @@ function DraggableRow({
     return { zIndex: 0, transform: [{ translateY: withSpring(shift, springs.snappy) }] };
   });
 
-  const actions = [
-    ...(index > 0 ? [{ name: 'moveUp', label: t('common.moveUp') }] : []),
-    ...(index < count - 1 ? [{ name: 'moveDown', label: t('common.moveDown') }] : []),
-  ];
-
   return (
     <Animated.View style={[styles.row, { height: rowHeight }, style]}>
       <View style={styles.content}>{children}</View>
@@ -163,10 +158,7 @@ function DraggableRow({
           style={styles.handle}
           accessible
           accessibilityLabel={label}
-          accessibilityActions={actions}
-          onAccessibilityAction={({ nativeEvent }) =>
-            onDrop(index, nativeEvent.actionName === 'moveUp' ? index - 1 : index + 1)
-          }
+          {...moveActions(index, count, onDrop)}
         >
           <GripVertical
             color={colors.textSecondary}

@@ -129,12 +129,12 @@ Bez limitu czasu: wszystkie zakresy, także „całość”, są dostępne.
 - Siatka kafli w dwóch rozmiarach: **small** (pół szerokości) i **wide** (cała szerokość).
 - Edycja: przytrzymanie kafla włącza tryb edycji. Wtedy przeciągasz kafle, usuwasz je, konfigurujesz ikoną suwaków, a kafel „+” dodaje nowy.
 - **Typy kafli:**
-  - `last_workout` (small): nazwa i kiedy,
+  - `last_workout` (small, do wyboru wide): nazwa i kiedy, na wide także objętość i liczba serii,
   - `body_weight` (small): ostatnia wartość i kiedy dodana („31 min ago”). Dotknięcie dodaje wpis, szczegóły pokazują wykres i listę wpisów,
   - `dot_calendar` (wide): 3 ostatnie miesiące, jedna kropka na dzień, poświata na dniach treningowych, dzisiejszy dzień wyróżniony,
-  - `volume_7d` (wide): objętość z ostatnich 7 dni,
+  - `volume_7d` (wide, do wyboru small): objętość z ostatnich 7 dni, na wide także słupek na każdy dzień,
   - `workouts_week` (small): liczba treningów w tym tygodniu w kółku z cyfrą,
-  - `exercise_metric` (small): wybrane ćwiczenie i metryka (e1RM albo heaviest weight).
+  - `exercise_metric` (small, do wyboru wide): wybrane ćwiczenie i metryka (e1RM albo heaviest weight).
 - **Domyślny układ:** last_workout + body_weight, dot_calendar, volume_7d, workouts_week.
 
 ## 11. Ustawienia

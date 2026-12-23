@@ -67,7 +67,7 @@ describe('monthGrid', () => {
 
 describe('firstIndexByDay', () => {
   it('points to the first workout of each day', () => {
-    const indexes = firstIndexByDay([at(0, 6, 18), at(0, 5, 20), at(0, 5, 8), at(0, 2)]);
+    const indexes = firstIndexByDay([at(0, 6, 18), at(0, 5, 20), at(0, 5, 8), at(0, 2)].map(dayOf));
     expect([...indexes]).toEqual([
       [dayOf(at(0, 6)), 0],
       [dayOf(at(0, 5)), 1],

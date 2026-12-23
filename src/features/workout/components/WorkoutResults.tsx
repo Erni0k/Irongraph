@@ -2,12 +2,12 @@ import { StyleSheet, View } from 'react-native';
 
 import type { FinishedWorkoutDetail } from '@/db/repositories/workouts';
 import { WorkoutRecordsCard } from '@/features/records/components/WorkoutRecordsCard';
-import { volumeText } from '@/features/sets/format';
+import { volumeQuantity, type Quantity } from '@/features/sets/format';
 import { t } from '@/i18n';
 import { formatElapsed, workoutSeconds } from '@/lib/duration';
 import type { WeightUnit } from '@/lib/units';
 import { workoutTotals } from '@/lib/workoutStats';
-import { Text, Tile, TileGrid } from '@/ui';
+import { MetricValue, Text, Tile, TileGrid } from '@/ui';
 
 type WorkoutResultsProps = {
   workout: FinishedWorkoutDetail;
@@ -36,7 +36,7 @@ export function WorkoutResults({ workout, unit }: WorkoutResultsProps) {
             <Tile size="wide" gridWidth={gridWidth}>
               <Metric
                 label={t('workoutResults.volume')}
-                value={volumeText(totals.volumeKg, unit)}
+                {...volumeQuantity(totals.volumeKg, unit)}
               />
             </Tile>
           </>
@@ -47,15 +47,15 @@ export function WorkoutResults({ workout, unit }: WorkoutResultsProps) {
   );
 }
 
-function Metric({ label, value }: { label: string; value: string }) {
+type MetricProps = Quantity & { label: string };
+
+function Metric({ label, ...quantity }: MetricProps) {
   return (
     <View style={styles.metric}>
       <Text variant="caption" tone="secondary">
         {label}
       </Text>
-      <Text variant="metric" numberOfLines={1} adjustsFontSizeToFit>
-        {value}
-      </Text>
+      <MetricValue {...quantity} />
     </View>
   );
 }

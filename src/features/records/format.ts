@@ -1,4 +1,10 @@
-import { volumeText, weightText } from '@/features/sets/format';
+import {
+  quantityText,
+  volumeQuantity,
+  weightQuantity,
+  weightText,
+  type Quantity,
+} from '@/features/sets/format';
 import { t, tCount } from '@/i18n';
 import type { SessionMetric } from '@/lib/exerciseStats';
 import type { NewRecord, SetMetric } from '@/lib/records';
@@ -11,16 +17,19 @@ export type Metric = SessionMetric | SetMetric;
 export const metricLabel = (metric: Metric) => t(`metric.${metric}`);
 
 type Display = {
-  text: (value: number, context: FieldContext) => string;
+  quantity: (value: number, context: FieldContext) => Quantity;
   /** The value as a bare number in the user's unit, for the axis of a chart. */
   axis: (value: number, unit: WeightUnit) => number;
 };
 
-const WEIGHT: Display = { text: weightText, axis: weightFromKg };
+const WEIGHT: Display = { quantity: weightQuantity, axis: weightFromKg };
 // An estimate; more decimals would only look precise.
-const ESTIMATE: Display = { ...WEIGHT, text: (kg, context) => weightText(kg, context, 1) };
-const VOLUME: Display = { ...WEIGHT, text: (kg, { unit }) => volumeText(kg, unit) };
-const REPS: Display = { text: (reps) => tCount('set.reps', reps), axis: (reps) => reps };
+const ESTIMATE: Display = { ...WEIGHT, quantity: (kg, context) => weightQuantity(kg, context, 1) };
+const VOLUME: Display = { ...WEIGHT, quantity: (kg, { unit }) => volumeQuantity(kg, unit) };
+const REPS: Display = {
+  quantity: (reps) => ({ value: tCount('set.reps', reps) }),
+  axis: (reps) => reps,
+};
 
 /** How each metric shows its stored value: kilograms or reps. */
 export const METRIC_DISPLAY: Record<Metric, Display> = {
@@ -31,6 +40,10 @@ export const METRIC_DISPLAY: Record<Metric, Display> = {
   most_reps: REPS,
   total_reps: REPS,
 };
+
+/** "102.5 kg", "8 reps". */
+export const metricText = (metric: Metric, value: number, context: FieldContext) =>
+  quantityText(METRIC_DISPLAY[metric].quantity(value, context));
 
 /** What a new record is about and its value: "5-rep record" and "100 kg". */
 export const newRecordTexts = (
@@ -44,5 +57,5 @@ export const newRecordTexts = (
       }
     : {
         label: metricLabel(record.kind),
-        value: METRIC_DISPLAY[record.kind].text(record.value, context),
+        value: metricText(record.kind, record.value, context),
       };

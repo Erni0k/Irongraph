@@ -4,11 +4,14 @@ import { data } from '@/db/client';
 import { listFinishedWorkouts, type WorkoutSummary } from '@/db/repositories/workouts';
 import { exercises, workouts } from '@/db/schema';
 import { useLiveRead } from '@/db/useLiveRead';
-import { firstIndexByDay, type Day } from '@/lib/calendar';
+import { dayOf, firstIndexByDay, type Day } from '@/lib/calendar';
+
+/** A finished workout and the day it started on. */
+export type HistoryWorkout = WorkoutSummary & { day: Day };
 
 export type History = {
   /** Finished workouts, newest first. */
-  workouts: readonly WorkoutSummary[];
+  workouts: readonly HistoryWorkout[];
   /** Where the workouts of each training day start in `workouts`. */
   indexByDay: ReadonlyMap<Day, number>;
 };
@@ -18,11 +21,11 @@ export type History = {
 const HISTORY_TABLES = [workouts, exercises];
 
 function readHistory(): History {
-  const list = listFinishedWorkouts(data.db);
-  return {
-    workouts: list,
-    indexByDay: firstIndexByDay(list.map((workout) => workout.startedAt)),
-  };
+  const list = listFinishedWorkouts(data.db).map((workout) => ({
+    ...workout,
+    day: dayOf(workout.startedAt),
+  }));
+  return { workouts: list, indexByDay: firstIndexByDay(list.map(({ day }) => day)) };
 }
 
 /** The whole history. It is read again only in front: typing in a live workout changes it. */

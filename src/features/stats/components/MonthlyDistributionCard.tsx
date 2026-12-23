@@ -5,7 +5,8 @@ import { monthText } from '@/i18n/dates';
 import { muscleGroupLabel } from '@/i18n/labels';
 import { monthOf, type Day } from '@/lib/calendar';
 import { MUSCLE_GROUPS } from '@/lib/muscleGroups';
-import { setsPerMuscleGroup, workoutsInMonth, type MuscleWorkout } from '@/lib/muscleStats';
+import { setsPerMuscleGroup, type MuscleWorkout } from '@/lib/muscleStats';
+import { workoutsInMonth } from '@/lib/workoutPeriods';
 import { Card, RadarChart, Text } from '@/ui';
 import { spacing } from '@/ui/theme';
 

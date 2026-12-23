@@ -64,11 +64,10 @@ export function monthGrid(month: Month): (Day | null)[][] {
   );
 }
 
-/** For each day, the index of the first of `times` that falls on it. */
-export function firstIndexByDay(times: readonly number[]): Map<Day, number> {
+/** Where each day comes up first in `days`. */
+export function firstIndexByDay(days: readonly Day[]): Map<Day, number> {
   const indexes = new Map<Day, number>();
-  times.forEach((time, index) => {
-    const day = dayOf(time);
+  days.forEach((day, index) => {
     if (!indexes.has(day)) {
       indexes.set(day, index);
     }

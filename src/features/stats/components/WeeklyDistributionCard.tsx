@@ -4,7 +4,8 @@ import { StyleSheet, View } from 'react-native';
 import { t } from '@/i18n';
 import { weekText } from '@/i18n/dates';
 import { weekOf, type Day, type Week } from '@/lib/calendar';
-import { mostSets, setsPerMuscle, workoutsInWeek, type MuscleWorkout } from '@/lib/muscleStats';
+import { mostSets, setsPerMuscle, type MuscleWorkout } from '@/lib/muscleStats';
+import { workoutsInWeek } from '@/lib/workoutPeriods';
 import { Card, PeriodHeader, Text } from '@/ui';
 import { spacing } from '@/ui/theme';
 

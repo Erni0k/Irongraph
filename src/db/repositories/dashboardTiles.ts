@@ -8,6 +8,7 @@ import {
   type TileConfig,
   type TileType,
 } from '@/lib/dashboardTiles';
+import type { TileSize } from '@/lib/tileGrid';
 
 import type { Db } from '../database';
 import { dashboardTiles } from '../schema';
@@ -56,7 +57,7 @@ export function addTile<T extends TileType>(
     .values({
       id,
       type,
-      size: TILE_TYPE_SIZES[type],
+      size: TILE_TYPE_SIZES[type][0],
       position: nextPosition(ctx.db, dashboardTiles, dashboardTiles.position),
       config: config ?? null,
       createdAt: now,
@@ -77,6 +78,14 @@ export function updateTileConfig<T extends keyof TileConfig>(
     .update(dashboardTiles)
     .set({ config, updatedAt: ctx.now() })
     .where(and(eq(dashboardTiles.id, id), eq(dashboardTiles.type, type)))
+    .run();
+}
+
+export function resizeTile(ctx: DataContext, id: string, size: TileSize): void {
+  ctx.db
+    .update(dashboardTiles)
+    .set({ size, updatedAt: ctx.now() })
+    .where(eq(dashboardTiles.id, id))
     .run();
 }
 

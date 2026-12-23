@@ -6,7 +6,7 @@ import type { FieldContext } from '@/lib/setFields';
 import { Card, Text } from '@/ui';
 import { spacing } from '@/ui/theme';
 
-import { METRIC_DISPLAY, metricLabel } from '../format';
+import { metricLabel, metricText } from '../format';
 import { RecordRow } from './RecordRow';
 
 const SHOWN = [
@@ -33,7 +33,7 @@ export function ExerciseRecordsCard({ records, context }: ExerciseRecordsCardPro
           <RecordRow
             key={metric}
             label={metricLabel(metric)}
-            value={METRIC_DISPLAY[metric].text(value, context)}
+            value={metricText(metric, value, context)}
           />
         );
       })}

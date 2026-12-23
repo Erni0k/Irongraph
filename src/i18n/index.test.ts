@@ -4,6 +4,7 @@ import {
   muscleLabel,
   muscleList,
   relativeDayText,
+  relativeTimeText,
   setLabelText,
 } from './labels';
 
@@ -45,5 +46,12 @@ describe('plan labels', () => {
     expect(relativeDayText({ unit: 'yesterday' })).toBe('yesterday');
     expect(relativeDayText({ unit: 'weeks', count: 1 })).toBe('1 week ago');
     expect(relativeDayText({ unit: 'days', count: 3 })).toBe('3 days ago');
+  });
+
+  it('names relative times', () => {
+    expect(relativeTimeText({ unit: 'now' })).toBe('just now');
+    expect(relativeTimeText({ unit: 'minutes', count: 31 })).toBe('31 min ago');
+    expect(relativeTimeText({ unit: 'hours', count: 1 })).toBe('1 h ago');
+    expect(relativeTimeText({ unit: 'yesterday' })).toBe('yesterday');
   });
 });

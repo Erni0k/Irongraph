@@ -30,6 +30,9 @@ export const layout = {
   hairline: StyleSheet.hairlineWidth,
   iconButtonSize: 44,
   iconSize: 22,
+  /** Small round buttons on the corners of a tile. */
+  badgeSize: 28,
+  badgeIconSize: 16,
   iconStrokeWidth: 1.5,
   tabBarHeight: 64,
   /** Buttons, text fields and the search field. */
@@ -45,6 +48,9 @@ export const layout = {
   /** The front and back view side by side, about as wide as a card on a common phone. */
   bodyMapHeight: 264,
   muscleBarsHeight: 32,
+  /** The days on the volume tile. */
+  volumeBarsWidth: 128,
+  volumeBarsHeight: 64,
   /** Folder and plan tiles on the Plans screen. */
   planTileHeight: 128,
 } as const;

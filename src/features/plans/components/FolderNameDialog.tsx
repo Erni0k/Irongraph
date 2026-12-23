@@ -1,7 +1,7 @@
 import { t } from '@/i18n';
 import { nameErrorText } from '@/i18n/labels';
 import { MAX_FOLDER_NAME_LENGTH, nameError } from '@/lib/names';
-import { NameDialog } from '@/ui';
+import { InputDialog } from '@/ui';
 
 type FolderNameDialogProps = {
   visible: boolean;
@@ -11,14 +11,22 @@ type FolderNameDialogProps = {
   onClose: () => void;
 };
 
-const folderNameProblem = (name: string) => {
-  const error = nameError(name, MAX_FOLDER_NAME_LENGTH);
-  return error === null ? null : nameErrorText(error, 'folder');
-};
-
 /** Asks for the name of a new or renamed folder. */
-export function FolderNameDialog(props: FolderNameDialogProps) {
+export function FolderNameDialog({ initialName, onSubmit, ...dialog }: FolderNameDialogProps) {
+  const submit = (name: string) => {
+    const error = nameError(name, MAX_FOLDER_NAME_LENGTH);
+    if (error !== null) {
+      return nameErrorText(error, 'folder');
+    }
+    onSubmit(name);
+    return null;
+  };
   return (
-    <NameDialog {...props} placeholder={t('folder.namePlaceholder')} validate={folderNameProblem} />
+    <InputDialog
+      {...dialog}
+      initialText={initialName}
+      input={{ placeholder: t('folder.namePlaceholder'), autoCapitalize: 'words' }}
+      onSubmit={submit}
+    />
   );
 }

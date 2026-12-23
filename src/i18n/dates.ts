@@ -26,6 +26,7 @@ const FULL = formatter({ weekday: 'long', day: 'numeric', month: 'long', year: '
 const DAY_MONTH = formatter({ day: 'numeric', month: 'short' });
 const DAY_MONTH_YEAR = formatter({ day: 'numeric', month: 'short', year: 'numeric' });
 const MONTH = formatter({ month: 'long', year: 'numeric' });
+const MONTH_NAME = formatter({ month: 'long' });
 const WEEKDAY = formatter({ weekday: 'short' });
 
 /** "Mon, 5 Jan 2026". */
@@ -43,6 +44,10 @@ export const fullDayText = (day: Day): string => FULL.format(dayToUtcDate(day));
 
 /** "January 2026". */
 export const monthText = (month: Month): string => MONTH.format(dayToUtcDate(firstDayOf(month)));
+
+/** "January". */
+export const monthName = (month: Month): string =>
+  MONTH_NAME.format(dayToUtcDate(firstDayOf(month)));
 
 /** "29 Dec – 4 Jan 2026", from Monday to Sunday. */
 export const weekText = (week: Week): string =>

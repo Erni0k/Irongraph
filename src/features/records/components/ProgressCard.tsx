@@ -15,7 +15,7 @@ import { rangeStart, type TimeRange } from '@/lib/timeRange';
 import { Card, ChoiceChips, RangeChips, Text, TimeChart, useToday } from '@/ui';
 import { spacing } from '@/ui/theme';
 
-import { METRIC_DISPLAY, metricLabel } from '../format';
+import { METRIC_DISPLAY, metricLabel, metricText } from '../format';
 
 const METRIC_OPTIONS = SESSION_METRICS.map((value) => ({ value, label: metricLabel(value) }));
 
@@ -31,7 +31,6 @@ export function ProgressCard({ sessions, context }: ProgressCardProps) {
   const [metric, setMetric] = useState<SessionMetric>('heaviest_weight');
   const [range, setRange] = useState<TimeRange>('all');
   const today = useToday();
-  const display = METRIC_DISPLAY[metric];
   const points = metricSeries(sessions, metric, rangeStart(range, today));
   return (
     <Card style={styles.card}>
@@ -39,8 +38,8 @@ export function ProgressCard({ sessions, context }: ProgressCardProps) {
       <ChoiceChips options={METRIC_OPTIONS} selected={metric} onSelect={setMetric} />
       <TimeChart
         points={points}
-        toAxis={(value) => display.axis(value, context.unit)}
-        formatValue={(value) => display.text(value, context)}
+        toAxis={(value) => METRIC_DISPLAY[metric].axis(value, context.unit)}
+        formatValue={(value) => metricText(metric, value, context)}
         formatTime={timeText}
         emptyText={t('chart.empty')}
       />

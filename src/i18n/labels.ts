@@ -9,6 +9,7 @@ import {
 import type { MuscleGroup } from '@/lib/muscleGroups';
 import type { SetLabel } from '@/lib/setLabels';
 import type { RelativeDay } from '@/lib/relativeDay';
+import type { RelativeTime } from '@/lib/relativeTime';
 
 import { t, tCount, type TranslationKey } from './index';
 
@@ -43,6 +44,19 @@ export function relativeDayText(day: RelativeDay): string {
       return t('relative.yesterday');
     default:
       return tCount(`relative.${day.unit}`, day.count);
+  }
+}
+
+/** "just now", "31 min ago", "5 h ago", then as `relativeDayText`. */
+export function relativeTimeText(time: RelativeTime): string {
+  switch (time.unit) {
+    case 'now':
+      return t('relative.now');
+    case 'minutes':
+    case 'hours':
+      return t(`relative.${time.unit}`, { count: time.count });
+    default:
+      return relativeDayText(time);
   }
 }
 

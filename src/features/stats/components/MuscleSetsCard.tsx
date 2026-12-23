@@ -11,12 +11,12 @@ import {
   muscleTimeline,
   setsPerMuscle,
   trainedMuscles,
-  workoutsBetween,
   type MuscleSets,
   type MuscleTimeline,
   type MuscleWorkout,
 } from '@/lib/muscleStats';
 import { rangeFirstDay, type TimeRange } from '@/lib/timeRange';
+import { workoutsBetween } from '@/lib/workoutPeriods';
 import { Card, MultiSelectField, RangeChips, Text } from '@/ui';
 import { spacing } from '@/ui/theme';
 

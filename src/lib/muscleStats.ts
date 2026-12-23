@@ -1,6 +1,7 @@
-import { firstDayOf, mondayOf, monthOf, weekOf, type Day, type Month, type Week } from './calendar';
+import { monthOf, weekOf, type Day, type Month, type Week } from './calendar';
 import { MUSCLES, type Muscle } from './exerciseCatalog';
 import { MUSCLE_GROUP_OF, MUSCLE_GROUPS, type MuscleGroup } from './muscleGroups';
+import { workoutsBetween } from './workoutPeriods';
 
 /** What a working set counts for a muscle the exercise is for, and for one that assists. */
 const PRIMARY_CREDIT = 1;
@@ -55,21 +56,6 @@ export const setsPerMuscle = (workouts: readonly MuscleWorkout[]): MuscleSets =>
  */
 export const setsPerMuscleGroup = (workouts: readonly MuscleWorkout[]): MuscleGroupSets =>
   sumSets(workouts, MUSCLE_GROUPS, (muscle) => MUSCLE_GROUP_OF[muscle]);
-
-/** The workouts from `first` up to and including `last`. */
-export const workoutsBetween = (
-  workouts: readonly MuscleWorkout[],
-  first: Day,
-  last: Day,
-): MuscleWorkout[] => workouts.filter(({ day }) => day >= first && day <= last);
-
-export const workoutsInWeek = (workouts: readonly MuscleWorkout[], week: Week): MuscleWorkout[] =>
-  workoutsBetween(workouts, mondayOf(week), mondayOf(week + 1) - 1);
-
-export const workoutsInMonth = (
-  workouts: readonly MuscleWorkout[],
-  month: Month,
-): MuscleWorkout[] => workoutsBetween(workouts, firstDayOf(month), firstDayOf(month + 1) - 1);
 
 /** The muscles with any sets, most trained first. */
 export const trainedMuscles = (sets: MuscleSets): Muscle[] =>

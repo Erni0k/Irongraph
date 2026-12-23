@@ -3,10 +3,9 @@ import { CalendarDays } from 'lucide-react-native';
 import { useRef, useState } from 'react';
 import { FlatList, StyleSheet, View } from 'react-native';
 
-import type { WorkoutSummary } from '@/db/repositories/workouts';
 import { useSetting } from '@/features/settings/useSettings';
 import { t } from '@/i18n';
-import { dayOf, monthOf, type Day } from '@/lib/calendar';
+import { monthOf, type Day } from '@/lib/calendar';
 import {
   AfterFirstFrame,
   Card,
@@ -21,7 +20,7 @@ import { layout, spacing } from '@/ui/theme';
 
 import { MonthCalendar } from './components/MonthCalendar';
 import { WORKOUT_ROW_HEIGHT, WorkoutRow } from './components/WorkoutRow';
-import { useHistory, type History } from './useHistory';
+import { useHistory, type History, type HistoryWorkout } from './useHistory';
 
 // Enough rows for a screen and a half on a tall phone; the rest mount while scrolling.
 const INITIAL_ROWS = 10;
@@ -60,7 +59,7 @@ function HistoryContent() {
 function WorkoutList({ workouts, indexByDay }: History) {
   const router = useRouter();
   const [unit] = useSetting('weightUnit');
-  const list = useRef<FlatList<WorkoutSummary>>(null);
+  const list = useRef<FlatList<HistoryWorkout>>(null);
   const [headerHeight, setHeaderHeight] = useState(0);
   // Back up to the calendar with a tap on the tab.
   useScrollToTop(list);
@@ -92,8 +91,8 @@ function WorkoutList({ workouts, indexByDay }: History) {
           >
             <ScreenHeader title={t('history.title')} />
             <TrainingCalendar
-              newest={dayOf(workouts[0]!.startedAt)}
-              oldest={dayOf(workouts.at(-1)!.startedAt)}
+              newest={workouts[0]!.day}
+              oldest={workouts.at(-1)!.day}
               trainingDays={indexByDay}
               onPressDay={scrollToDay}
             />

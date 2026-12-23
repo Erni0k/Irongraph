@@ -14,7 +14,7 @@ type TileProps = {
   style?: StyleProp<ViewStyle>;
 };
 
-/** A dashboard card sized to its slot in the tile grid. */
+/** A card sized to its slot in the tile grid. */
 export function Tile({ size, gridWidth, children, style }: TileProps) {
   const frame = tileFrame(size, gridWidth, layout.gridGap);
   return <Card style={[frame, style]}>{children}</Card>;

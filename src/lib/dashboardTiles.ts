@@ -13,14 +13,14 @@ export const TILE_TYPES = [
 ] as const;
 export type TileType = (typeof TILE_TYPES)[number];
 
-/** Size each tile type has when added. */
-export const TILE_TYPE_SIZES: Readonly<Record<TileType, TileSize>> = {
-  last_workout: 'small',
-  body_weight: 'small',
-  dot_calendar: 'wide',
-  volume_7d: 'wide',
-  workouts_week: 'small',
-  exercise_metric: 'small',
+/** The sizes a tile type looks good in; new tiles get the first one. */
+export const TILE_TYPE_SIZES: Readonly<Record<TileType, readonly [TileSize, ...TileSize[]]>> = {
+  last_workout: ['small', 'wide'],
+  body_weight: ['small'],
+  dot_calendar: ['wide'],
+  volume_7d: ['wide', 'small'],
+  workouts_week: ['small'],
+  exercise_metric: ['small', 'wide'],
 };
 
 export const EXERCISE_TILE_METRICS = [
@@ -57,6 +57,16 @@ export function isConfiguredTileType(type: TileType): type is ConfiguredTileType
 
 /** Tile types that need no configuration. */
 export type PlainTileType = Exclude<TileType, keyof TileConfig>;
+
+/** Whether the user can change anything about a tile of `type`: its size or its configuration. */
+export const hasTileOptions = (type: TileType): boolean =>
+  isConfiguredTileType(type) || TILE_TYPE_SIZES[type].length > 1;
+
+/** The types to offer for a new tile: a second one without configuration would show the same. */
+export const addableTileTypes = (tiles: readonly { type: TileType }[]): TileType[] =>
+  TILE_TYPES.filter(
+    (type) => isConfiguredTileType(type) || !tiles.some((tile) => tile.type === type),
+  );
 
 /** Layout of a fresh install, in order (SPEC §10). */
 export const DEFAULT_DASHBOARD_TILES: readonly PlainTileType[] = [

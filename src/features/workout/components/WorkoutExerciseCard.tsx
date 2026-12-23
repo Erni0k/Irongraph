@@ -6,7 +6,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { data } from '@/db/client';
 import { updateExercise, type Exercise } from '@/db/repositories/exercises';
 import { PinnedNoteField } from '@/features/exercises/components/PinnedNoteField';
-import { ExerciseReplacePicker } from '@/features/exercises/ExercisePicker';
+import { SingleExercisePicker } from '@/features/exercises/ExercisePicker';
 import type { RecordNotice } from '@/features/records/components/RecordBanner';
 import { SupersetBadge } from '@/features/sets/SupersetBadge';
 import { t } from '@/i18n';
@@ -137,8 +137,9 @@ export function WorkoutExerciseCard({
         actions={actions}
         onClose={() => setMenuOpen(false)}
       />
-      <ExerciseReplacePicker
+      <SingleExercisePicker
         visible={replacing}
+        title={t('picker.replaceTitle')}
         onClose={() => setReplacing(false)}
         onPick={(next) => {
           setReplacing(false);

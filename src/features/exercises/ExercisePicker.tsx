@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { Exercise } from '@/db/repositories/exercises';
 import { t } from '@/i18n';
+import { EXERCISE_TYPES, type ExerciseType } from '@/lib/exerciseCatalog';
 import { AfterFirstFrame, Button, IconButton, ScreenFrame, ScreenHeader } from '@/ui';
 import { colors, layout, spacing } from '@/ui/theme';
 
@@ -46,17 +47,20 @@ export function ExercisePicker({ onConfirm, ...modal }: ExercisePickerProps) {
   );
 }
 
-type ExerciseReplacePickerProps = PickerModalProps & {
+type SingleExercisePickerProps = PickerModalProps & {
+  title: string;
+  /** Offers only exercises of these types. */
+  types?: readonly ExerciseType[];
   /** The exercise tapped. The owner hides the picker. */
   onPick: (exercise: Exercise) => void;
 };
 
-/** The same modal to choose the one exercise that takes another's place, with a single tap. */
-export function ExerciseReplacePicker({ onPick, ...modal }: ExerciseReplacePickerProps) {
+/** The same modal to choose one exercise with a single tap, e.g. to take another's place. */
+export function SingleExercisePicker({ types, onPick, ...modal }: SingleExercisePickerProps) {
   const insets = useSafeAreaInsets();
   return (
-    <PickerModal {...modal} title={t('picker.replaceTitle')}>
-      <PickerList onPressExercise={onPick} bottomInset={insets.bottom} />
+    <PickerModal {...modal}>
+      <PickerList types={types} onPressExercise={onPick} bottomInset={insets.bottom} />
     </PickerModal>
   );
 }
@@ -95,14 +99,21 @@ function PickerModal({
 
 type PickerListProps = {
   onPressExercise: (exercise: Exercise) => void;
+  types?: readonly ExerciseType[];
   selectedIds?: ReadonlySet<string>;
   bottomInset?: number;
 };
 
 /** Searchable exercises with the recently used ones on top. */
-function PickerList({ onPressExercise, selectedIds, bottomInset }: PickerListProps) {
-  const exercises = useActiveExercises();
-  const recent = useRecentExercises();
+function PickerList({
+  onPressExercise,
+  types = EXERCISE_TYPES,
+  selectedIds,
+  bottomInset,
+}: PickerListProps) {
+  const isOffered = ({ type }: Exercise) => types.includes(type);
+  const exercises = useActiveExercises().filter(isOffered);
+  const recent = useRecentExercises().filter(isOffered);
   const search = useExerciseFilter(exercises);
 
   const items: ExerciseListItem[] =

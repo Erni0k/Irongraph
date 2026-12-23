@@ -29,11 +29,25 @@ const signedWeight = (
   maxDecimals?: number,
 ): string => `${signedWeight && kg > 0 ? '+' : ''}${formatWeight(kg, unit, maxDecimals)}`;
 
-/** "100 kg"; for body-weight exercises "+10 kg", "-20 kg" or "Body weight". */
-export const weightText = (kg: number, context: FieldContext, maxDecimals?: number): string =>
+/** A value apart from its unit, if it has one, for places that show the two differently. */
+export type Quantity = { value: string; unit?: string };
+
+export const quantityText = ({ value, unit }: Quantity) =>
+  unit === undefined ? value : `${value} ${unit}`;
+
+/** "100" and "kg"; for body-weight exercises "+10", "-20", or "Body weight" without a unit. */
+export const weightQuantity = (
+  kg: number,
+  context: FieldContext,
+  maxDecimals?: number,
+): Quantity =>
   context.signedWeight && kg === 0
-    ? t('set.bodyWeight')
-    : `${signedWeight(kg, context, maxDecimals)} ${t(`unit.${context.unit}`)}`;
+    ? { value: t('set.bodyWeight') }
+    : { value: signedWeight(kg, context, maxDecimals), unit: t(`unit.${context.unit}`) };
+
+/** "100 kg", "+10 kg", "Body weight". */
+export const weightText = (kg: number, context: FieldContext, maxDecimals?: number): string =>
+  quantityText(weightQuantity(kg, context, maxDecimals));
 
 const distanceText = (meters: number) => {
   const distance = formatDistance(meters);
@@ -100,9 +114,14 @@ export function compactSetText(
     .join(` ${t('set.times')} `);
 }
 
-/** "3240 kg": volumes are whole numbers. */
-export const volumeText = (kg: number, unit: WeightUnit) =>
-  `${formatDecimal(weightFromKg(kg, unit), 0)} ${t(`unit.${unit}`)}`;
+/** "3240" and "kg": volumes are whole numbers. */
+export const volumeQuantity = (kg: number, unit: WeightUnit): Quantity => ({
+  value: formatDecimal(weightFromKg(kg, unit), 0),
+  unit: t(`unit.${unit}`),
+});
+
+/** "3240 kg". */
+export const volumeText = (kg: number, unit: WeightUnit) => quantityText(volumeQuantity(kg, unit));
 
 /** "3240 kg · 18 sets". */
 export const totalsText = ({ volumeKg, workingSets }: WorkoutTotals, unit: WeightUnit) =>

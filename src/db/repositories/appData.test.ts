@@ -11,7 +11,14 @@ import {
   listBodyWeight,
   updateBodyWeight,
 } from './bodyWeight';
-import { addTile, listTiles, removeTile, reorderTiles, updateTileConfig } from './dashboardTiles';
+import {
+  addTile,
+  listTiles,
+  removeTile,
+  reorderTiles,
+  resizeTile,
+  updateTileConfig,
+} from './dashboardTiles';
 import { getImportMappings, saveImportMapping } from './importMappings';
 import { getSettings, setSetting } from './settings';
 
@@ -67,7 +74,7 @@ describe('body weight', () => {
 });
 
 describe('dashboard tiles', () => {
-  it('adds tiles with their default size, configures and reorders them', () => {
+  it('adds tiles with their default size, configures, resizes and reorders them', () => {
     const exercise = makeExercise(ctx, 'Bench Press');
     const calendarId = addTile(ctx, 'dot_calendar');
     const metricId = addTile(ctx, 'exercise_metric', { exerciseId: exercise.id, metric: 'e1rm' });
@@ -81,10 +88,11 @@ describe('dashboard tiles', () => {
       exerciseId: exercise.id,
       metric: 'heaviest_weight',
     });
+    resizeTile(ctx, metricId, 'wide');
     reorderTiles(ctx, [metricId, calendarId]);
-    expect(listTiles(ctx.db).map(({ type, config }) => [type, config])).toEqual([
-      ['exercise_metric', { exerciseId: exercise.id, metric: 'heaviest_weight' }],
-      ['dot_calendar', null],
+    expect(listTiles(ctx.db).map(({ type, size, config }) => [type, size, config])).toEqual([
+      ['exercise_metric', 'wide', { exerciseId: exercise.id, metric: 'heaviest_weight' }],
+      ['dot_calendar', 'wide', null],
     ]);
 
     removeTile(ctx, calendarId);
