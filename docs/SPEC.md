@@ -173,6 +173,7 @@ Bez limitu czasu: wszystkie zakresy, także „całość”, są dostępne.
 - **Monochrom.** Wyróżnienia przez jasność i poświatę (świecące kropki), nie przez kolor. Poświata oznacza: dzisiejszy dzień w kalendarzu, dni treningowe, nowy rekord, aktywną serię. Mięśnie na sylwetce w skali od ciemnoszarego do białego.
 - **Ikony** liniowe, cienkie. Okrągłe przyciski w nagłówku (suwaki, plus).
 - **Dolny pasek** w kształcie zaokrąglonej pigułki.
+- **Pytania i komunikaty** we własnych okienkach w stylu apki, nigdy w systemowych: ikona, tytuł, treść i przyciski jeden pod drugim, główny na górze i biały.
 - **Animacje** płynne i sprężyste (otwieranie kafli, przeciąganie, pasek treningu), bez fajerwerków.
 - Wszystkie kolory, promienie, odstępy i style tekstu wyłącznie z tokenów motywu.
 

@@ -1,12 +1,13 @@
 import { usePreventRemove } from 'expo-router';
+import { TriangleAlert } from 'lucide-react-native';
 import { useState } from 'react';
-import { Alert } from 'react-native';
 
 import { data } from '@/db/client';
 import { importWorkouts, type ImportResult } from '@/db/importWorkouts';
 import { t } from '@/i18n';
 import type { HevyFile } from '@/lib/hevyExport';
 import type { ImportTarget } from '@/lib/workoutImport';
+import { showDialog } from '@/ui';
 
 import { ImportGuide } from './components/ImportGuide';
 import { ImportProgress } from './components/ImportProgress';
@@ -39,7 +40,11 @@ export function HevyImportScreen() {
     } catch (error) {
       console.warn('Import failed', error);
       setStep({ kind: 'review', file });
-      Alert.alert(t('import.failedTitle'), t('import.failedMessage'));
+      showDialog({
+        icon: TriangleAlert,
+        title: t('import.failedTitle'),
+        message: t('import.failedMessage'),
+      });
     }
   };
 

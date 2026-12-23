@@ -3,6 +3,7 @@ export const en = {
   'common.separator': '·',
   'common.cancel': 'Cancel',
   'common.close': 'Close',
+  'common.ok': 'OK',
   'common.done': 'Done',
   'common.save': 'Save',
   'common.clear': 'Clear',

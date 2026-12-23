@@ -1,6 +1,6 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { ListX } from 'lucide-react-native';
 import { useState } from 'react';
-import { Alert } from 'react-native';
 
 import { data } from '@/db/client';
 import { finishedWorkout } from '@/db/repositories/contentMapping';
@@ -26,7 +26,16 @@ import {
   type WorkoutDraft,
   type WorkoutDraftError,
 } from '@/lib/workoutDraft';
-import { BackButton, Button, Field, FieldError, Screen, TextField, useDiscardGuard } from '@/ui';
+import {
+  BackButton,
+  Button,
+  Field,
+  FieldError,
+  Screen,
+  showDialog,
+  TextField,
+  useDiscardGuard,
+} from '@/ui';
 
 import { WorkoutExerciseEditorCard } from './components/editor/WorkoutExerciseEditorCard';
 import { WorkoutTimesFields } from './components/editor/WorkoutTimesFields';
@@ -96,14 +105,12 @@ function WorkoutEditor({ workout }: { workout: FinishedWorkoutDetail }) {
     } else if (result.incompleteSets === 0) {
       save(result.value);
     } else {
-      Alert.alert(
-        tCount('workoutEditor.incompleteTitle', result.incompleteSets),
-        t('workoutEditor.incompleteMessage'),
-        [
-          { text: t('common.cancel'), style: 'cancel' },
-          { text: t('common.save'), onPress: () => save(result.value) },
-        ],
-      );
+      showDialog({
+        icon: ListX,
+        title: tCount('workoutEditor.incompleteTitle', result.incompleteSets),
+        message: t('workoutEditor.incompleteMessage'),
+        actions: [{ label: t('common.save'), onPress: () => save(result.value) }],
+      });
     }
   };
 

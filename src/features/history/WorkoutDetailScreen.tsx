@@ -1,6 +1,5 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ClipboardList, Pencil, Trash2 } from 'lucide-react-native';
-import { Alert } from 'react-native';
 
 import { data } from '@/db/client';
 import {
@@ -15,7 +14,7 @@ import { WorkoutResults } from '@/features/workout/components/WorkoutResults';
 import { WorkoutNotFound } from '@/features/workout/components/WorkoutNotFound';
 import { useFinishedWorkout } from '@/features/workout/useWorkoutReads';
 import { t } from '@/i18n';
-import { BackButton, Button, Card, IconButton, Screen, Text } from '@/ui';
+import { BackButton, Button, Card, IconButton, Screen, showDialog, Text } from '@/ui';
 
 import { dayAndTimesText } from './format';
 
@@ -41,21 +40,20 @@ function FinishedWorkoutView({ workout }: { workout: FinishedWorkoutDetail }) {
   };
 
   const confirmDelete = () =>
-    Alert.alert(
-      t('workoutDetail.deleteTitle'),
-      t('workoutDetail.deleteMessage', { name: workout.name }),
-      [
-        { text: t('common.cancel'), style: 'cancel' },
+    showDialog({
+      icon: Trash2,
+      title: t('workoutDetail.deleteTitle'),
+      message: t('workoutDetail.deleteMessage', { name: workout.name }),
+      actions: [
         {
-          text: t('workoutDetail.delete'),
-          style: 'destructive',
+          label: t('workoutDetail.delete'),
           onPress: () => {
             deleteWorkout(data, workout.id);
             router.back();
           },
         },
       ],
-    );
+    });
 
   return (
     <Screen

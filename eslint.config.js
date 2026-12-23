@@ -27,6 +27,14 @@ module.exports = defineConfig([
     files: ['**/*.ts', '**/*.tsx'],
     rules: {
       '@typescript-eslint/no-explicit-any': 'error',
+      'no-restricted-imports': [
+        'error',
+        {
+          name: 'react-native',
+          importNames: ['Alert'],
+          message: 'Use showDialog from src/ui, which looks like the app.',
+        },
+      ],
     },
   },
   {

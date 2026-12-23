@@ -1,6 +1,6 @@
 import { usePreventRemove } from 'expo-router';
+import { ClipboardPen } from 'lucide-react-native';
 import { useState } from 'react';
-import { Alert } from 'react-native';
 
 import { data } from '@/db/client';
 import { planContent, workoutToPlanContent } from '@/db/repositories/contentMapping';
@@ -8,6 +8,7 @@ import { replacePlanContent, type PlanDetail } from '@/db/repositories/plans';
 import type { WorkoutDetail } from '@/db/repositories/workouts';
 import { t, tCount } from '@/i18n';
 import { planChanges, type PlanChange } from '@/lib/planChanges';
+import { showDialog } from '@/ui';
 
 const changeText = (change: PlanChange) =>
   'count' in change
@@ -33,20 +34,21 @@ export function useUpdatePlanPrompt(workout: WorkoutDetail, plan: PlanDetail | n
       repeat();
     };
     const lines = [t('updatePlan.message', { name: outdated.name }), ...changes.map(changeText)];
-    Alert.alert(
-      t('updatePlan.title'),
-      lines.join('\n'),
-      [
-        { text: t('updatePlan.keep'), style: 'cancel', onPress: leave },
+    showDialog({
+      icon: ClipboardPen,
+      title: t('updatePlan.title'),
+      message: lines.join('\n'),
+      actions: [
         {
-          text: t('updatePlan.update'),
+          label: t('updatePlan.update'),
           onPress: () => {
             replacePlanContent(data, outdated.id, performed);
             leave();
           },
         },
+        { label: t('updatePlan.keep'), onPress: leave },
       ],
-      { cancelable: true },
-    );
+      dismissLabel: null,
+    });
   });
 }

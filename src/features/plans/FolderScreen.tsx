@@ -1,7 +1,6 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Ellipsis, FolderOpen, Pencil, Plus, Trash2 } from 'lucide-react-native';
 import { useState } from 'react';
-import { Alert } from 'react-native';
 
 import { data } from '@/db/client';
 import { deleteFolder, renameFolder } from '@/db/repositories/folders';
@@ -14,6 +13,7 @@ import {
   IconButton,
   NotFoundScreen,
   Screen,
+  showDialog,
 } from '@/ui';
 
 import { FolderNameDialog } from './components/FolderNameDialog';
@@ -39,23 +39,23 @@ export function FolderScreen() {
 
   // Deleting never loses plans: they become loose plans (SPEC §5).
   const confirmDelete = () =>
-    Alert.alert(
-      t('folder.deleteTitle'),
-      plans.length === 0
-        ? t('folder.deleteMessageEmpty')
-        : tCount('folder.deleteMessage', plans.length),
-      [
-        { text: t('common.cancel'), style: 'cancel' },
+    showDialog({
+      icon: Trash2,
+      title: t('folder.deleteTitle'),
+      message:
+        plans.length === 0
+          ? t('folder.deleteMessageEmpty')
+          : tCount('folder.deleteMessage', plans.length),
+      actions: [
         {
-          text: t('folder.delete'),
-          style: 'destructive',
+          label: t('folder.delete'),
           onPress: () => {
             deleteFolder(data, folder.id);
             router.back();
           },
         },
       ],
-    );
+    });
 
   return (
     <Screen

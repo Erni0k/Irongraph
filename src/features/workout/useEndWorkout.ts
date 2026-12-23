@@ -1,9 +1,10 @@
 import { useRouter } from 'expo-router';
-import { Alert } from 'react-native';
+import { CircleCheck, ListChecks } from 'lucide-react-native';
 
 import { backUpWhenIdle } from '@/features/backup/backups';
 import { t, tCount } from '@/i18n';
 import { openSetCount, type OpenSets } from '@/lib/finishWorkout';
+import { showDialog } from '@/ui';
 
 import { confirmDiscardWorkout } from './confirmations';
 import { workoutActions, workoutStore } from './workoutStore';
@@ -15,7 +16,11 @@ export function useEndWorkout() {
   const finishWith = (openSets: OpenSets) => {
     const id = workoutActions.finish(openSets);
     if (id === null) {
-      Alert.alert(t('workout.nothingDoneTitle'), t('workout.nothingDoneMessage'));
+      showDialog({
+        icon: CircleCheck,
+        title: t('workout.nothingDoneTitle'),
+        message: t('workout.nothingDoneMessage'),
+      });
     } else {
       router.replace({ pathname: '/workout/summary/[id]', params: { id } });
       backUpWhenIdle();
@@ -32,15 +37,15 @@ export function useEndWorkout() {
       finishWith('remove');
       return;
     }
-    Alert.alert(tCount('workout.openSetsTitle', open), t('workout.openSetsMessage'), [
-      { text: t('common.cancel'), style: 'cancel' },
-      {
-        text: t('workout.openSetsRemove'),
-        style: 'destructive',
-        onPress: () => finishWith('remove'),
-      },
-      { text: t('workout.openSetsComplete'), onPress: () => finishWith('complete') },
-    ]);
+    showDialog({
+      icon: ListChecks,
+      title: tCount('workout.openSetsTitle', open),
+      message: t('workout.openSetsMessage'),
+      actions: [
+        { label: t('workout.openSetsComplete'), onPress: () => finishWith('complete') },
+        { label: t('workout.openSetsRemove'), onPress: () => finishWith('remove') },
+      ],
+    });
   };
 
   const discard = () => {

@@ -1,8 +1,9 @@
-import { Alert } from 'react-native';
+import { FileX } from 'lucide-react-native';
 
 import { pickFileText } from '@/features/files/pickFileText';
 import { t } from '@/i18n';
 import { parseHevyExport, type HevyFile, type ParsedHevyExport } from '@/lib/hevyExport';
+import { showDialog } from '@/ui';
 
 /** Apps disagree about the type of a CSV file. */
 const CSV_TYPES = [
@@ -21,7 +22,11 @@ export async function pickHevyFile(): Promise<HevyFile | null> {
   if (parsed.ok) {
     return parsed.file;
   }
-  Alert.alert(t(`import.${parsed.problem}Title`), t(`import.${parsed.problem}Message`));
+  showDialog({
+    icon: FileX,
+    title: t(`import.${parsed.problem}Title`),
+    message: t(`import.${parsed.problem}Message`),
+  });
   return null;
 }
 

@@ -1,8 +1,10 @@
 import { usePreventRemove } from 'expo-router';
+import { PencilOff } from 'lucide-react-native';
 import { useState } from 'react';
-import { Alert } from 'react-native';
 
 import { t } from '@/i18n';
+
+import { showDialog } from './dialogs';
 
 /**
  * Asks "Discard changes?" before a screen with unsaved changes is left. Returns `release`,
@@ -12,17 +14,20 @@ export function useDiscardGuard(dirty: boolean, message: string): () => void {
   // Set once the changes are saved or discarded, so leaving is no longer blocked.
   const [released, setReleased] = useState(false);
   const allowLeaving = usePreventRemove(!released && dirty, ({ repeat }) => {
-    Alert.alert(t('common.discardTitle'), message, [
-      { text: t('common.cancel'), style: 'cancel' },
-      {
-        text: t('common.discard'),
-        style: 'destructive',
-        onPress: () => {
-          setReleased(true);
-          repeat();
+    showDialog({
+      icon: PencilOff,
+      title: t('common.discardTitle'),
+      message,
+      actions: [
+        {
+          label: t('common.discard'),
+          onPress: () => {
+            setReleased(true);
+            repeat();
+          },
         },
-      },
-    ]);
+      ],
+    });
   });
   return () => {
     setReleased(true);

@@ -5,6 +5,8 @@ export { Button } from './Button';
 export { Card } from './Card';
 export { Chip } from './Chip';
 export { ChoiceChips } from './ChoiceChips';
+export { DialogHost } from './DialogHost';
+export { showDialog } from './dialogs';
 export { Divider } from './Divider';
 export { DraggableList } from './DraggableList';
 export { DraggableTileGrid } from './DraggableTileGrid';

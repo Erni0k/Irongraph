@@ -1,5 +1,5 @@
+import { Check, DatabaseBackup, FileX, TriangleAlert } from 'lucide-react-native';
 import { useState } from 'react';
-import { Alert } from 'react-native';
 
 import { bundledLibrary } from '@/db/bundledLibrary';
 import { data } from '@/db/client';
@@ -11,6 +11,7 @@ import { dayText, momentText } from '@/i18n/dates';
 import { joinDetails } from '@/i18n/labels';
 import { parseBackup, summarizeBackup, type Backup, type ParsedBackup } from '@/lib/backup';
 import { dayOf } from '@/lib/calendar';
+import { showDialog } from '@/ui';
 
 import { pickBackupText } from './backupStorage';
 
@@ -56,13 +57,21 @@ export function useRestoreBackup() {
       await restoreBackupData(data, bundledLibrary, backup.data);
     } catch (error) {
       console.warn('Restore failed', error);
-      Alert.alert(t('backup.restoreFailedTitle'), t('backup.restoreFailedMessage'));
+      showDialog({
+        icon: TriangleAlert,
+        title: t('backup.restoreFailedTitle'),
+        message: t('backup.restoreFailedMessage'),
+      });
       return;
     } finally {
       setRestoring(false);
     }
     workoutActions.resume();
-    Alert.alert(t('backup.restoredTitle'), t('backup.restoredMessage'));
+    showDialog({
+      icon: Check,
+      title: t('backup.restoredTitle'),
+      message: t('backup.restoredMessage'),
+    });
   };
 
   const restore = async () => {
@@ -71,18 +80,20 @@ export function useRestoreBackup() {
       return;
     }
     if (!parsed.ok) {
-      Alert.alert(t(`backup.${parsed.problem}Title`), t(`backup.${parsed.problem}Message`));
+      showDialog({
+        icon: FileX,
+        title: t(`backup.${parsed.problem}Title`),
+        message: t(`backup.${parsed.problem}Message`),
+      });
       return;
     }
     const { backup } = parsed;
-    Alert.alert(t('backup.restoreTitle'), confirmationText(backup), [
-      { text: t('common.cancel'), style: 'cancel' },
-      {
-        text: t('backup.restoreConfirm'),
-        style: 'destructive',
-        onPress: () => void replaceData(backup),
-      },
-    ]);
+    showDialog({
+      icon: DatabaseBackup,
+      title: t('backup.restoreTitle'),
+      message: confirmationText(backup),
+      actions: [{ label: t('backup.restoreConfirm'), onPress: () => void replaceData(backup) }],
+    });
   };
 
   return { restoring, restore };

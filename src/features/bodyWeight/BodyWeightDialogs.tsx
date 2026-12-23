@@ -1,4 +1,4 @@
-import { Alert } from 'react-native';
+import { Trash2 } from 'lucide-react-native';
 
 import { data } from '@/db/client';
 import {
@@ -12,7 +12,7 @@ import { t } from '@/i18n';
 import { momentText } from '@/i18n/dates';
 import { parseBodyWeight } from '@/lib/bodyWeight';
 import { formatWeight } from '@/lib/units';
-import { InputDialog } from '@/ui';
+import { InputDialog, showDialog } from '@/ui';
 
 import { bodyWeightText } from './format';
 import { useLatestBodyWeight } from './useBodyWeight';
@@ -49,24 +49,23 @@ export function EditBodyWeightDialog({ entry, onClose }: EditBodyWeightDialogPro
   const [unit] = useSetting('weightUnit');
 
   const confirmDelete = ({ id, weightKg, measuredAt }: BodyWeightEntry) =>
-    Alert.alert(
-      t('bodyWeight.deleteTitle'),
-      t('bodyWeight.deleteMessage', {
+    showDialog({
+      icon: Trash2,
+      title: t('bodyWeight.deleteTitle'),
+      message: t('bodyWeight.deleteMessage', {
         weight: bodyWeightText(weightKg, unit),
         when: momentText(measuredAt),
       }),
-      [
-        { text: t('common.cancel'), style: 'cancel' },
+      actions: [
         {
-          text: t('bodyWeight.delete'),
-          style: 'destructive',
+          label: t('bodyWeight.delete'),
           onPress: () => {
             deleteBodyWeight(data, id);
             onClose();
           },
         },
       ],
-    );
+    });
 
   return (
     <WeightDialog

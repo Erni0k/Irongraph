@@ -7,6 +7,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SettingsThemeProvider } from '@/features/settings/SettingsThemeProvider';
 import { DatabaseGate } from '@/features/startup/DatabaseGate';
 import { WorkoutSystemEffects } from '@/features/workout/WorkoutSystemEffects';
+import { DialogHost } from '@/ui';
 import { navigationTheme } from '@/ui/theme';
 
 export { AppErrorBoundary as ErrorBoundary } from '@/features/startup/AppErrorBoundary';
@@ -26,6 +27,7 @@ export default function RootLayout() {
               <Stack.Screen name="workout/index" options={{ animation: 'slide_from_bottom' }} />
             </Stack>
           </NavigationThemeProvider>
+          <DialogHost />
         </SettingsThemeProvider>
       </DatabaseGate>
     </GestureHandlerRootView>

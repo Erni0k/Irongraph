@@ -1,6 +1,7 @@
-import { Alert } from 'react-native';
+import { ArrowLeftRight } from 'lucide-react-native';
 
 import { t } from '@/i18n';
+import { showDialog } from '@/ui';
 
 /**
  * Whether to go ahead with a type change. Yes at once for an unused exercise; when workouts
@@ -12,14 +13,12 @@ export function confirmTypeChange(inUse: boolean): Promise<boolean> {
     return Promise.resolve(true);
   }
   return new Promise((resolve) => {
-    Alert.alert(
-      t('exercise.changeTypeTitle'),
-      t('exercise.changeTypeMessage'),
-      [
-        { text: t('common.cancel'), style: 'cancel', onPress: () => resolve(false) },
-        { text: t('exercise.changeType'), onPress: () => resolve(true) },
-      ],
-      { cancelable: true, onDismiss: () => resolve(false) },
-    );
+    showDialog({
+      icon: ArrowLeftRight,
+      title: t('exercise.changeTypeTitle'),
+      message: t('exercise.changeTypeMessage'),
+      actions: [{ label: t('exercise.changeType'), onPress: () => resolve(true) }],
+      onDismiss: () => resolve(false),
+    });
   });
 }

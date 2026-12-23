@@ -3,7 +3,8 @@ import { StyleSheet, View, type ViewStyle } from 'react-native';
 
 import { colors, layout } from './theme';
 
-export type IconCircleVariant = 'surface' | 'solid';
+/** `raised` stands out on a surface, e.g. in a dialog. */
+export type IconCircleVariant = 'surface' | 'raised' | 'solid';
 
 type IconCircleProps = {
   icon: LucideIcon;
@@ -19,7 +20,7 @@ type VariantStyle = {
 };
 
 /**
- * The round icon visual used by header buttons and the workout bar.
+ * The round icon visual used by header buttons, the workout bar and dialogs.
  * Not interactive by itself, so it can sit inside a larger pressable.
  */
 export function IconCircle({ icon: Icon, variant = 'surface', pressed = false }: IconCircleProps) {
@@ -48,6 +49,11 @@ const variants: Record<IconCircleVariant, VariantStyle> = {
       borderWidth: layout.hairline,
       borderColor: colors.border,
     },
+    pressedContainer: { backgroundColor: colors.surfacePressed },
+    iconColor: colors.textPrimary,
+  },
+  raised: {
+    container: { backgroundColor: colors.surfaceRaised },
     pressedContainer: { backgroundColor: colors.surfacePressed },
     iconColor: colors.textPrimary,
   },

@@ -1,7 +1,6 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Copy, Dumbbell, Ellipsis, FolderInput, Pencil, Play, Trash2 } from 'lucide-react-native';
 import { useState } from 'react';
-import { Alert } from 'react-native';
 
 import { data } from '@/db/client';
 import { deletePlan, duplicatePlan, movePlan, type PlanDetail } from '@/db/repositories/plans';
@@ -18,6 +17,7 @@ import {
   NotFoundScreen,
   PlaceholderCard,
   Screen,
+  showDialog,
   SingleSelectSheet,
   Text,
   type SelectOption,
@@ -57,17 +57,20 @@ function PlanPreview({ plan }: { plan: PlanDetail }) {
 
   // Workouts keep their history: the plan link is cleared, the logged sets stay (SPEC §5).
   const confirmDelete = () =>
-    Alert.alert(t('plan.deleteTitle'), t('plan.deleteMessage'), [
-      { text: t('common.cancel'), style: 'cancel' },
-      {
-        text: t('plan.delete'),
-        style: 'destructive',
-        onPress: () => {
-          deletePlan(data, plan.id);
-          router.back();
+    showDialog({
+      icon: Trash2,
+      title: t('plan.deleteTitle'),
+      message: t('plan.deleteMessage'),
+      actions: [
+        {
+          label: t('plan.delete'),
+          onPress: () => {
+            deletePlan(data, plan.id);
+            router.back();
+          },
         },
-      },
-    ]);
+      ],
+    });
 
   const folderOptions: SelectOption<string | null>[] = [
     { value: null, label: t('plan.noFolder') },

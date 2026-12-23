@@ -1,6 +1,6 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Archive, ArchiveRestore, Pencil, Trash2, type LucideIcon } from 'lucide-react-native';
-import { Alert, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { data } from '@/db/client';
 import {
@@ -22,6 +22,7 @@ import {
   Divider,
   IconButton,
   Screen,
+  showDialog,
   SingleSelectField,
   Text,
   ValueRow,
@@ -191,10 +192,12 @@ type RemoveButtonProps = {
 function RemoveButton({ removal, onConfirm }: RemoveButtonProps) {
   const { title, message, label, icon } = REMOVAL_UI[removal];
   const onPress = () =>
-    Alert.alert(t(title), t(message), [
-      { text: t('common.cancel'), style: 'cancel' },
-      { text: t(label), style: 'destructive', onPress: onConfirm },
-    ]);
+    showDialog({
+      icon,
+      title: t(title),
+      message: t(message),
+      actions: [{ label: t(label), onPress: onConfirm }],
+    });
   return <Button label={t(label)} icon={icon} onPress={onPress} />;
 }
 

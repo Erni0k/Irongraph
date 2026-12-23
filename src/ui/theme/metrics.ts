@@ -55,6 +55,8 @@ export const layout = {
   /** The front and back view side by side, about as wide as a card on a common phone. */
   bodyMapHeight: 264,
   muscleBarsHeight: 32,
+  /** Keeps dialogs narrow on a wide screen. */
+  dialogMaxWidth: 400,
   /** The days on the volume tile. */
   volumeBarsWidth: 128,
   volumeBarsHeight: 64,

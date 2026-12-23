@@ -1,13 +1,16 @@
-import { Alert } from 'react-native';
+import { ListX, Trash2 } from 'lucide-react-native';
 
 import { t, tCount } from '@/i18n';
+import { showDialog } from '@/ui';
 
 /** Asks before the workout in progress is deleted for good. */
 export function confirmDiscardWorkout(name: string, onDiscard: () => void) {
-  Alert.alert(t('workout.discardTitle'), t('workout.discardMessage', { name }), [
-    { text: t('common.cancel'), style: 'cancel' },
-    { text: t('common.discard'), style: 'destructive', onPress: onDiscard },
-  ]);
+  showDialog({
+    icon: Trash2,
+    title: t('workout.discardTitle'),
+    message: t('workout.discardMessage', { name }),
+    actions: [{ label: t('workout.discard'), onPress: onDiscard }],
+  });
 }
 
 /** Runs `onConfirm`, asking first when it would throw away sets that were already done. */
@@ -16,8 +19,10 @@ export function confirmLosingSets(doneSets: number, onConfirm: () => void) {
     onConfirm();
     return;
   }
-  Alert.alert(t('workout.loseSetsTitle'), tCount('workout.loseSetsMessage', doneSets), [
-    { text: t('common.cancel'), style: 'cancel' },
-    { text: t('common.continue'), style: 'destructive', onPress: onConfirm },
-  ]);
+  showDialog({
+    icon: ListX,
+    title: t('workout.loseSetsTitle'),
+    message: tCount('workout.loseSetsMessage', doneSets),
+    actions: [{ label: t('common.continue'), onPress: onConfirm }],
+  });
 }

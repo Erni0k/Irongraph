@@ -1,4 +1,4 @@
-import { Alert } from 'react-native';
+import { FolderX } from 'lucide-react-native';
 
 import { data } from '@/db/client';
 import { getBackupStatus, readBackupData, updateBackupStatus } from '@/db/repositories/backup';
@@ -7,6 +7,7 @@ import { useLiveRead } from '@/db/useLiveRead';
 import { t } from '@/i18n';
 import { serializeBackup } from '@/lib/backup';
 import { backupFileName, type BackupStatus } from '@/lib/backupFiles';
+import { showDialog } from '@/ui';
 
 import { deleteExpiredBackups, isFolderUsable, pickFolder, writeBackupFile } from './backupStorage';
 
@@ -61,7 +62,11 @@ export async function chooseBackupFolder(): Promise<void> {
     return;
   }
   if (!(await isFolderUsable(chosen))) {
-    Alert.alert(t('backup.folderUnusableTitle'), t('backup.folderUnusableMessage'));
+    showDialog({
+      icon: FolderX,
+      title: t('backup.folderUnusableTitle'),
+      message: t('backup.folderUnusableMessage'),
+    });
     return;
   }
   await enqueue(async () => {

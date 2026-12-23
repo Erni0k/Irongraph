@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, type StyleProp, type ViewStyle } from 'react-nat
 import { Text } from './Text';
 import { colors, layout, opacities, radii, spacing } from './theme';
 
-export type ButtonVariant = 'solid' | 'surface' | 'plain';
+export type ButtonVariant = 'solid' | 'surface' | 'raised' | 'plain';
 
 type ButtonProps = {
   label: string;
@@ -32,6 +32,11 @@ const variants = {
     pressed: { backgroundColor: colors.surfacePressed },
     content: colors.textPrimary,
   },
+  raised: {
+    container: { backgroundColor: colors.surfaceRaised },
+    pressed: { backgroundColor: colors.surfacePressed },
+    content: colors.textPrimary,
+  },
   plain: {
     container: {},
     pressed: { backgroundColor: colors.surfacePressed },
@@ -39,7 +44,7 @@ const variants = {
   },
 } satisfies Record<ButtonVariant, { container: ViewStyle; pressed: ViewStyle; content: string }>;
 
-/** Pill-shaped text button. `solid` is the one main action of a screen. */
+/** Pill-shaped text button. `solid` is the one main action of a screen, `raised` is for dialogs. */
 export function Button({
   label,
   onPress,

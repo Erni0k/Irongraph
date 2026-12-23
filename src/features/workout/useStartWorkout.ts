@@ -1,7 +1,8 @@
 import { useRouter } from 'expo-router';
-import { Alert } from 'react-native';
+import { Dumbbell } from 'lucide-react-native';
 
 import { t } from '@/i18n';
+import { showDialog } from '@/ui';
 
 import { confirmDiscardWorkout } from './confirmations';
 import { askForNotificationsOnce } from './notifications';
@@ -27,18 +28,21 @@ export function useStartWorkout() {
       return;
     }
     const { name } = workout;
-    Alert.alert(t('workout.activeTitle'), t('workout.activeMessage', { name }), [
-      { text: t('common.cancel'), style: 'cancel' },
-      {
-        text: t('common.discard'),
-        style: 'destructive',
-        onPress: () =>
-          confirmDiscardWorkout(name, () => {
-            workoutActions.discard();
-            start();
-          }),
-      },
-      { text: t('workout.resume'), onPress: open },
-    ]);
+    showDialog({
+      icon: Dumbbell,
+      title: t('workout.activeTitle'),
+      message: t('workout.activeMessage', { name }),
+      actions: [
+        { label: t('workout.resume'), onPress: open },
+        {
+          label: t('workout.discard'),
+          onPress: () =>
+            confirmDiscardWorkout(name, () => {
+              workoutActions.discard();
+              start();
+            }),
+        },
+      ],
+    });
   };
 }
