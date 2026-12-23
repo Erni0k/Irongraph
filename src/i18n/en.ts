@@ -282,6 +282,7 @@ export const en = {
   'exercise.statsTitle': 'Nothing logged yet',
   'exercise.statsMessage': 'Your results will show up here once you log this exercise.',
   'exercise.instructions': 'Instructions',
+  'exercise.animation': 'Animation of {name}',
   'exercise.archive': 'Archive exercise',
   'exercise.archiveTitle': 'Archive this exercise?',
   'exercise.archiveMessage':
@@ -381,6 +382,21 @@ export const en = {
   'accent.cyan': 'Cyan',
   'accent.pink': 'Pink',
   'accent.violet': 'Violet',
+
+  'animations.title': 'Exercise animations',
+  'animations.hint':
+    'They show how to do an exercise. Add them from a file that you make on your computer.',
+  'animations.addedHint':
+    'They are on this phone and show how to do an exercise. A newer file replaces them.',
+  'animations.owner': 'Animations',
+  'animations.credit': '© Gym visual',
+  'animations.add': 'Add from a file',
+  'animations.adding': 'Adding… {percent}%',
+  'animations.unreadableTitle': 'Cannot read this file',
+  'animations.unreadableMessage': 'It is not a file with exercise animations, or it is damaged.',
+  'animations.failedTitle': 'Could not add the animations',
+  'animations.failedMessage':
+    'Check the free space on this phone, and that the file is saved on the phone itself.',
 
   'backup.title': 'Backup',
   'backup.chooseFolderHint':

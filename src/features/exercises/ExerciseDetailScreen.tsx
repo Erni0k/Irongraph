@@ -1,6 +1,5 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Archive, ArchiveRestore, Pencil, Trash2, type LucideIcon } from 'lucide-react-native';
-import { StyleSheet, View } from 'react-native';
 
 import { data } from '@/db/client';
 import {
@@ -27,9 +26,9 @@ import {
   Text,
   ValueRow,
 } from '@/ui';
-import { spacing } from '@/ui/theme';
 
 import { ExerciseNotFound } from './components/ExerciseNotFound';
+import { HowToCard } from './components/HowToCard';
 import { PinnedNoteCard } from './components/PinnedNoteCard';
 import { RestTimerCard } from './components/RestTimerCard';
 import { confirmTypeChange } from './confirmTypeChange';
@@ -70,6 +69,7 @@ export function ExerciseDetailScreen() {
           {t('exercise.archivedNotice')}
         </Text>
       ) : null}
+      <HowToCard exercise={exercise} />
       <DetailsCard
         exercise={exercise}
         onChangeType={async (type) => {
@@ -84,7 +84,6 @@ export function ExerciseDetailScreen() {
         onChange={(restSeconds) => update({ restSeconds })}
       />
       <ExerciseResults exercise={exercise} />
-      {exercise.instructions.length > 0 ? <InstructionsCard steps={exercise.instructions} /> : null}
       {exercise.archived ? (
         <Button
           label={t('exercise.restore')}
@@ -146,24 +145,6 @@ function DetailsCard({ exercise, onChangeType }: DetailsCardProps) {
   );
 }
 
-function InstructionsCard({ steps }: { steps: readonly string[] }) {
-  return (
-    <Card style={styles.instructions}>
-      <Text variant="headline">{t('exercise.instructions')}</Text>
-      {steps.map((step, index) => (
-        <View key={index} style={styles.step}>
-          <Text variant="callout" tone="tertiary" style={styles.stepNumber}>
-            {index + 1}
-          </Text>
-          <Text variant="body" tone="secondary" style={styles.stepText}>
-            {step}
-          </Text>
-        </View>
-      ))}
-    </Card>
-  );
-}
-
 /** Texts and icon of the remove action for each way an exercise can be removed. */
 const REMOVAL_UI = {
   delete: {
@@ -200,19 +181,3 @@ function RemoveButton({ removal, onConfirm }: RemoveButtonProps) {
     });
   return <Button label={t(label)} icon={icon} onPress={onPress} />;
 }
-
-const styles = StyleSheet.create({
-  instructions: {
-    gap: spacing.md,
-  },
-  step: {
-    flexDirection: 'row',
-    gap: spacing.md,
-  },
-  stepNumber: {
-    minWidth: spacing.lg,
-  },
-  stepText: {
-    flex: 1,
-  },
-});

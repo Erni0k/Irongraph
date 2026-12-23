@@ -52,6 +52,7 @@ export const layout = {
   workoutCardHeight: 96,
   calendarDayHeight: TOUCH_TARGET,
   chartHeight: 180,
+  exerciseAnimationHeight: 240,
   /** The front and back view side by side, about as wide as a card on a common phone. */
   bodyMapHeight: 264,
   muscleBarsHeight: 32,

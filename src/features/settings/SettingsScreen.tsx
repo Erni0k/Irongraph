@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { StyleSheet } from 'react-native';
 
 import { BackupCard } from '@/features/backup/components/BackupCard';
+import { AnimationsCard } from '@/features/exerciseMedia/components/AnimationsCard';
 import { t } from '@/i18n';
 import { formatElapsed } from '@/lib/duration';
 import { stepRestSeconds } from '@/lib/rest';
@@ -62,6 +63,7 @@ export function SettingsScreen() {
         <SettingSwitch setting="keepScreenAwake" />
       </Section>
       <BackupCard />
+      <AnimationsCard />
       <Section title={t('settings.import')}>
         <Text variant="caption" tone="tertiary">
           {t('settings.importHevyHint')}

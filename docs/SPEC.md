@@ -16,7 +16,7 @@ Darmowa apka na Androida do zapisywania treningów siłowych. Inspiracja: Hevy (
 
 **Pierwsza wersja:** ćwiczenia, plany i foldery, trening na żywo, timer przerwy działający przy zablokowanym ekranie, historia, statystyki i rekordy, konfigurowalny pulpit, masa ciała, ustawienia, automatyczna kopia zapasowa, import z Hevy.
 
-**Na później:** harmonogram planów (dni tygodnia, co N dni, kolejka w folderze), obwody ciała, Health Connect i zegarki, kalkulator talerzy, podpowiedzi progresji, odhaczanie serii z powiadomienia, gotowe szablony planów, zdjęcia ćwiczeń, przełącznik języka.
+**Na później:** harmonogram planów (dni tygodnia, co N dni, kolejka w folderze), obwody ciała, Health Connect i zegarki, kalkulator talerzy, podpowiedzi progresji, odhaczanie serii z powiadomienia, gotowe szablony planów, przełącznik języka.
 
 **Nigdy:** funkcje społecznościowe, dieta, konta użytkowników.
 
@@ -28,7 +28,8 @@ Darmowa apka na Androida do zapisywania treningów siłowych. Inspiracja: Hevy (
 
 ## 4. Ćwiczenia
 
-- **Baza:** [free-exercise-db](https://github.com/yuhonas/free-exercise-db) (Unlicense). Dołączona do apki jako JSON i wgrywana do SQLite przy pierwszym uruchomieniu. Bez zdjęć. Używane pola: nazwa, mięśnie główne, mięśnie pomocnicze, sprzęt, kategoria, instrukcje.
+- **Baza:** [free-exercise-db](https://github.com/yuhonas/free-exercise-db) (Unlicense). Dołączona do apki jako JSON i wgrywana do SQLite przy pierwszym uruchomieniu. Używane pola: nazwa, mięśnie główne, mięśnie pomocnicze, sprzęt, kategoria, instrukcje.
+- **Animacje:** pokazują wykonanie 553 z 897 ćwiczeń z bazy. Należą do Gym visual, więc nie ma ich ani w repo, ani w apce, ani w aktualizacjach. Skrypt pakuje je na komputerze w jeden plik, a użytkownik dodaje go w ustawieniach. Lista dopasowań (`assets/data/exercise-media.json`) zawiera tylko animacje, które pokazują ten sam ruch z tym samym sprzętem. Bez animacji zostają instrukcje tekstowe.
 - **Typ ćwiczenia** (każde ćwiczenie ma dokładnie jeden):
   - `weight_reps`: ciężar × powtórzenia,
   - `bodyweight_reps`: masa ciała × powtórzenia, opcjonalnie z dodatkowym obciążeniem (+kg) albo asystą (−kg),
@@ -116,11 +117,11 @@ Darmowa apka na Androida do zapisywania treningów siłowych. Inspiracja: Hevy (
 **Ekran Stats (dół):** lista wszystkich ćwiczeń z wyszukiwarką i filtrami (mięsień, sprzęt, własne). Biblioteka ćwiczeń mieszka tutaj.
 
 **Szczegóły ćwiczenia:**
+- animacja, jeśli jest na telefonie, z podpisem „© Gym visual”, a pod nią rozwijane instrukcje z bazy,
 - podsumowanie rekordów,
 - wykres w czasie dla każdej metryki (heaviest weight, e1RM, best set volume, session volume, total reps), z zakresami jak wyżej,
 - tabela rep records,
-- historia ćwiczenia (wszystkie treningi, w których wystąpiło),
-- instrukcje z bazy.
+- historia ćwiczenia (wszystkie treningi, w których wystąpiło).
 
 Bez limitu czasu: wszystkie zakresy, także „całość”, są dostępne.
 
@@ -147,6 +148,7 @@ Bez limitu czasu: wszystkie zakresy, także „całość”, są dostępne.
 - Dźwięk na koniec przerwy: włączony albo wyłączony (domyślnie).
 - Niegasnący ekran podczas treningu: włączony albo wyłączony (domyślnie).
 - Kopia zapasowa: wybór folderu, „Back up now”, „Restore from backup”, informacja o dacie ostatniej kopii.
+- Animacje ćwiczeń: dodanie z pliku, informacja, czy są na telefonie, link do Gym visual.
 - Import z Hevy.
 
 ## 12. Kopia zapasowa
