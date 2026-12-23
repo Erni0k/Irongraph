@@ -14,3 +14,15 @@ export function nameError(name: string, max: number): NameError | null {
   }
   return name.length > max ? 'nameTooLong' : null;
 }
+
+/** The name cut to `max` characters, for names that nobody typed here. Emoji stay whole. */
+export function truncateName(name: string, max: number): string {
+  let cut = '';
+  for (const character of name) {
+    if (cut.length + character.length > max) {
+      break;
+    }
+    cut += character;
+  }
+  return cut.trimEnd();
+}

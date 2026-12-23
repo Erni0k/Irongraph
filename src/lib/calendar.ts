@@ -36,13 +36,22 @@ export function timeAt(day: Day, minutes: number): number {
 /** Midnight UTC of the day, for formatting it with the time zone set to UTC. */
 export const dayToUtcDate = (day: Day): Date => new Date(day * DAY_MS);
 
+/** The month of a year, counted from 0 for January. */
+export const monthIn = (year: number, index: number): Month => year * 12 + index;
+
 export function monthOf(day: Day): Month {
   const date = dayToUtcDate(day);
-  return date.getUTCFullYear() * 12 + date.getUTCMonth();
+  return monthIn(date.getUTCFullYear(), date.getUTCMonth());
 }
 
 export const firstDayOf = (month: Month): Day =>
   Date.UTC(Math.floor(month / 12), month % 12, 1) / DAY_MS;
+
+/** The given day of a month, counted from 1, or null when the month has no such day. */
+export function dayIn(month: Month, dayOfMonth: number): Day | null {
+  const day = firstDayOf(month) + dayOfMonth - 1;
+  return monthOf(day) === month ? day : null;
+}
 
 /** 1 January 1970 was a Thursday, so its week started three days earlier. */
 const FIRST_MONDAY: Day = -3;

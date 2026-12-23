@@ -1,0 +1,18 @@
+"title","start_time","end_time","description","exercise_title","superset_id","exercise_notes","set_index","set_type","weight_kg","reps","distance_km","duration_seconds","rpe"
+"Synthetic push 💪","14 Mar 2025, 18:05","14 Mar 2025, 19:20","Felt ""light"",
+slept well","Bench Press (Barbell)",,"Pause on the chest",0,"warmup",40,10,,,
+"Synthetic push 💪","14 Mar 2025, 18:05","14 Mar 2025, 19:20","Felt ""light"",
+slept well","Bench Press (Barbell)",,"Pause on the chest",1,"normal",81.25,5,,,8.5
+"Synthetic push 💪","14 Mar 2025, 18:05","14 Mar 2025, 19:20","Felt ""light"",
+slept well","Bench Press (Barbell)",,"Pause on the chest",2,"failure",81.25,4,,,10
+"Synthetic push 💪","14 Mar 2025, 18:05","14 Mar 2025, 19:20","Felt ""light"",
+slept well","Lateral Raise (Dumbbell)",0,"",0,"normal",11,12,,,
+"Synthetic push 💪","14 Mar 2025, 18:05","14 Mar 2025, 19:20","Felt ""light"",
+slept well","Lateral Raise (Dumbbell)",0,"",1,"dropset",7,15,,,
+"Synthetic push 💪","14 Mar 2025, 18:05","14 Mar 2025, 19:20","Felt ""light"",
+slept well","Triceps Rope Pushdown",0,"",0,"normal",23,12,,,
+"Synthetic mix","2 Mar 2025, 9:30","2 Mar 2025, 10:00","","Pull Up (Assisted)",,"",0,"normal",31,8,,,
+"Synthetic mix","2 Mar 2025, 9:30","2 Mar 2025, 10:00","","Push Up",,"",0,"normal",,21,,,
+"Synthetic mix","2 Mar 2025, 9:30","2 Mar 2025, 10:00","","Plank",,"",0,"normal",,,,75,
+"Synthetic mix","2 Mar 2025, 9:30","2 Mar 2025, 10:00","","Treadmill",,"",0,"normal",,,2.5,900,
+"Synthetic mix","2 Mar 2025, 9:30","2 Mar 2025, 10:00","","Moon Lift (Machine)",,"",0,"normal",55,9,,,

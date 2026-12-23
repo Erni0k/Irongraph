@@ -8,6 +8,8 @@ export type WeightUnit = (typeof WEIGHT_UNITS)[number];
 
 /** Exact by definition (international avoirdupois pound). */
 export const KG_PER_LB = 0.45359237;
+/** Exact by definition (international mile). */
+export const METERS_PER_MILE = 1609.344;
 
 /** A stored weight in kilograms, expressed in the user's unit. */
 export function weightFromKg(kg: number, unit: WeightUnit): number {

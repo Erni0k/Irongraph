@@ -1,9 +1,9 @@
-import { File } from 'expo-file-system';
 // The newer `Directory` API lists folders and creates files synchronously, which would freeze the
 // app during a backup. These calls do the same off the JS thread. They only work in folders on
 // the phone itself or its SD card, so a folder is tried out before it is taken.
 import { StorageAccessFramework as Saf } from 'expo-file-system/legacy';
 
+import { pickFileText } from '@/features/files/pickFileText';
 import { expiredBackups, folderDocumentUri } from '@/lib/backupFiles';
 
 /** Files copied through other apps may lose their JSON type. */
@@ -48,11 +48,6 @@ export async function deleteExpiredBackups(folderUri: string) {
   }
 }
 
-/** Lets the user choose a file and reads it; null when they changed their mind. */
-export async function pickFileText(folderUri: string | null): Promise<string | null> {
-  const { result } = await File.pickFileAsync({
-    mimeTypes: PICKED_TYPES,
-    initialUri: openIn(folderUri),
-  });
-  return result === null ? null : result.text();
-}
+/** Lets the user choose a backup and reads it; null when they changed their mind. */
+export const pickBackupText = (folderUri: string | null): Promise<string | null> =>
+  pickFileText({ mimeTypes: PICKED_TYPES, initialUri: openIn(folderUri) });

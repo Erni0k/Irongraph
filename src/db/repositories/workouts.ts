@@ -261,6 +261,28 @@ export function finishWorkout(ctx: DataContext, id: string): boolean {
   return result.length > 0;
 }
 
+/** Adds a workout that was done elsewhere to the history, all or nothing. */
+export function addFinishedWorkout(
+  ctx: DataContext,
+  { exercises: content, ...fields }: FinishedWorkout,
+): void {
+  inTransaction(ctx, (tx) => {
+    const id = tx.newId();
+    const now = tx.now();
+    tx.db
+      .insert(workouts)
+      .values({ ...fields, id, status: 'finished', createdAt: now, updatedAt: now })
+      .run();
+    saveWorkoutContent(tx, id, [], content);
+  });
+}
+
+/** When every workout started, UTC ms. */
+export function listWorkoutStarts(db: Db): Set<number> {
+  const rows = db.select({ startedAt: workouts.startedAt }).from(workouts).all();
+  return new Set(rows.map(({ startedAt }) => startedAt));
+}
+
 /** Deletes a workout with all its exercises and sets (discarding or deleting from history). */
 export function deleteWorkout(ctx: DataContext, id: string): void {
   ctx.db.delete(workouts).where(eq(workouts.id, id)).run();

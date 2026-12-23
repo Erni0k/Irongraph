@@ -158,7 +158,7 @@ Bez limitu czasu: wszystkie zakresy, także „całość”, są dostępne.
 
 ## 13. Import z Hevy
 
-- Wejście: plik CSV z eksportu Hevy. Oczekiwane kolumny (do sprawdzenia na prawdziwym pliku): `title, start_time, end_time, description, exercise_title, superset_id, exercise_notes, set_index, set_type, weight_kg, reps, distance_km, duration_seconds, rpe`.
+- Wejście: plik CSV z eksportu Hevy. Kolumny: `title, start_time, end_time, description, exercise_title, superset_id, exercise_notes, set_index, set_type, weight_kg, reps, distance_km, duration_seconds, rpe`, przy jednostkach imperialnych `weight_lbs` i `distance_miles`. Daty w czasie lokalnym, np. `5 Jan 2026, 18:05`. Serie bez powtórzeń i bez czasu są pomijane, a ich liczba podana.
 - **Dopasowanie ćwiczeń:**
   - automatyczne do bazy (normalizacja nazw, np. „Bench Press (Barbell)” → „Barbell Bench Press”, plus słownik aliasów),
   - ekran rozstrzygania dla niedopasowanych: wskaż odpowiednik albo utwórz własne ćwiczenie,

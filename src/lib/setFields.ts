@@ -60,6 +60,15 @@ const MEASURE_FIELDS: Record<ExerciseType, readonly MeasureField[]> = {
 /** The measures of a set of the given exercise type, in the order they are shown. */
 export const measureFields = (type: ExerciseType): readonly MeasureField[] => MEASURE_FIELDS[type];
 
+/** The columns that a set of the given exercise type has, each with the value from `valueOf`. */
+export const pickMeasures = (
+  type: ExerciseType,
+  valueOf: (column: keyof SetMeasures) => number | null,
+): Partial<SetMeasures> =>
+  Object.fromEntries(
+    measureFields(type).map((field) => [VALUE_COLUMNS[field], valueOf(VALUE_COLUMNS[field])]),
+  );
+
 /** What can be typed for a logged set of the given exercise type: its measures, then its RPE. */
 export const loggedFields = (type: ExerciseType, withRpe: boolean): readonly SetField[] =>
   withRpe ? [...measureFields(type), 'rpe'] : measureFields(type);

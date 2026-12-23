@@ -12,12 +12,12 @@ import { joinDetails } from '@/i18n/labels';
 import { parseBackup, summarizeBackup, type Backup, type ParsedBackup } from '@/lib/backup';
 import { dayOf } from '@/lib/calendar';
 
-import { pickFileText } from './backupStorage';
+import { pickBackupText } from './backupStorage';
 
 /** Null when no file was chosen. A file that cannot be read is as good as a damaged one. */
 async function pickBackup(): Promise<ParsedBackup | null> {
   try {
-    const text = await pickFileText(getBackupStatus(data.db).folderUri);
+    const text = await pickBackupText(getBackupStatus(data.db).folderUri);
     return text === null ? null : parseBackup(text);
   } catch (error) {
     console.warn('Reading a backup failed', error);

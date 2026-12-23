@@ -1,9 +1,11 @@
 import {
+  dayIn,
   dayOf,
   firstDayOf,
   firstIndexByDay,
   mondayOf,
   monthGrid,
+  monthIn,
   monthOf,
   timeAt,
   weekOf,
@@ -39,6 +41,16 @@ describe('weeks', () => {
     expect(mondayOf(week)).toBe(monday);
     expect(weekOf(monday + 6)).toBe(week);
     expect(weekOf(monday - 1)).toBe(week - 1);
+  });
+});
+
+describe('dayIn', () => {
+  it('finds the day, if the month has it', () => {
+    const february = monthIn(2024, 1);
+    expect(dayIn(february, 1)).toBe(firstDayOf(february));
+    expect(dayIn(february, 29)).toBe(firstDayOf(february + 1) - 1);
+    expect(dayIn(february, 30)).toBeNull();
+    expect(dayIn(february, 0)).toBeNull();
   });
 });
 

@@ -1,3 +1,4 @@
+import { useRouter } from 'expo-router';
 import type { ReactNode } from 'react';
 import { StyleSheet } from 'react-native';
 
@@ -9,6 +10,7 @@ import { E1RM_FORMULAS } from '@/lib/settings';
 import { WEIGHT_UNITS } from '@/lib/units';
 import {
   BackButton,
+  Button,
   Card,
   ChoiceChips,
   Field,
@@ -16,7 +18,6 @@ import {
   Stepper,
   SwitchRow,
   Text,
-  ValueRow,
 } from '@/ui';
 import { spacing } from '@/ui/theme';
 
@@ -28,6 +29,7 @@ const FORMULA_OPTIONS = E1RM_FORMULAS.map((value) => ({ value, label: t(`e1rmFor
 
 /** Everything that can be set (SPEC §11). Every change applies at once, in the whole app. */
 export function SettingsScreen() {
+  const router = useRouter();
   const [weightUnit, setWeightUnit] = useSetting('weightUnit');
   const [e1rmFormula, setE1rmFormula] = useSetting('e1rmFormula');
   const [accent, setAccent] = useSetting('accent');
@@ -61,7 +63,10 @@ export function SettingsScreen() {
       </Section>
       <BackupCard />
       <Section title={t('settings.import')}>
-        <ValueRow label={t('settings.importHevy')} value={t('settings.importHevyLater')} />
+        <Text variant="caption" tone="tertiary">
+          {t('settings.importHevyHint')}
+        </Text>
+        <Button label={t('settings.importHevy')} onPress={() => router.push('/import')} />
       </Section>
     </Screen>
   );

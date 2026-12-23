@@ -1,5 +1,5 @@
 import type { ExerciseType, SetType } from './exerciseCatalog';
-import { measureFields, VALUE_COLUMNS, type MeasureField, type SetMeasures } from './setFields';
+import { pickMeasures, VALUE_COLUMNS, type MeasureField, type SetMeasures } from './setFields';
 import { isDone, type LoggedSet, type SetValues } from './workoutContent';
 
 /** A set of an earlier workout, as far as "previous" values need it. */
@@ -32,18 +32,12 @@ const REQUIRED_FIELDS: Record<ExerciseType, readonly MeasureField[]> = {
 };
 
 /** The set's own measures, with empty ones taken from the previous result shown in their place. */
-function fillFromPrevious(
+const fillFromPrevious = (
   set: SetMeasures,
   type: ExerciseType,
   previous: SetMeasures | null,
-): Partial<SetMeasures> {
-  return Object.fromEntries(
-    measureFields(type).map((field) => {
-      const column = VALUE_COLUMNS[field];
-      return [column, set[column] ?? previous?.[column] ?? null];
-    }),
-  );
-}
+): Partial<SetMeasures> =>
+  pickMeasures(type, (column) => set[column] ?? previous?.[column] ?? null);
 
 const missingField = (set: SetMeasures, type: ExerciseType): MeasureField | null =>
   REQUIRED_FIELDS[type].find((field) => set[VALUE_COLUMNS[field]] === null) ?? null;
