@@ -9,7 +9,7 @@ type NotFoundScreenProps = {
   message: string;
 };
 
-/** Shown when a route names a row that no longer exists, e.g. right after deleting it. */
+/** For links that lead nowhere, and routes to a row that is gone, e.g. right after deleting it. */
 export function NotFoundScreen({ title, message }: NotFoundScreenProps) {
   return (
     <Screen title="" leading={<BackButton />}>

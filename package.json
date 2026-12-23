@@ -11,7 +11,8 @@
     "test": "jest",
     "format": "prettier --write .",
     "db:generate": "drizzle-kit generate",
-    "data:exercises": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/build-exercise-data.ts"
+    "data:exercises": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/build-exercise-data.ts",
+    "assets:icons": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/build-icons.ts"
   },
   "dependencies": {
     "@expo-google-fonts/inter": "^0.4.3",
@@ -49,6 +50,7 @@
     "zustand": "^5.1.0"
   },
   "devDependencies": {
+    "@resvg/resvg-js": "^2.6.2",
     "@types/better-sqlite3": "^9.6.0",
     "@types/jest": "30.0.0",
     "@types/react": "~19.3.0",

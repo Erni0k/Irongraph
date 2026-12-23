@@ -24,11 +24,16 @@ export const dotSizes = {
   md: 8,
 } as const;
 
+/** The least height and width of anything tappable; smaller controls add `hitSlop`. */
+const TOUCH_TARGET = 44;
+const CHIP_HEIGHT = 36;
+
 export const layout = {
   screenPadding: spacing.lg,
   gridGap: spacing.md,
   hairline: StyleSheet.hairlineWidth,
-  iconButtonSize: 44,
+  touchTarget: TOUCH_TARGET,
+  iconButtonSize: TOUCH_TARGET,
   iconSize: 22,
   /** Small round buttons on the corners of a tile. */
   badgeSize: 28,
@@ -37,13 +42,15 @@ export const layout = {
   tabBarHeight: 64,
   /** Buttons, text fields and the search field. */
   controlHeight: 48,
-  chipHeight: 36,
+  chipHeight: CHIP_HEIGHT,
+  /** Makes controls the size of a chip easy to hit. */
+  chipHitSlop: (TOUCH_TARGET - CHIP_HEIGHT) / 2,
   /** Exercise rows; fixed so long lists can skip measuring. */
   listRowHeight: 64,
   listSectionHeight: 40,
   /** Workouts in the history list; fixed for the same reason. */
   workoutCardHeight: 96,
-  calendarDayHeight: 44,
+  calendarDayHeight: TOUCH_TARGET,
   chartHeight: 180,
   /** The front and back view side by side, about as wide as a card on a common phone. */
   bodyMapHeight: 264,

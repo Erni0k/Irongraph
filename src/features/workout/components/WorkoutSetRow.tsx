@@ -11,7 +11,7 @@ import type { SetLabel } from '@/lib/setLabels';
 import type { PreviousSet } from '@/lib/setLogging';
 import { isDone, setMeasures, type LoggedSet, type SetValues } from '@/lib/workoutContent';
 import { Text } from '@/ui';
-import { colors, opacities, radii, spacing } from '@/ui/theme';
+import { colors, layout, opacities, radii, spacing } from '@/ui/theme';
 
 import type { useInputChain } from '../useInputChain';
 import { SET_CHECK_WIDTH, SetCheckButton } from './SetCheckButton';
@@ -89,10 +89,14 @@ export function WorkoutSetRow({
       />
       <Pressable
         onPress={() => previous !== null && onChange(setMeasures(previous))}
-        disabled={previous === null}
+        disabled={previousText === ''}
         accessibilityRole="button"
-        accessibilityLabel={t('workout.copyPrevious', { value: previousText })}
-        style={({ pressed }) => [styles.previous, pressed && styles.pressed]}
+        accessibilityLabel={
+          previousText !== ''
+            ? t('workout.copyPrevious', { value: previousText })
+            : t('workout.noPrevious')
+        }
+        style={({ pressed }) => [styles.previous, styles.copy, pressed && styles.pressed]}
       >
         <Text variant="caption" tone="tertiary" numberOfLines={2} style={styles.title}>
           {previousText || t('set.emptyValue')}
@@ -141,6 +145,10 @@ const styles = StyleSheet.create({
   },
   previous: {
     flex: 1.2,
+  },
+  copy: {
+    minHeight: layout.touchTarget,
+    justifyContent: 'center',
   },
   input: {
     flex: 1,

@@ -165,6 +165,8 @@ const styles = StyleSheet.create({
   },
   name: {
     flex: 1,
+    alignSelf: 'stretch',
+    justifyContent: 'center',
   },
   pressed: {
     opacity: opacities.pressed,

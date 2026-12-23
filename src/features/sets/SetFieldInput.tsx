@@ -85,7 +85,7 @@ export function SetFieldInput({
 const styles = StyleSheet.create({
   input: {
     flex: 1,
-    minHeight: layout.chipHeight,
+    minHeight: layout.touchTarget,
     paddingHorizontal: spacing.xs,
     paddingVertical: spacing.xs,
     textAlign: 'center',

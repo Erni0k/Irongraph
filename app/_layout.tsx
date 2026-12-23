@@ -9,6 +9,8 @@ import { DatabaseGate } from '@/features/startup/DatabaseGate';
 import { WorkoutSystemEffects } from '@/features/workout/WorkoutSystemEffects';
 import { navigationTheme } from '@/ui/theme';
 
+export { AppErrorBoundary as ErrorBoundary } from '@/features/startup/AppErrorBoundary';
+
 // A link that starts the app, like the one in the workout notification, opens above the tabs.
 export const unstable_settings = { anchor: '(tabs)' };
 

@@ -7,6 +7,7 @@
     "scheme": "irongraph",
     "platforms": ["android"],
     "orientation": "portrait",
+    "icon": "./assets/icon/icon.png",
     "userInterfaceStyle": "dark",
     "backgroundColor": "#000000",
     "runtimeVersion": {
@@ -17,6 +18,12 @@
     },
     "android": {
       "package": "com.irongraph.app",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/icon/mark.png",
+        "monochromeImage": "./assets/icon/mark.png",
+        "backgroundImage": "./assets/icon/background.png"
+      },
       "predictiveBackGestureEnabled": false
     },
     "plugins": [
@@ -24,6 +31,8 @@
       [
         "expo-splash-screen",
         {
+          "image": "./assets/icon/mark.png",
+          "imageWidth": 240,
           "backgroundColor": "#000000"
         }
       ],

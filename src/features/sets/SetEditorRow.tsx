@@ -76,7 +76,7 @@ export function SetEditorRow<F extends SetField>({
         onPress={onRemove}
         accessibilityRole="button"
         accessibilityLabel={t('set.remove', { label: labelText })}
-        hitSlop={spacing.xs}
+        hitSlop={layout.chipHitSlop}
         style={({ pressed }) => [styles.remove, pressed && styles.pressed]}
       >
         <X

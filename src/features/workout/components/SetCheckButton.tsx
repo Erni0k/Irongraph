@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { ZoomIn } from 'react-native-reanimated';
 
 import { GlowDot } from '@/ui';
-import { colors, dotSizes, layout, spacing, springs, useColor } from '@/ui/theme';
+import { colors, dotSizes, layout, springs, useColor } from '@/ui/theme';
 
 /** Width of the column, for the space above it. */
 export const SET_CHECK_WIDTH = layout.chipHeight;
@@ -33,7 +33,7 @@ export function SetCheckButton({ done, active, accessibilityLabel, onPress }: Se
       accessibilityRole="checkbox"
       accessibilityState={{ checked: done }}
       accessibilityLabel={accessibilityLabel}
-      hitSlop={spacing.xs}
+      hitSlop={layout.chipHitSlop}
       style={styles.button}
     >
       <View style={[styles.circle, active && { borderColor: accent }, done && styles.done]}>

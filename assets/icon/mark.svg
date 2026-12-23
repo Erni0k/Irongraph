@@ -1,0 +1,10 @@
+<!-- A dumbbell whose handle is a rising chart line, inside the safe zone of an adaptive icon. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="108" height="108" viewBox="0 0 108 108">
+  <g fill="#FFFFFF">
+    <rect x="23" y="44.5" width="6" height="19" rx="3"/>
+    <rect x="32" y="36" width="6" height="36" rx="3"/>
+    <rect x="70" y="36" width="6" height="36" rx="3"/>
+    <rect x="79" y="44.5" width="6" height="19" rx="3"/>
+  </g>
+  <path d="M35 61 L47 51 L57 57.5 L73 44" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

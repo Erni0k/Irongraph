@@ -469,7 +469,15 @@ export const en = {
   'startup.errorTitle': 'Could not open your data',
   'startup.errorMessage':
     'Irongraph could not prepare its database. Close the app and open it again. If this keeps happening, the details below show what went wrong.',
-  'startup.errorDetails': 'Details',
+
+  'error.title': 'Something went wrong',
+  'error.message':
+    'Irongraph could not show this screen. Try again, or close the app and open it again.',
+  'error.details': 'Details',
+  'error.retry': 'Try again',
+
+  'link.notFoundTitle': 'Nothing here',
+  'link.notFoundMessage': 'This link does not lead to any screen of Irongraph.',
 
   'workout.notFoundTitle': 'Workout not found',
   'workout.inProgress': 'In progress',
@@ -487,6 +495,7 @@ export const en = {
   'workout.addNote': 'Add pinned note',
   'workout.columnPrevious': 'Previous',
   'workout.copyPrevious': 'Copy previous result {value}',
+  'workout.noPrevious': 'No previous result',
   'workout.completeSet': 'Set {label}, mark as done',
   'workout.loseSetsTitle': 'Lose logged sets?',
   'workout.loseSetsMessage.one': '{count} set you already did for this exercise will be lost.',

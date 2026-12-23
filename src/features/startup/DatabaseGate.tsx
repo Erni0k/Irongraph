@@ -1,9 +1,9 @@
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect, type ReactNode } from 'react';
 
-import { DEFAULT_ACCENT, ThemeProvider } from '@/ui/theme';
+import { t } from '@/i18n';
 
-import { DatabaseErrorScreen } from './DatabaseErrorScreen';
+import { ErrorScreen } from './ErrorScreen';
 import { useDatabaseSetup } from './useDatabaseSetup';
 
 // Keep the native splash up until the database is ready (or failed).
@@ -21,11 +21,12 @@ export function DatabaseGate({ children }: { children: ReactNode }) {
   }, [settled]);
 
   if (setup.status === 'error') {
-    // Settings live in the database, so the error screen uses the default accent.
     return (
-      <ThemeProvider accent={DEFAULT_ACCENT}>
-        <DatabaseErrorScreen error={setup.error} />
-      </ThemeProvider>
+      <ErrorScreen
+        title={t('startup.errorTitle')}
+        message={t('startup.errorMessage')}
+        error={setup.error}
+      />
     );
   }
   return setup.status === 'ready' ? children : null;

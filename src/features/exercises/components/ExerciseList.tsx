@@ -1,4 +1,4 @@
-import { useState, type ReactElement } from 'react';
+import { useState, type ReactElement, type Ref } from 'react';
 import { FlatList, StyleSheet, View, type LayoutChangeEvent } from 'react-native';
 
 import type { Exercise } from '@/db/repositories/exercises';
@@ -16,6 +16,7 @@ export const toListItems = (exercises: readonly Exercise[], keyPrefix = ''): Exe
   exercises.map((exercise) => ({ kind: 'exercise', key: keyPrefix + exercise.id, exercise }));
 
 type ExerciseListProps = {
+  ref?: Ref<FlatList<ExerciseListItem>>;
   items: readonly ExerciseListItem[];
   onPressExercise: (exercise: Exercise) => void;
   /** Turns rows into checkboxes with these ids checked; omit for plain navigation rows. */
@@ -39,6 +40,7 @@ const WINDOW_SIZE = 9;
  * computed rather than measured; only the header is measured, because offsets include it.
  */
 export function ExerciseList({
+  ref,
   items,
   onPressExercise,
   selectedIds,
@@ -61,6 +63,7 @@ export function ExerciseList({
 
   return (
     <FlatList
+      ref={ref}
       data={items}
       keyExtractor={(item) => item.key}
       extraData={selectedIds}

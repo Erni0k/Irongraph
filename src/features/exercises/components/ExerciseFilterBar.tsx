@@ -73,9 +73,12 @@ const styles = StyleSheet.create({
   // Lets the chips scroll to the screen edges while the list keeps its padding.
   chipScroller: {
     marginHorizontal: -layout.screenPadding,
+    marginVertical: -layout.chipHitSlop,
   },
   chips: {
     gap: spacing.sm,
     paddingHorizontal: layout.screenPadding,
+    // A scroll view ignores touches outside its bounds, so the chips' hit slop must fit inside.
+    paddingVertical: layout.chipHitSlop,
   },
 });

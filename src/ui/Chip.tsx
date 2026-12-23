@@ -22,6 +22,7 @@ export function Chip({ label, selected, onPress, opensMenu = false }: ChipProps)
       onPress={onPress}
       accessibilityRole="button"
       accessibilityState={{ selected }}
+      hitSlop={layout.chipHitSlop}
       style={({ pressed }) => [
         styles.chip,
         selected ? styles.selected : styles.idle,

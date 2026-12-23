@@ -30,6 +30,7 @@ export function ExerciseSetsCard<S extends ListedSet>({
       <Pressable
         onPress={() => router.push({ pathname: '/exercise/[id]', params: { id: exercise.id } })}
         accessibilityRole="link"
+        hitSlop={spacing.md}
         style={({ pressed }) => pressed && styles.pressed}
       >
         <Text variant="headline">{exercise.name}</Text>

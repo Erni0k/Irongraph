@@ -36,7 +36,7 @@ export function SearchField({ value, onChangeText, placeholder }: SearchFieldPro
           onPress={() => onChangeText('')}
           accessibilityRole="button"
           accessibilityLabel={t('common.clearSearch')}
-          hitSlop={spacing.sm}
+          hitSlop={spacing.lg}
         >
           <X color={colors.textSecondary} size={ICON_SIZE} strokeWidth={layout.iconStrokeWidth} />
         </Pressable>

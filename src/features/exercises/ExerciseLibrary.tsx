@@ -1,7 +1,7 @@
-import { useRouter } from 'expo-router';
+import { useRouter, useScrollToTop } from 'expo-router';
 import { Archive, Dumbbell, Plus } from 'lucide-react-native';
-import type { ReactElement } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { useRef, type ReactElement } from 'react';
+import { StyleSheet, View, type FlatList } from 'react-native';
 
 import type { Exercise } from '@/db/repositories/exercises';
 import { t, tCount } from '@/i18n';
@@ -10,7 +10,12 @@ import { AfterFirstFrame, Button, EmptyState, IconButton, Text } from '@/ui';
 import { spacing } from '@/ui/theme';
 
 import { ExerciseFilterBar } from './components/ExerciseFilterBar';
-import { ExerciseList, ExerciseListPlaceholder, toListItems } from './components/ExerciseList';
+import {
+  ExerciseList,
+  ExerciseListPlaceholder,
+  toListItems,
+  type ExerciseListItem,
+} from './components/ExerciseList';
 import { NoMatchState } from './components/NoMatchState';
 import { useExerciseFilter, type ExerciseFilterState } from './useExerciseFilter';
 import { useAllExercises } from './useExercises';
@@ -38,6 +43,9 @@ function LibraryList({ header, overview }: ExerciseLibraryProps) {
   const router = useRouter();
   const exercises = useAllExercises();
   const search = useExerciseFilter(exercises);
+  const list = useRef<FlatList<ExerciseListItem>>(null);
+  // Back up to the statistics with a tap on the tab.
+  useScrollToTop(list);
 
   const openExercise = (exercise: Exercise) =>
     router.push({ pathname: '/exercise/[id]', params: { id: exercise.id } });
@@ -45,6 +53,7 @@ function LibraryList({ header, overview }: ExerciseLibraryProps) {
 
   return (
     <ExerciseList
+      ref={list}
       items={toListItems(search.results)}
       onPressExercise={openExercise}
       header={

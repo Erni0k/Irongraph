@@ -7,7 +7,7 @@ import { setLabelText, setTypeLabel } from '@/i18n/labels';
 import { SET_TYPES, type SetType } from '@/lib/exerciseCatalog';
 import type { SetLabel } from '@/lib/setLabels';
 import { SingleSelectSheet, Text, type SelectOption } from '@/ui';
-import { layout, opacities, spacing } from '@/ui/theme';
+import { layout, opacities } from '@/ui/theme';
 
 /** Width of the label column, for titles above it. */
 export const SET_LABEL_WIDTH = layout.chipHeight;
@@ -44,7 +44,7 @@ export function SetLabelButton({
         onPress={() => setOpen(true)}
         accessibilityRole="button"
         accessibilityLabel={t('set.options', { label: labelText })}
-        hitSlop={spacing.xs}
+        hitSlop={layout.chipHitSlop}
         style={({ pressed }) => [styles.label, pressed && styles.pressed]}
       >
         <Text variant="callout" tone={active ? 'accent' : tone}>
