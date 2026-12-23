@@ -7,7 +7,7 @@ import { AnimationsCard } from '@/features/exerciseMedia/components/AnimationsCa
 import { t } from '@/i18n';
 import { formatElapsed } from '@/lib/duration';
 import { stepRestSeconds } from '@/lib/rest';
-import { E1RM_FORMULAS } from '@/lib/settings';
+import { E1RM_FORMULAS, type SwitchKey } from '@/lib/settings';
 import { WEIGHT_UNITS } from '@/lib/units';
 import {
   BackButton,
@@ -59,6 +59,7 @@ export function SettingsScreen() {
           />
         </Field>
         <SettingSwitch setting="rpeColumn" />
+        <SettingSwitch setting="workoutSounds" />
         <SettingSwitch setting="restEndSound" />
         <SettingSwitch setting="keepScreenAwake" />
       </Section>
@@ -83,9 +84,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-type SettingSwitchProps = { setting: 'rpeColumn' | 'restEndSound' | 'keepScreenAwake' };
-
-function SettingSwitch({ setting }: SettingSwitchProps) {
+function SettingSwitch({ setting }: { setting: SwitchKey }) {
   const [value, setValue] = useSetting(setting);
   return (
     <SwitchRow

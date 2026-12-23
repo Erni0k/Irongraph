@@ -19,6 +19,7 @@ import {
 } from '@/lib/workoutContent';
 import { Button, haptics } from '@/ui';
 
+import { tickSet } from '../tickSet';
 import { useInputChain } from '../useInputChain';
 import { usePreviousSets } from '../useWorkoutReads';
 import { workoutActions } from '../workoutStore';
@@ -59,7 +60,7 @@ export function WorkoutSetTable({
       onRecords(null);
       return;
     }
-    const result = workoutActions.completeSet(set.id);
+    const result = tickSet(set.id);
     if (result === null) {
       return;
     }

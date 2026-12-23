@@ -17,6 +17,7 @@ import {
 
 import type { WorkoutState } from './createWorkoutStore';
 import { CONTENT_TABLES, notificationContent } from './notificationContent';
+import { tickSet } from './tickSet';
 import { workoutActions, workoutStore } from './workoutStore';
 
 function timerOf({ workout, rest }: WorkoutState): WorkoutTimer | null {
@@ -83,7 +84,7 @@ export function connectWorkoutNotification(): void {
   if (!connected) {
     connected = true;
     addRestEndListener(workoutActions.moveRestEnd);
-    addSetCompleteListener(workoutActions.completeSet);
+    addSetCompleteListener(tickSet);
     workoutStore.subscribe(update);
     onTablesChange(CONTENT_TABLES, update);
     onAppActive(refresh);

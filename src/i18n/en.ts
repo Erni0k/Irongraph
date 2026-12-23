@@ -365,6 +365,8 @@ export const en = {
   'settings.defaultRest': 'Default rest',
   'settings.rpeColumn': 'RPE column',
   'settings.rpeColumnHint': 'Rate the effort of each set from 1 to 10.',
+  'settings.workoutSounds': 'Workout sounds',
+  'settings.workoutSoundsHint': 'After every set and workout. Uses the media volume.',
   'settings.restEndSound': 'Sound when rest ends',
   'settings.restEndSoundHint': 'The phone vibrates either way.',
   'settings.keepScreenAwake': 'Keep the screen on',

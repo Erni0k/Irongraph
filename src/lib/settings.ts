@@ -16,11 +16,18 @@ export type Settings = {
   /** Rest after a set when neither the plan nor the exercise sets one. */
   defaultRestSeconds: number;
   rpeColumn: boolean;
+  /** When a set is ticked off and when the workout is finished. */
+  workoutSounds: boolean;
   restEndSound: boolean;
   keepScreenAwake: boolean;
 };
 
 export type SettingKey = keyof Settings;
+
+/** The settings that are a switch. */
+export type SwitchKey = {
+  [K in SettingKey]: Settings[K] extends boolean ? K : never;
+}[SettingKey];
 
 export const DEFAULT_SETTINGS: Readonly<Settings> = {
   weightUnit: 'kg',
@@ -28,6 +35,7 @@ export const DEFAULT_SETTINGS: Readonly<Settings> = {
   accent: 'off',
   defaultRestSeconds: 90,
   rpeColumn: false,
+  workoutSounds: true,
   restEndSound: false,
   keepScreenAwake: false,
 };
@@ -44,6 +52,7 @@ const validators: { [K in SettingKey]: Check<Settings[K]> } = {
   accent: oneOf(ACCENT_NAMES),
   defaultRestSeconds: isRestSeconds,
   rpeColumn: isBoolean,
+  workoutSounds: isBoolean,
   restEndSound: isBoolean,
   keepScreenAwake: isBoolean,
 };

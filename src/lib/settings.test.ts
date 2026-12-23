@@ -8,6 +8,7 @@ describe('DEFAULT_SETTINGS', () => {
       accent: 'off',
       defaultRestSeconds: 90,
       rpeColumn: false,
+      workoutSounds: true,
       restEndSound: false,
       keepScreenAwake: false,
     });

@@ -7,6 +7,7 @@ import { openSetCount, type OpenSets } from '@/lib/finishWorkout';
 import { showDialog } from '@/ui';
 
 import { confirmDiscardWorkout } from './confirmations';
+import { playSoundIfEnabled } from './playSoundIfEnabled';
 import { workoutActions, workoutStore } from './workoutStore';
 
 /** The two ways out of the live workout: finish, asking about open sets, and discard. */
@@ -22,6 +23,7 @@ export function useEndWorkout() {
         message: t('workout.nothingDoneMessage'),
       });
     } else {
+      playSoundIfEnabled('workoutDone');
       router.replace({ pathname: '/workout/summary/[id]', params: { id } });
       backUpWhenIdle();
     }

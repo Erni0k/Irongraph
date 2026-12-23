@@ -61,6 +61,7 @@ Darmowa apka na Androida do zapisywania treningów siłowych. Inspiracja: Hevy (
 - **Timer przerwy** startuje sam po odhaczeniu serii. Czas bierze z planu, z ćwiczenia albo z ustawień, w tej kolejności.
 - **Edycja w trakcie:** dodawanie i usuwanie serii i ćwiczeń, zmiana kolejności przeciąganiem, podmiana ćwiczenia, notatka ćwiczenia i notatka całego treningu.
 - **Haptyka:** lekkie stuknięcie przy odhaczeniu serii, mocniejsze przy nowym rekordzie.
+- **Dźwięki:** klik przy odhaczeniu serii (także z powiadomienia) i dwa akordy na koniec treningu. Grają z głośnością multimediów i nie zatrzymują muzyki. Można je wyłączyć w ustawieniach.
 - **Komunikat o nowym rekordzie** w momencie odhaczenia serii (definicje w sekcji 9).
 - **Trwałość:** stan treningu zapisuje się na bieżąco i przetrwa zamknięcie apki oraz restart telefonu.
 - **Koniec:** „Finish” pokazuje podsumowanie (czas, objętość, liczba serii, rekordy), potem ewentualnie „Update plan?”. Trening można też porzucić, z potwierdzeniem.
@@ -149,6 +150,7 @@ Bez limitu czasu: wszystkie zakresy, także „całość”, są dostępne.
 - Kolor akcentu: Off (czysty monochrom, domyślnie), Lime, Orange i kilka innych. Akcent pojawia się tylko przy rekordach i aktywnej serii.
 - Domyślny czas przerwy.
 - Kolumna RPE: włączona albo wyłączona (domyślnie).
+- Dźwięki serii i treningu: włączone (domyślnie) albo wyłączone.
 - Dźwięk na koniec przerwy: włączony albo wyłączony (domyślnie).
 - Niegasnący ekran podczas treningu: włączony albo wyłączony (domyślnie).
 - Kopia zapasowa: wybór folderu, „Back up now”, „Restore from backup”, informacja o dacie ostatniej kopii.

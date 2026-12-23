@@ -71,7 +71,7 @@ export type WorkoutActions = {
    * Ticks a set off, taking empty values from the previous result, and starts the rest if one
    * follows. Changes nothing while a required value is missing; the result tells which. Null
    * when there is no such open set: a second tap on the notification's button must not start
-   * the rest again.
+   * the rest again. The app calls it through `tickSet`, which adds the sound.
    */
   completeSet: (setId: string) => TickResult | null;
   /** Unticks a set and cancels the rest it started. */

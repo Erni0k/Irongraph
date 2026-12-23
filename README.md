@@ -183,6 +183,8 @@ All data lives in one SQLite database on the phone, accessed through Drizzle ORM
   of this repository, the app or its updates. `scripts/build-exercise-media.ts` packs the ones
   listed in `assets/data/exercise-media.json` into a file for the phone, in a folder that git
   ignores. The app keeps them out of Android's cloud backup, which has no room for them.
+- **Workout sounds:** the two files in `modules/workout-sounds` were synthesized for this app, with no
+  samples or other third-party material in them.
 - **Backups:** after every finished workout the app writes one JSON file with all of the user's
   data to a folder they chose. After a schema change, update `src/lib/backupTables.ts` and append
   a step to `BACKUP_MIGRATIONS` in `src/lib/backup.ts`, so older files can still be restored; a
