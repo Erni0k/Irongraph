@@ -532,12 +532,16 @@ export const en = {
   'workout.nothingDoneMessage': 'Tick off at least one set to finish, or discard the workout.',
 
   'rest.label': 'Rest',
+  'rest.shorten': '−{seconds}s',
   'rest.extend': '+{seconds}s',
   'rest.extendLabel': 'Rest {seconds} seconds longer',
   'rest.skip': 'Skip',
-  'rest.over': 'Rest over',
 
   'notifications.channel': 'Workout timer',
+  'notifications.set': 'Set {number}/{total}',
+  'notifications.next': 'Next: {set}',
+  'notifications.completeSet': 'Complete set',
+  'notifications.allDone': 'All sets done',
   'notifications.askTitle': 'Rest timer on your lock screen',
   'notifications.askMessage':
     'Allow notifications to see the workout and the rest countdown while your phone is locked.',

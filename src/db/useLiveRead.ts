@@ -1,37 +1,12 @@
-import { getTableName } from 'drizzle-orm';
 import type { SQLiteTable } from 'drizzle-orm/sqlite-core';
-import { addDatabaseChangeListener } from 'expo-sqlite';
 import { useEffect, useState, type DependencyList } from 'react';
 
-/**
- * Counter that goes up whenever a row of one of `tables` changes. Bursts of changes (a
- * transaction writes many rows, each reported on its own) collapse into one bump per frame.
- */
+import { onTablesChange } from './onTablesChange';
+
+/** Counter that goes up whenever `tables`, a constant list, change. */
 function useTablesVersion(tables: readonly SQLiteTable[]): number {
   const [version, setVersion] = useState(0);
-  // A string is a stable effect dependency even when callers pass a new array each render.
-  const names = tables.map((table) => getTableName(table)).join(',');
-
-  useEffect(() => {
-    const watched = new Set(names.split(','));
-    let frame: number | null = null;
-    const subscription = addDatabaseChangeListener(({ tableName }) => {
-      if (!watched.has(tableName) || frame !== null) {
-        return;
-      }
-      frame = requestAnimationFrame(() => {
-        frame = null;
-        setVersion((current) => current + 1);
-      });
-    });
-    return () => {
-      subscription.remove();
-      if (frame !== null) {
-        cancelAnimationFrame(frame);
-      }
-    };
-  }, [names]);
-
+  useEffect(() => onTablesChange(tables, () => setVersion((current) => current + 1)), [tables]);
   return version;
 }
 
@@ -42,6 +17,7 @@ const sameDeps = (a: DependencyList, b: DependencyList) =>
  * Live query: runs the synchronous `read` now and again after every change to `tables` or to
  * `deps`, the values `read` depends on (like a `useMemo` dependency list). Unlike drizzle's
  * `useLiveQuery`, the first render already has data, so nothing flashes empty or default.
+ * `tables` must be a constant: a new list on each render would subscribe anew each time.
  *
  * While `paused` it keeps the last value and catches up afterwards. For expensive reads of
  * screens that stay mounted out of sight, like tabs.

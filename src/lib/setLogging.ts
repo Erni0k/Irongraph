@@ -52,6 +52,18 @@ export type LoggingContext = { type: ExerciseType; previous: readonly PreviousSe
 /** A set ticked off, or the first field that still needs a value before it can be. */
 export type Completion = { done: true; set: LoggedSet } | { done: false; missing: MeasureField };
 
+/** The sets with empty values taken from the previous results that are shown in their place. */
+export function fillSets(
+  sets: readonly LoggedSet[],
+  { type, previous }: LoggingContext,
+): LoggedSet[] {
+  const matched = matchPrevious(sets, previous);
+  return sets.map((set, index) => ({
+    ...set,
+    ...fillFromPrevious(set, type, matched[index] ?? null),
+  }));
+}
+
 /**
  * Ticks off each set of an exercise at `now`, as far as it can be: empty values come from the
  * previous result shown in their place. A set done already stays as it is, unless a value it
@@ -59,15 +71,16 @@ export type Completion = { done: true; set: LoggedSet } | { done: false; missing
  */
 export function completeSets(
   sets: readonly LoggedSet[],
-  { type, previous }: LoggingContext,
+  context: LoggingContext,
   now: number,
 ): Completion[] {
-  const matched = matchPrevious(sets, previous);
+  const { type } = context;
+  const allFilled = fillSets(sets, context);
   return sets.map((set, index) => {
     if (isDone(set) && hasRequiredValues(set, type)) {
       return { done: true, set };
     }
-    const filled = { ...set, ...fillFromPrevious(set, type, matched[index] ?? null) };
+    const filled = allFilled[index]!;
     const missing = missingField(filled, type);
     return missing === null
       ? { done: true, set: { ...filled, completedAt: set.completedAt ?? now } }

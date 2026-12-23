@@ -15,21 +15,18 @@ internal const val WORKOUT_NOTIFICATION_ID = 1
 private const val CHANNEL_ID = "workout_timer"
 
 /**
- * The running workout: its name with the time since its start, or the countdown and its buttons
- * during a rest. The system draws the ticking clock, so nothing has to run to keep it right.
+ * The running workout: the set to do now with a button that ticks it off, or during a rest the
+ * next set with the countdown and its buttons. The system draws the ticking clock, so nothing
+ * has to run to keep it right.
  */
 internal fun workoutNotification(context: Context, timer: WorkoutTimer): Notification {
   createChannel(context, timer.labels.channel)
   val rest = timer.runningRest
-  val status = when {
-    rest != null -> timer.labels.rest
-    timer.rest != null -> timer.labels.restOver
-    else -> timer.labels.inProgress
-  }
   val builder = NotificationCompat.Builder(context, CHANNEL_ID)
-    .setSmallIcon(R.drawable.rest_timer_notification)
-    .setContentTitle(timer.name)
-    .setContentText(status)
+    .setSmallIcon(R.drawable.workout_notification)
+    .setLargeIcon(timer.picture?.let(::roundPicture))
+    .setContentTitle(timer.title)
+    .setContentText(if (rest != null) timer.restText else timer.text)
     .setContentIntent(openWorkoutIntent(context, timer))
     .setWhen(rest?.endsAt ?: timer.startedAt)
     .setUsesChronometer(true)
@@ -40,12 +37,28 @@ internal fun workoutNotification(context: Context, timer: WorkoutTimer): Notific
     .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
     .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
   if (rest != null) {
-    val extend = RestTimerReceiver.pendingIntent(context, RestTimerReceiver.ACTION_EXTEND)
-    val skip = RestTimerReceiver.pendingIntent(context, RestTimerReceiver.ACTION_SKIP)
-    builder.addAction(0, timer.labels.extend, extend).addAction(0, timer.labels.skip, skip)
+    builder
+      .addRestAction(context, timer.labels.shorten, RestTimerReceiver.ACTION_SHORTEN)
+      .addRestAction(context, timer.labels.extend, RestTimerReceiver.ACTION_EXTEND)
+      .addRestAction(context, timer.labels.skip, RestTimerReceiver.ACTION_SKIP)
+  } else if (timer.setId != null) {
+    // Only the app can log a set. Once it is gone the button opens it, which a receiver may not.
+    val complete =
+      if (RestTimer.canCompleteSets) {
+        RestTimerReceiver.completeSetIntent(context, timer.setId)
+      } else {
+        openWorkoutIntent(context, timer)
+      }
+    builder.addAction(0, timer.labels.complete, complete)
   }
   return builder.build()
 }
+
+private fun NotificationCompat.Builder.addRestAction(
+  context: Context,
+  label: String,
+  action: String
+) = addAction(0, label, RestTimerReceiver.pendingIntent(context, action))
 
 /** Posts the notification without the service. Does nothing while notifications are off. */
 @SuppressLint("MissingPermission")

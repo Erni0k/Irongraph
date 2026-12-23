@@ -10,20 +10,23 @@ internal data class Rest(val startedAt: Long, val endsAt: Long) {
 
 /** What the notification shows. The texts come from the app, which owns all UI strings. */
 internal data class WorkoutTimer(
-  val name: String,
+  val title: String,
+  val text: String,
+  val restText: String,
+  val picture: String?,
+  val setId: String?,
   val startedAt: Long,
   val rest: Rest?,
   val restEndSound: Boolean,
-  val extensionSeconds: Long,
+  val restStepSeconds: Long,
   /** Opens the workout screen. */
   val url: String,
   val labels: Labels
 ) {
   data class Labels(
     val channel: String,
-    val inProgress: String,
-    val rest: String,
-    val restOver: String,
+    val complete: String,
+    val shorten: String,
     val extend: String,
     val skip: String
   )
@@ -36,17 +39,20 @@ internal data class WorkoutTimer(
     fun fromJson(json: JSONObject): WorkoutTimer {
       val labels = json.getJSONObject("labels")
       return WorkoutTimer(
-        name = json.getString("name"),
+        title = json.getString("title"),
+        text = json.getString("text"),
+        restText = json.getString("restText"),
+        picture = json.stringOrNull("picture"),
+        setId = json.stringOrNull("setId"),
         startedAt = json.getLong("startedAt"),
         rest = json.optJSONObject("rest")?.let { Rest(it.getLong("startedAt"), it.getLong("endsAt")) },
         restEndSound = json.getBoolean("restEndSound"),
-        extensionSeconds = json.getLong("extensionSeconds"),
+        restStepSeconds = json.getLong("restStepSeconds"),
         url = json.getString("url"),
         labels = Labels(
           channel = labels.getString("channel"),
-          inProgress = labels.getString("inProgress"),
-          rest = labels.getString("rest"),
-          restOver = labels.getString("restOver"),
+          complete = labels.getString("complete"),
+          shorten = labels.getString("shorten"),
           extend = labels.getString("extend"),
           skip = labels.getString("skip")
         )
@@ -54,3 +60,5 @@ internal data class WorkoutTimer(
     }
   }
 }
+
+private fun JSONObject.stringOrNull(name: String) = if (isNull(name)) null else getString(name)

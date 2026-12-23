@@ -135,6 +135,20 @@ export function addSet(exercise: LoggedExercise, id: string): LoggedExercise {
   return { ...exercise, sets: [...exercise.sets, newSet(id, values)] };
 }
 
+/** A set with the exercise it belongs to and its place there; null when there is no such set. */
+export function findSet(
+  content: WorkoutContent,
+  setId: string,
+): { entry: LoggedExercise; index: number; set: LoggedSet } | null {
+  for (const entry of content) {
+    const index = entry.sets.findIndex(({ id }) => id === setId);
+    if (index !== -1) {
+      return { entry, index, set: entry.sets[index]! };
+    }
+  }
+  return null;
+}
+
 /** Applies `update` to the sets of the exercise that has the set. */
 function updateSetsAround(
   content: WorkoutContent,

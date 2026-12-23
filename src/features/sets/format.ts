@@ -75,6 +75,9 @@ function measureTexts(
   });
 }
 
+const valueTexts = (set: SetMeasures, type: ExerciseType, unit: WeightUnit) =>
+  measureTexts(type, unit, (field) => set[VALUE_COLUMNS[field]]);
+
 /** "100 kg · 5 reps", "+10 kg · 8 reps", "2.5 km · 12:00", or "No targets". */
 export const setTargetsText = (set: SetTargets, type: ExerciseType, unit: WeightUnit): string =>
   joinDetails(measureTexts(type, unit, (field) => set[TARGET_COLUMNS[field]])) ||
@@ -88,11 +91,16 @@ export function loggedSetText(
 ): string {
   const rpe =
     set.rpe === null ? [] : [t('set.rpe', { value: formatFieldInput('rpe', set.rpe, unit) })];
-  const measures = measureTexts(type, unit, (field) => set[VALUE_COLUMNS[field]]);
-  return joinDetails([...measures, ...rpe]) || t('set.emptyValue');
+  return joinDetails([...valueTexts(set, type, unit), ...rpe]) || t('set.emptyValue');
 }
 
-/** The same without units except for distance, for the narrow "previous" column under the inputs' titles. */
+const joinMeasures = (texts: readonly string[]) => texts.join(` ${t('set.times')} `);
+
+/** What a set takes, in one phrase: "100 kg × 5 reps", "12:00"; empty for a set without values. */
+export const setPhrase = (set: SetMeasures, type: ExerciseType, unit: WeightUnit): string =>
+  joinMeasures(valueTexts(set, type, unit));
+
+/** Values without units except for distance, for the narrow "previous" column under the inputs' titles. */
 const COMPACT_DISPLAY: Record<MeasureField, (value: number, context: FieldContext) => string> = {
   weight: signedWeight,
   reps: String,
@@ -106,12 +114,12 @@ export function compactSetText(
   type: ExerciseType,
   context: FieldContext,
 ): string {
-  return measureFields(type)
-    .flatMap((field) => {
+  return joinMeasures(
+    measureFields(type).flatMap((field) => {
       const value = set[VALUE_COLUMNS[field]];
       return value === null ? [] : [COMPACT_DISPLAY[field](value, context)];
-    })
-    .join(` ${t('set.times')} `);
+    }),
+  );
 }
 
 /** "3240" and "kg": volumes are whole numbers. */

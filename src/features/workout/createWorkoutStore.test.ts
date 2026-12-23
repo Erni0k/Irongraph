@@ -141,6 +141,16 @@ describe('ticking sets', () => {
     expect(live().rest).toBeNull();
   });
 
+  it('ignores a set done already, which would start its rest again', () => {
+    startPlanned('Squat');
+    const [first] = sets();
+    actions().completeSet(first!.id);
+    const before = live();
+    ctx.advance(5_000);
+    expect(actions().completeSet(first!.id)).toBeNull();
+    expect(live()).toEqual(before);
+  });
+
   it('starts the rest from the exercise or settings, and cancels it with the set', () => {
     startPlanned('Squat');
     const [first, second] = sets();

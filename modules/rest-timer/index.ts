@@ -5,21 +5,29 @@ export type Rest = { startedAt: number; endsAt: number };
 
 /** What the workout notification shows. `WorkoutTimer.kt` reads the same fields. */
 export type WorkoutTimer = {
-  name: string;
+  /** The exercise to do now, or the workout when no set is left. */
+  title: string;
+  /** Its next set, or how the workout stands. */
+  text: string;
+  /** Shown in place of `text` during a rest. */
+  restText: string;
+  /** File URI of a picture of the exercise, or null for none. */
+  picture: string | null;
+  /** The set that the "complete" button ticks off, or null for no such button. */
+  setId: string | null;
   /** UTC ms. */
   startedAt: number;
   rest: Rest | null;
   restEndSound: boolean;
-  /** What the extend button adds to the rest. */
-  extensionSeconds: number;
+  /** How far one tap moves the end of the rest. */
+  restStepSeconds: number;
   /** Deep link the notification opens. */
   url: string;
   labels: {
     /** Name of the notification category in the system settings. */
     channel: string;
-    inProgress: string;
-    rest: string;
-    restOver: string;
+    complete: string;
+    shorten: string;
     extend: string;
     skip: string;
   };
@@ -27,6 +35,7 @@ export type WorkoutTimer = {
 
 type RestTimerEvents = {
   onRestEndChange: (rest: Rest) => void;
+  onSetComplete: (event: { setId: string }) => void;
 };
 
 declare class RestTimerModule extends NativeModule<RestTimerEvents> {
@@ -53,5 +62,12 @@ export const getShownRest = () => native.getRest();
 /** Calls `listener` when a notification button moved the end of the rest; skipping ends it now. */
 export const addRestEndListener = (listener: (rest: Rest) => void) =>
   native.addListener('onRestEndChange', listener);
+
+/**
+ * Calls `listener` when the notification's button ticked off a set. It is up to the app to log it
+ * and to show what comes next: without a listener the button opens the app instead.
+ */
+export const addSetCompleteListener = (listener: (setId: string) => void) =>
+  native.addListener('onSetComplete', ({ setId }) => listener(setId));
 
 export const areNotificationsEnabled = () => native.areNotificationsEnabled();

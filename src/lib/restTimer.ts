@@ -14,8 +14,8 @@ export type RestTimer = Rest & {
   setId: string;
 };
 
-/** One tap on "+15s". */
-export const REST_EXTENSION_SECONDS = 15;
+/** One tap on "+15s" or "−15s". */
+export const REST_STEP_SECONDS = 15;
 
 /** Rest after a set: the plan's, else the exercise's, else the settings default (SPEC §6). */
 export function resolveRestSeconds(rests: {
@@ -37,7 +37,8 @@ export function extendRest(rest: RestTimer, seconds: number): RestTimer {
 
 /**
  * The rest with an end set outside the app, unless that was for another rest; `startedAt` tells
- * them apart. An end that is no longer ahead means the rest was skipped, so none is left.
+ * them apart. An end that is no longer ahead means the rest was skipped or cut short, so none is
+ * left.
  */
 export function moveRestEnd(rest: RestTimer | null, moved: Rest, now: number): RestTimer | null {
   if (rest === null || rest.startedAt !== moved.startedAt || rest.endsAt === moved.endsAt) {

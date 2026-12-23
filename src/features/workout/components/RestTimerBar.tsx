@@ -6,7 +6,7 @@ import { t } from '@/i18n';
 import { formatElapsed } from '@/lib/duration';
 import {
   remainingRestSeconds,
-  REST_EXTENSION_SECONDS,
+  REST_STEP_SECONDS,
   restProgress,
   type RestTimer,
 } from '@/lib/restTimer';
@@ -55,8 +55,8 @@ function Countdown({ rest }: { rest: RestTimer }) {
           <Text variant="countdown">{formatElapsed(seconds)}</Text>
         </View>
         <Button
-          label={t('rest.extend', { seconds: REST_EXTENSION_SECONDS })}
-          accessibilityLabel={t('rest.extendLabel', { seconds: REST_EXTENSION_SECONDS })}
+          label={t('rest.extend', { seconds: REST_STEP_SECONDS })}
+          accessibilityLabel={t('rest.extendLabel', { seconds: REST_STEP_SECONDS })}
           onPress={workoutActions.extendRest}
         />
         <Button label={t('rest.skip')} variant="solid" onPress={workoutActions.skipRest} />

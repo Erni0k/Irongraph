@@ -6,7 +6,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { SettingsThemeProvider } from '@/features/settings/SettingsThemeProvider';
 import { DatabaseGate } from '@/features/startup/DatabaseGate';
-import { WorkoutSystemEffects } from '@/features/workout/WorkoutSystemEffects';
+import { WorkoutKeepAwake } from '@/features/workout/WorkoutKeepAwake';
 import { DialogHost } from '@/ui';
 import { navigationTheme } from '@/ui/theme';
 
@@ -20,7 +20,7 @@ export default function RootLayout() {
     <GestureHandlerRootView style={styles.root}>
       <StatusBar style="light" />
       <DatabaseGate>
-        <WorkoutSystemEffects />
+        <WorkoutKeepAwake />
         <SettingsThemeProvider>
           <NavigationThemeProvider value={navigationTheme}>
             <Stack screenOptions={{ headerShown: false }}>

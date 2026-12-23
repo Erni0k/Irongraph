@@ -8,6 +8,15 @@ import android.os.Vibrator
 
 private val VIBRATION_PATTERN_MS = longArrayOf(0, 400, 200, 400, 200, 600)
 
+/** What the notification's buttons tell the app. */
+internal interface AppListener {
+  /** A button moved the end of the rest. */
+  fun onRestEndChange(rest: Rest)
+
+  /** A button ticked off the set. */
+  fun onSetComplete(setId: String)
+}
+
 /**
  * The workout timer outside the app: an alarm for the end of the rest and a notification held by
  * a foreground service. Each covers what the other cannot:
@@ -21,11 +30,16 @@ private val VIBRATION_PATTERN_MS = longArrayOf(0, 400, 200, 400, 200, 600)
  *   other type fits a timer, and `shortService` ends after three minutes.
  *
  * Buttons change the rest here first and tell the app afterwards, so they work without it.
+ * Ticking off a set is up to the app alone, which knows what is logged and what comes next.
  */
 internal object RestTimer {
-  /** Set while the app is running; called when a button moved the end of the rest. */
+  /** The app, while its JavaScript is running and listens. */
   @Volatile
-  var onRestEndChange: ((Rest) -> Unit)? = null
+  var appListener: AppListener? = null
+
+  /** Whether a set can be ticked off right now, without opening the app. */
+  val canCompleteSets: Boolean
+    get() = appListener != null
 
   @Synchronized
   fun show(context: Context, json: String) {
@@ -40,8 +54,22 @@ internal object RestTimer {
     WorkoutTimerService.stop(context)
   }
 
+  @Synchronized
+  fun completeSet(context: Context, setId: String) {
+    val listener = appListener
+    if (listener != null) {
+      listener.onSetComplete(setId)
+    } else {
+      // The app is gone since the button was made. Now it becomes one that opens the app.
+      refresh(context)
+    }
+  }
+
+  fun shortenRest(context: Context) =
+    moveRestEnd(context) { timer, rest -> rest.endsAt - timer.restStepSeconds * 1000 }
+
   fun extendRest(context: Context) =
-    moveRestEnd(context) { timer, rest -> rest.endsAt + timer.extensionSeconds * 1000 }
+    moveRestEnd(context) { timer, rest -> rest.endsAt + timer.restStepSeconds * 1000 }
 
   fun skipRest(context: Context) = moveRestEnd(context) { _, _ -> System.currentTimeMillis() }
 
@@ -63,7 +91,7 @@ internal object RestTimer {
     val moved = rest.copy(endsAt = endOf(timer, rest))
     store.writeRestEnd(moved.endsAt)
     refresh(context)
-    onRestEndChange?.invoke(moved)
+    appListener?.onRestEndChange(moved)
   }
 
   private fun refresh(context: Context) {

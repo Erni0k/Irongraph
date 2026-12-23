@@ -3,14 +3,13 @@ import { createStore, type StoreApi } from 'zustand/vanilla';
 import { META_KEYS, getMeta, setMeta } from '@/db/repositories/appMeta';
 import { workoutContent } from '@/db/repositories/contentMapping';
 import { inTransaction, type DataContext } from '@/db/repositories/context';
-import { getExercise, type Exercise } from '@/db/repositories/exercises';
+import type { Exercise } from '@/db/repositories/exercises';
 import { listSetRecords } from '@/db/repositories/records';
 import { getSettings } from '@/db/repositories/settings';
 import {
   deleteWorkout,
   finishWorkout,
   getActiveWorkout,
-  getPreviousPerformance,
   getWorkoutDetail,
   saveWorkoutContent,
   startWorkout,
@@ -24,16 +23,24 @@ import {
   moveRestEnd,
   parseRestTimer,
   resolveRestSeconds,
-  REST_EXTENSION_SECONDS,
+  REST_STEP_SECONDS,
   restFor,
   startRest,
   type Rest,
   type RestTimer,
 } from '@/lib/restTimer';
-import { completeSets, type LoggingContext } from '@/lib/setLogging';
+import { completeSets } from '@/lib/setLogging';
 import type { MeasureField } from '@/lib/setFields';
 import { restFollows } from '@/lib/setOrder';
-import { updateSet, type LoggedExercise, type WorkoutContent } from '@/lib/workoutContent';
+import {
+  findSet,
+  isDone,
+  updateSet,
+  type LoggedExercise,
+  type WorkoutContent,
+} from '@/lib/workoutContent';
+
+import { exerciseOf, loggingContext } from './exerciseReads';
 
 export type ActiveWorkout = Pick<Workout, 'id' | 'planId' | 'name' | 'startedAt' | 'note'> & {
   exercises: WorkoutContent;
@@ -63,7 +70,8 @@ export type WorkoutActions = {
   /**
    * Ticks a set off, taking empty values from the previous result, and starts the rest if one
    * follows. Changes nothing while a required value is missing; the result tells which. Null
-   * when there is no such set.
+   * when there is no such open set: a second tap on the notification's button must not start
+   * the rest again.
    */
   completeSet: (setId: string) => TickResult | null;
   /** Unticks a set and cancels the rest it started. */
@@ -71,7 +79,7 @@ export type WorkoutActions = {
   setNote: (note: string) => void;
   extendRest: () => void;
   skipRest: () => void;
-  /** Takes over a rest extended or skipped from the notification; ignores any other rest. */
+  /** Takes over a rest changed from the notification; ignores any other rest. */
   moveRestEnd: (moved: Rest) => void;
   /**
    * Ends the workout and returns its id, or returns null, changing nothing, when no done set
@@ -129,14 +137,6 @@ export function createWorkoutStore(ctx: DataContext): WorkoutStore {
       set({ rest });
     };
 
-    // Never missing: workouts reference exercises with ON DELETE RESTRICT.
-    const exerciseOf = (entry: LoggedExercise): Exercise => getExercise(ctx.db, entry.exerciseId)!;
-
-    const loggingContext = ({ id, type }: Exercise): LoggingContext => ({
-      type,
-      previous: getPreviousPerformance(ctx.db, id)?.sets ?? [],
-    });
-
     const newRest = (entry: LoggedExercise, exercise: Exercise, setId: string) => {
       const seconds = resolveRestSeconds({
         plan: entry.restSeconds,
@@ -172,13 +172,17 @@ export function createWorkoutStore(ctx: DataContext): WorkoutStore {
 
       completeSet: (setId) => {
         const { workout } = get();
-        const entry = workout?.exercises.find(({ sets }) => sets.some(({ id }) => id === setId));
-        if (workout === null || entry === undefined) {
+        if (workout === null) {
           return null;
         }
-        const exercise = exerciseOf(entry);
-        const index = entry.sets.findIndex(({ id }) => id === setId);
-        const completion = completeSets(entry.sets, loggingContext(exercise), ctx.now())[index]!;
+        const found = findSet(workout.exercises, setId);
+        if (found === null || isDone(found.set)) {
+          return null;
+        }
+        const { entry, index } = found;
+        const exercise = exerciseOf(ctx.db, entry);
+        const context = loggingContext(ctx.db, exercise);
+        const completion = completeSets(entry.sets, context, ctx.now())[index]!;
         if (!completion.done) {
           return completion;
         }
@@ -208,7 +212,7 @@ export function createWorkoutStore(ctx: DataContext): WorkoutStore {
       extendRest: () => {
         const { rest } = get();
         if (rest !== null) {
-          changeRest(extendRest(rest, REST_EXTENSION_SECONDS));
+          changeRest(extendRest(rest, REST_STEP_SECONDS));
         }
       },
 
@@ -230,7 +234,7 @@ export function createWorkoutStore(ctx: DataContext): WorkoutStore {
         const exercises = finishedContent(
           workout.exercises,
           openSets,
-          (entry) => loggingContext(exerciseOf(entry)),
+          (entry) => loggingContext(ctx.db, exerciseOf(ctx.db, entry)),
           ctx.now(),
         );
         if (exercises.length === 0) {

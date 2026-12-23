@@ -1,6 +1,7 @@
 import {
   addExercises,
   addSet,
+  findSet,
   newSet,
   removeExercise,
   removeSet,
@@ -59,6 +60,16 @@ describe('exercises of a workout', () => {
 });
 
 describe('sets of a workout', () => {
+  it('finds a set with its exercise and its place there', () => {
+    const content = [exercise('a', [{}]), exercise('b', [{}, { reps: 5 }])];
+    expect(findSet(content, 'b2')).toEqual({
+      entry: content[1],
+      index: 1,
+      set: content[1]!.sets[1],
+    });
+    expect(findSet(content, 'gone')).toBeNull();
+  });
+
   it('adds a set with the last values, but not its type, effort or tick', () => {
     const entry = exercise('a', [
       { setType: 'failure', weightKg: 60, reps: 5, rpe: 10, completedAt: 1 },

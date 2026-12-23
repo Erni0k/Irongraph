@@ -4,14 +4,12 @@ import { useEffect } from 'react';
 import { useSetting } from '@/features/settings/useSettings';
 import { onAppActive } from '@/ui';
 
-import { useWorkoutNotification } from './useWorkoutNotification';
 import { useWorkoutState } from './workoutStore';
 
-/** What a running workout does outside its own screen: the notification and the awake screen. */
-export function WorkoutSystemEffects() {
+/** Keeps the screen on during a workout, on whichever screen of the app, if the user wants it. */
+export function WorkoutKeepAwake() {
   const running = useWorkoutState((state) => state.workout !== null);
   const [keepScreenAwake] = useSetting('keepScreenAwake');
-  useWorkoutNotification();
   return running && keepScreenAwake ? <KeepAwake /> : null;
 }
 

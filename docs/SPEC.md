@@ -16,7 +16,7 @@ Darmowa apka na Androida do zapisywania treningów siłowych. Inspiracja: Hevy (
 
 **Pierwsza wersja:** ćwiczenia, plany i foldery, trening na żywo, timer przerwy działający przy zablokowanym ekranie, historia, statystyki i rekordy, konfigurowalny pulpit, masa ciała, ustawienia, automatyczna kopia zapasowa, import z Hevy.
 
-**Na później:** harmonogram planów (dni tygodnia, co N dni, kolejka w folderze), obwody ciała, Health Connect i zegarki, kalkulator talerzy, podpowiedzi progresji, odhaczanie serii z powiadomienia, gotowe szablony planów, przełącznik języka.
+**Na później:** harmonogram planów (dni tygodnia, co N dni, kolejka w folderze), obwody ciała, Health Connect i zegarki, kalkulator talerzy, podpowiedzi progresji, gotowe szablony planów, przełącznik języka.
 
 **Nigdy:** funkcje społecznościowe, dieta, konta użytkowników.
 
@@ -67,7 +67,11 @@ Darmowa apka na Androida do zapisywania treningów siłowych. Inspiracja: Hevy (
 
 ## 7. Timer przerwy i ekran blokady
 
-- **Stałe powiadomienie przez cały trening**, widoczne na ekranie blokady: nazwa treningu, czas od startu, odliczanie przerwy, przyciski „+15s” i „Skip”.
+- **Stałe powiadomienie przez cały trening**, widoczne na ekranie blokady:
+  - w trakcie serii: nazwa ćwiczenia, następna seria („Set 2/3 · 66 kg × 8 reps”), czas od startu i przycisk „Complete set”,
+  - w trakcie przerwy: odliczanie, „Next: Set 3/3 · …” i przyciski „−15s”, „+15s” i „Skip”,
+  - miniatura ćwiczenia, jeśli jego animacja jest na telefonie.
+- **„Complete set”** działa jak odhaczenie w apce: puste wartości bierze z poprzedniego razu i uruchamia przerwę. Nie ma go, dopóki serii brakuje wartości.
 - **Koniec przerwy:** wibracja, punktualnie, także przy zablokowanym ekranie i przy uśpionym telefonie. Dźwięk jest opcjonalny w ustawieniach (domyślnie wyłączony).
 - **Niegasnący ekran podczas treningu:** opcja w ustawieniach, domyślnie wyłączona.
 - Wymaga natywnego kodu Androida (moduł Expo w Kotlinie). Prośba o zgodę na powiadomienia (Android 13+) przy pierwszym treningu.
