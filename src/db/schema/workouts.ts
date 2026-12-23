@@ -3,11 +3,10 @@ import { sql } from 'drizzle-orm';
 import { index, integer, real, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core';
 
 import { SET_TYPES } from '../../lib/exerciseCatalog';
+import { WORKOUT_STATUSES } from '../../lib/workoutContent';
 import { id, position, timestamps } from './columns';
 import { exercises } from './exercises';
 import { plans } from './plans';
-
-export const WORKOUT_STATUSES = ['active', 'finished'] as const;
 
 export const workouts = sqliteTable(
   'workouts',

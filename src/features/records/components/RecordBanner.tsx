@@ -1,4 +1,3 @@
-import { Trophy } from 'lucide-react-native';
 import { useEffect } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { FadeInUp, FadeOutUp } from 'react-native-reanimated';
@@ -10,9 +9,10 @@ import type { NewRecord } from '@/lib/records';
 import { fieldContext } from '@/lib/setFields';
 import type { WeightUnit } from '@/lib/units';
 import { Text } from '@/ui';
-import { colors, haloShadow, layout, radii, spacing, useColor } from '@/ui/theme';
+import { layout, spacing } from '@/ui/theme';
 
 import { newRecordTexts } from '../format';
+import { RecordFrame } from './RecordFrame';
 
 const SHOWN_MS = 5000;
 
@@ -33,7 +33,6 @@ type RecordBannerProps = {
 
 /** Announces new records over the top of the screen, glowing in the accent color. */
 export function RecordBanner({ notice, unit, onDismiss }: RecordBannerProps) {
-  const accent = useColor('accent');
   const { exercise, records } = notice;
 
   useEffect(() => {
@@ -57,18 +56,18 @@ export function RecordBanner({ notice, unit, onDismiss }: RecordBannerProps) {
         onPress={onDismiss}
         accessibilityRole="button"
         accessibilityHint={t('records.dismiss')}
-        style={[styles.banner, { borderColor: accent, boxShadow: [haloShadow(accent)] }]}
       >
-        <Trophy color={accent} size={layout.iconSize} strokeWidth={layout.iconStrokeWidth} />
-        <View style={styles.texts}>
-          <Text variant="label" tone="accent">
-            {t('records.new')}
-          </Text>
-          <Text variant="headline">{exercise.name}</Text>
-          <Text variant="caption" tone="secondary">
-            {joinDetails(details)}
-          </Text>
-        </View>
+        <RecordFrame>
+          <View style={styles.texts}>
+            <Text variant="label" tone="accent">
+              {t('records.new')}
+            </Text>
+            <Text variant="headline">{exercise.name}</Text>
+            <Text variant="caption" tone="secondary">
+              {joinDetails(details)}
+            </Text>
+          </View>
+        </RecordFrame>
       </Pressable>
     </Animated.View>
   );
@@ -81,16 +80,6 @@ const styles = StyleSheet.create({
     left: layout.screenPadding,
     right: layout.screenPadding,
     zIndex: 1,
-  },
-  banner: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.lg,
-    paddingVertical: spacing.md,
-    paddingHorizontal: spacing.lg,
-    borderRadius: radii.lg,
-    borderWidth: layout.hairline,
-    backgroundColor: colors.surfaceRaised,
   },
   texts: {
     flex: 1,

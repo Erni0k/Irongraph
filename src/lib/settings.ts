@@ -1,4 +1,4 @@
-import { isOneOf } from './guards';
+import { isBoolean, isInteger, oneOf, parseJson, type Check } from './guards';
 import { WEIGHT_UNITS, type WeightUnit } from './units';
 
 export const E1RM_FORMULAS = ['epley', 'brzycki'] as const;
@@ -8,7 +8,7 @@ export type E1rmFormula = (typeof E1RM_FORMULAS)[number];
 export const ACCENT_NAMES = ['off', 'lime', 'orange', 'cyan', 'pink', 'violet'] as const;
 export type AccentName = (typeof ACCENT_NAMES)[number];
 
-/** Every user setting (SPEC §11). Backup and import entries are added with their sections. */
+/** Every user setting (SPEC §11). */
 export type Settings = {
   weightUnit: WeightUnit;
   e1rmFormula: E1rmFormula;
@@ -36,14 +36,12 @@ export const DEFAULT_SETTINGS: Readonly<Settings> = {
 export const MAX_REST_SECONDS = 60 * 60;
 
 const isRestSeconds = (value: unknown): value is number =>
-  typeof value === 'number' && Number.isInteger(value) && value >= 0 && value <= MAX_REST_SECONDS;
+  isInteger(value) && value >= 0 && value <= MAX_REST_SECONDS;
 
-const isBoolean = (value: unknown): value is boolean => typeof value === 'boolean';
-
-const validators: { [K in SettingKey]: (value: unknown) => value is Settings[K] } = {
-  weightUnit: (value) => isOneOf(WEIGHT_UNITS, value),
-  e1rmFormula: (value) => isOneOf(E1RM_FORMULAS, value),
-  accent: (value) => isOneOf(ACCENT_NAMES, value),
+const validators: { [K in SettingKey]: Check<Settings[K]> } = {
+  weightUnit: oneOf(WEIGHT_UNITS),
+  e1rmFormula: oneOf(E1RM_FORMULAS),
+  accent: oneOf(ACCENT_NAMES),
   defaultRestSeconds: isRestSeconds,
   rpeColumn: isBoolean,
   restEndSound: isBoolean,
@@ -78,12 +76,4 @@ export function resolveSettings(rows: readonly { key: string; value: string }[])
 
 function assign<K extends SettingKey>(settings: Settings, key: K, value: Settings[K]) {
   settings[key] = value;
-}
-
-function parseJson(text: string): unknown {
-  try {
-    return JSON.parse(text);
-  } catch {
-    return undefined;
-  }
 }

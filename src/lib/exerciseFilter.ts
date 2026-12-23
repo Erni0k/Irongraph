@@ -1,4 +1,4 @@
-import type { Equipment, Muscle } from './exerciseCatalog';
+import type { Equipment, ExerciseSource, Muscle } from './exerciseCatalog';
 
 /** What the exercise list is narrowed down to. Empty lists mean "any". */
 export type ExerciseFilter = {
@@ -22,7 +22,7 @@ export const EMPTY_FILTER: ExerciseFilter = {
 /** The fields the filter reads, so it works on database rows and test data alike. */
 export type FilterableExercise = {
   name: string;
-  source: 'library' | 'custom';
+  source: ExerciseSource;
   primaryMuscles: readonly Muscle[];
   equipment: Equipment | null;
   archived: boolean;

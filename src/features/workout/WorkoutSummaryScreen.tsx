@@ -1,6 +1,7 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 
 import type { FinishedWorkoutDetail } from '@/db/repositories/workouts';
+import { BackupFailedNotice } from '@/features/backup/components/BackupFailedNotice';
 import { usePlanDetail } from '@/features/plans/usePlans';
 import { useSetting } from '@/features/settings/useSettings';
 import { t } from '@/i18n';
@@ -33,6 +34,7 @@ function WorkoutSummary({ workout }: { workout: FinishedWorkoutDetail }) {
         {workout.name}
       </Text>
       <WorkoutResults workout={workout} unit={unit} />
+      <BackupFailedNotice />
       <Button label={t('common.done')} variant="solid" onPress={() => router.dismissAll()} />
     </Screen>
   );

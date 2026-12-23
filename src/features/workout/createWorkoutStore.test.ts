@@ -1,3 +1,4 @@
+import { META_KEYS, setMeta } from '@/db/repositories/appMeta';
 import { planContent } from '@/db/repositories/contentMapping';
 import { updateExercise } from '@/db/repositories/exercises';
 import { createPlan, getPlanDetail } from '@/db/repositories/plans';
@@ -76,6 +77,13 @@ describe('surviving a restart', () => {
     expect(live().workout?.exercises).toHaveLength(3);
     expect(live().rest).not.toBeNull();
     expect(restarted()).toEqual(live());
+  });
+
+  it('drops a rest that belongs to another set, as after restoring a backup', () => {
+    startPlanned('Squat');
+    const rest = { setId: 'gone', startedAt: ctx.now(), endsAt: ctx.now() + 60_000 };
+    setMeta(ctx.db, META_KEYS.restTimer, JSON.stringify(rest));
+    expect(restarted()).toEqual({ workout: live().workout, rest: null });
   });
 
   it('refuses a second workout and keeps the first', () => {

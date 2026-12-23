@@ -1,4 +1,4 @@
-import { isOneOf, isRecord } from './guards';
+import { isOneOf, isRecord, isText, type Check } from './guards';
 import type { SessionMetric } from './exerciseStats';
 import type { TileSize } from './tileGrid';
 
@@ -37,12 +37,10 @@ export type TileConfig = {
 type ConfiguredTileType = keyof TileConfig;
 
 const configValidators: {
-  [T in ConfiguredTileType]: (value: unknown) => value is TileConfig[T];
+  [T in ConfiguredTileType]: Check<TileConfig[T]>;
 } = {
   exercise_metric: (value): value is TileConfig['exercise_metric'] =>
-    isRecord(value) &&
-    typeof value.exerciseId === 'string' &&
-    isOneOf(EXERCISE_TILE_METRICS, value.metric),
+    isRecord(value) && isText(value.exerciseId) && isOneOf(EXERCISE_TILE_METRICS, value.metric),
 };
 
 /** Whether `config` is a valid stored configuration for a tile of `type`. */

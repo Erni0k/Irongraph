@@ -1,0 +1,223 @@
+{
+  "app": "irongraph",
+  "schemaVersion": 1,
+  "createdAt": 1767636000000,
+  "data": {
+    "exercises": [
+      {
+        "id": "e1",
+        "source": "library",
+        "libraryId": "Squat",
+        "name": "Squat",
+        "type": "weight_reps",
+        "primaryMuscles": ["quadriceps"],
+        "secondaryMuscles": ["glutes", "lower_back"],
+        "equipment": "barbell",
+        "category": "strength",
+        "instructions": ["Lift it."],
+        "note": "rack on 7",
+        "restSeconds": 180,
+        "archived": false,
+        "createdAt": 1767636000000,
+        "updatedAt": 1767636000000
+      },
+      {
+        "id": "e2",
+        "source": "custom",
+        "libraryId": null,
+        "name": "Plank",
+        "type": "duration",
+        "primaryMuscles": ["abdominals"],
+        "secondaryMuscles": [],
+        "equipment": null,
+        "category": null,
+        "instructions": [],
+        "note": null,
+        "restSeconds": null,
+        "archived": true,
+        "createdAt": 1767636000000,
+        "updatedAt": 1767636000000
+      }
+    ],
+    "folders": [
+      {
+        "id": "f1",
+        "name": "Summer",
+        "position": 0,
+        "createdAt": 1767636000000,
+        "updatedAt": 1767636000000
+      }
+    ],
+    "plans": [
+      {
+        "id": "p1",
+        "folderId": "f1",
+        "name": "Legs",
+        "note": "slow",
+        "position": 0,
+        "createdAt": 1767636000000,
+        "updatedAt": 1767636000000
+      },
+      {
+        "id": "p2",
+        "folderId": null,
+        "name": "Core",
+        "note": null,
+        "position": 0,
+        "createdAt": 1767636000000,
+        "updatedAt": 1767636000000
+      }
+    ],
+    "planExercises": [
+      {
+        "id": "pe1",
+        "planId": "p1",
+        "exerciseId": "e1",
+        "position": 0,
+        "supersetGroup": 1,
+        "restSeconds": 120,
+        "note": "deep"
+      },
+      {
+        "id": "pe2",
+        "planId": "p1",
+        "exerciseId": "e2",
+        "position": 1,
+        "supersetGroup": 1,
+        "restSeconds": null,
+        "note": null
+      }
+    ],
+    "planSets": [
+      {
+        "id": "ps1",
+        "planExerciseId": "pe1",
+        "position": 0,
+        "setType": "warmup",
+        "targetReps": 5,
+        "targetWeightKg": 60.5,
+        "targetDurationS": null,
+        "targetDistanceM": null
+      },
+      {
+        "id": "ps2",
+        "planExerciseId": "pe2",
+        "position": 0,
+        "setType": "normal",
+        "targetReps": null,
+        "targetWeightKg": null,
+        "targetDurationS": 60,
+        "targetDistanceM": null
+      }
+    ],
+    "workouts": [
+      {
+        "id": "w1",
+        "planId": "p1",
+        "name": "Legs",
+        "status": "finished",
+        "startedAt": 1767632400000,
+        "endedAt": 1767636000000,
+        "note": "good",
+        "createdAt": 1767636000000,
+        "updatedAt": 1767636000000
+      },
+      {
+        "id": "w2",
+        "planId": null,
+        "name": "Workout",
+        "status": "active",
+        "startedAt": 1767636000000,
+        "endedAt": null,
+        "note": null,
+        "createdAt": 1767636000000,
+        "updatedAt": 1767636000000
+      }
+    ],
+    "workoutExercises": [
+      {
+        "id": "we1",
+        "workoutId": "w1",
+        "exerciseId": "e1",
+        "position": 0,
+        "supersetGroup": null,
+        "restSeconds": 120,
+        "note": null
+      }
+    ],
+    "workoutSets": [
+      {
+        "id": "s1",
+        "workoutExerciseId": "we1",
+        "position": 0,
+        "setType": "failure",
+        "weightKg": 102.05828325,
+        "reps": 5,
+        "durationS": null,
+        "distanceM": null,
+        "rpe": 9.5,
+        "completedAt": 1767636000000
+      },
+      {
+        "id": "s2",
+        "workoutExerciseId": "we1",
+        "position": 1,
+        "setType": "drop",
+        "weightKg": null,
+        "reps": null,
+        "durationS": 30,
+        "distanceM": 1500,
+        "rpe": null,
+        "completedAt": null
+      }
+    ],
+    "bodyWeightEntries": [
+      {
+        "id": "b1",
+        "weightKg": 80.9,
+        "measuredAt": 1767636000000,
+        "createdAt": 1767636000000,
+        "updatedAt": 1767636000000
+      }
+    ],
+    "dashboardTiles": [
+      {
+        "id": "t1",
+        "type": "dot_calendar",
+        "size": "wide",
+        "position": 0,
+        "config": null,
+        "createdAt": 1767636000000,
+        "updatedAt": 1767636000000
+      },
+      {
+        "id": "t2",
+        "type": "exercise_metric",
+        "size": "small",
+        "position": 1,
+        "config": {
+          "exerciseId": "e1",
+          "metric": "e1rm"
+        },
+        "createdAt": 1767636000000,
+        "updatedAt": 1767636000000
+      }
+    ],
+    "settings": [
+      {
+        "key": "weightUnit",
+        "value": "\"lbs\"",
+        "updatedAt": 1767636000000
+      }
+    ],
+    "importExerciseMappings": [
+      {
+        "source": "hevy",
+        "sourceName": "Squat (Barbell)",
+        "exerciseId": "e1",
+        "createdAt": 1767636000000,
+        "updatedAt": 1767636000000
+      }
+    ]
+  }
+}

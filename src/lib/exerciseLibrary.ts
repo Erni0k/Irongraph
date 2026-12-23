@@ -8,7 +8,7 @@ import {
   type Force,
   type Muscle,
 } from './exerciseCatalog';
-import { isOneOf, isRecord } from './guards';
+import { isOneOf, isRecord, isText, listOf, oneOf } from './guards';
 
 /** One exercise of the bundled library, as written by scripts/build-exercise-data.ts. */
 export type LibraryExercise = {
@@ -47,12 +47,11 @@ function optionalOneOf<T extends string>(
     : fail(`unknown value ${JSON.stringify(value)} in ${where}`);
 }
 
-function muscleList(value: unknown, where: string): Muscle[] {
-  if (!Array.isArray(value) || !value.every((muscle) => isOneOf(MUSCLES, muscle))) {
-    fail(`bad muscle list in ${where}`);
-  }
-  return value;
-}
+const isMuscleList = listOf(oneOf(MUSCLES));
+const isTextList = listOf(isText);
+
+const muscleList = (value: unknown, where: string): Muscle[] =>
+  isMuscleList(value) ? value : fail(`bad muscle list in ${where}`);
 
 function parseExercise(value: unknown, index: number): LibraryExercise {
   if (!isRecord(value) || typeof value.id !== 'string' || typeof value.name !== 'string') {
@@ -60,7 +59,7 @@ function parseExercise(value: unknown, index: number): LibraryExercise {
   }
   const where = `exercise ${value.id}`;
   const { instructions } = value;
-  if (!Array.isArray(instructions) || !instructions.every((step) => typeof step === 'string')) {
+  if (!isTextList(instructions)) {
     fail(`bad instructions in ${where}`);
   }
   return {

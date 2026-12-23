@@ -1,3 +1,5 @@
+import type { ExerciseSource } from './exerciseCatalog';
+
 export type ExerciseRemoval = 'delete' | 'archive';
 
 /**
@@ -5,7 +7,7 @@ export type ExerciseRemoval = 'delete' | 'archive';
  * (library exercises, or exercises in a workout or plan) is archived so history stays.
  */
 export function exerciseRemoval(
-  exercise: { source: 'library' | 'custom' },
+  exercise: { source: ExerciseSource },
   inUse: boolean,
 ): ExerciseRemoval {
   return exercise.source === 'custom' && !inUse ? 'delete' : 'archive';

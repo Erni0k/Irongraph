@@ -1,4 +1,4 @@
-import { isRecord } from './guards';
+import { isNumber, isRecord, isText, parseJson } from './guards';
 import { isDone, type WorkoutContent } from './workoutContent';
 
 /** From when to when a rest lasts, in UTC ms. */
@@ -67,17 +67,12 @@ export function restProgress(rest: RestTimer, now: number): number {
 
 /** Reads a stored rest; anything unreadable counts as no rest. */
 export function parseRestTimer(text: string | null): RestTimer | null {
-  let value: unknown;
-  try {
-    value = JSON.parse(text ?? 'null');
-  } catch {
-    return null;
-  }
+  const value = parseJson(text ?? 'null');
   if (
     !isRecord(value) ||
-    typeof value.setId !== 'string' ||
-    typeof value.startedAt !== 'number' ||
-    typeof value.endsAt !== 'number'
+    !isText(value.setId) ||
+    !isNumber(value.startedAt) ||
+    !isNumber(value.endsAt)
   ) {
     return null;
   }

@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router';
 import { Alert } from 'react-native';
 
+import { backUpWhenIdle } from '@/features/backup/backups';
 import { t, tCount } from '@/i18n';
 import { openSetCount, type OpenSets } from '@/lib/finishWorkout';
 
@@ -17,6 +18,7 @@ export function useEndWorkout() {
       Alert.alert(t('workout.nothingDoneTitle'), t('workout.nothingDoneMessage'));
     } else {
       router.replace({ pathname: '/workout/summary/[id]', params: { id } });
+      backUpWhenIdle();
     }
   };
 

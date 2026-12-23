@@ -1,5 +1,6 @@
 import {
   DAYS_PER_WEEK,
+  dayOf,
   dayToUtcDate,
   firstDayOf,
   mondayOf,
@@ -7,8 +8,10 @@ import {
   type Month,
   type Week,
 } from '@/lib/calendar';
+import { formatTimeOfDay, minutesOfDay } from '@/lib/timeOfDay';
 
 import { t } from './index';
+import { joinDetails } from './labels';
 
 /** Decides the order and the names of days and months in dates. */
 const DATE_LOCALE = 'en-GB';
@@ -27,6 +30,13 @@ const WEEKDAY = formatter({ weekday: 'short' });
 
 /** "Mon, 5 Jan 2026". */
 export const dayText = (day: Day): string => SHORT.format(dayToUtcDate(day));
+
+/** "18:05", the local time of day at `time` (UTC ms). */
+export const clockText = (time: number): string => formatTimeOfDay(minutesOfDay(time));
+
+/** "Mon, 5 Jan 2026 · 18:05", in local time. */
+export const momentText = (time: number): string =>
+  joinDetails([dayText(dayOf(time)), clockText(time)]);
 
 /** "Monday, 5 January 2026", to be read aloud. */
 export const fullDayText = (day: Day): string => FULL.format(dayToUtcDate(day));

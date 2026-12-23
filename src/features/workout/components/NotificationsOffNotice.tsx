@@ -1,9 +1,8 @@
 import { BellOff } from 'lucide-react-native';
-import { Linking, Pressable, StyleSheet } from 'react-native';
+import { Linking } from 'react-native';
 
 import { t } from '@/i18n';
-import { Text } from '@/ui';
-import { colors, layout, spacing } from '@/ui/theme';
+import { Notice } from '@/ui';
 
 import { useNotificationsEnabled } from '../notifications';
 
@@ -13,31 +12,10 @@ export function NotificationsOffNotice() {
     return null;
   }
   return (
-    <Pressable
+    <Notice
+      icon={BellOff}
+      message={t('notifications.off')}
       onPress={() => void Linking.openSettings()}
-      accessibilityRole="button"
-      style={styles.notice}
-    >
-      <BellOff
-        color={colors.textTertiary}
-        size={layout.iconSize}
-        strokeWidth={layout.iconStrokeWidth}
-      />
-      <Text variant="caption" tone="tertiary" style={styles.message}>
-        {t('notifications.off')}
-      </Text>
-    </Pressable>
+    />
   );
 }
-
-const styles = StyleSheet.create({
-  notice: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    minHeight: layout.controlHeight,
-  },
-  message: {
-    flex: 1,
-  },
-});

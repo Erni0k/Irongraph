@@ -1,6 +1,6 @@
 import { dayOf, monthOf, weekOf } from '@/lib/calendar';
 
-import { dayText, monthText, weekText, WEEKDAY_NAMES } from './dates';
+import { dayText, momentText, monthText, weekText, WEEKDAY_NAMES } from './dates';
 
 describe('dates', () => {
   it('names days, months and weekdays from Monday on', () => {
@@ -11,5 +11,9 @@ describe('dates', () => {
     expect(weekText(weekOf(day))).toBe('5 Jan – 11 Jan 2026');
     expect(weekText(weekOf(day) - 1)).toBe('29 Dec – 4 Jan 2026');
     expect(WEEKDAY_NAMES).toEqual(['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']);
+  });
+
+  it('names points in time in local time', () => {
+    expect(momentText(new Date(2026, 0, 5, 23, 5).getTime())).toMatch(/^Mon,? 5 Jan 2026 · 23:05$/);
   });
 });

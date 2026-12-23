@@ -45,7 +45,7 @@ function toRow(exercise: LibraryExercise, ctx: DataContext, now: number) {
  * Adds library exercises that are not in the database yet. Existing rows are never touched,
  * so the user's changes (type, note, rest, archive) survive library updates.
  */
-function seedLibrary(
+export function seedLibrary(
   ctx: DataContext,
   library: readonly LibraryExercise[],
   version: number,

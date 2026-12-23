@@ -51,7 +51,7 @@ export type TickResult =
   { done: true; records: NewRecord[] } | { done: false; missing: MeasureField };
 
 export type WorkoutActions = {
-  /** Loads the workout in progress from the database, on app start. */
+  /** Loads the workout in progress from the database, on app start and after a restore. */
   resume: () => void;
   /** Starts a workout, empty or from a plan. Throws while another one is in progress. */
   start: (input: { name: string; planId: string | null }) => void;
@@ -152,7 +152,7 @@ export function createWorkoutStore(ctx: DataContext): WorkoutStore {
       resume: () => {
         const workout = readActiveWorkout(ctx);
         const rest = parseRestTimer(getMeta(ctx.db, META_KEYS.restTimer));
-        set(workout === null ? IDLE : { workout, rest });
+        set(workout === null ? IDLE : { workout, rest: restFor(workout.exercises, rest) });
       },
 
       start: (input) => {

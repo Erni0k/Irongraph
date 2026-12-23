@@ -2,6 +2,7 @@
 import { index, integer, primaryKey, real, sqliteTable, text } from 'drizzle-orm/sqlite-core';
 
 import { TILE_TYPES } from '../../lib/dashboardTiles';
+import { IMPORT_SOURCES } from '../../lib/importSources';
 import { TILE_SIZES } from '../../lib/tileGrid';
 import { id, position, timestamps } from './columns';
 import { exercises } from './exercises';
@@ -33,8 +34,6 @@ export const settings = sqliteTable('settings', {
   value: text('value').notNull(),
   updatedAt: integer('updated_at').notNull(),
 });
-
-export const IMPORT_SOURCES = ['hevy'] as const;
 
 /** Remembered matches of imported exercise names, so the next import does not ask again. */
 export const importExerciseMappings = sqliteTable(

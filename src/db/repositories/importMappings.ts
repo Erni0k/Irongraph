@@ -1,10 +1,10 @@
 import { eq } from 'drizzle-orm';
 
-import type { Db } from '../database';
-import { importExerciseMappings, type IMPORT_SOURCES } from '../schema';
-import type { DataContext } from './context';
+import type { ImportSource } from '@/lib/importSources';
 
-export type ImportSource = (typeof IMPORT_SOURCES)[number];
+import type { Db } from '../database';
+import { importExerciseMappings } from '../schema';
+import type { DataContext } from './context';
 
 /** Remembered matches for a source: imported exercise name → exercise id. */
 export function getImportMappings(db: Db, source: ImportSource): Map<string, string> {

@@ -3,6 +3,9 @@ import type { SetType } from './exerciseCatalog';
 import { normalizeSupersets, removeExerciseAt } from './exerciseOrder';
 import type { SetMeasures } from './setFields';
 
+/** At most one workout is active: the one in progress. */
+export const WORKOUT_STATUSES = ['active', 'finished'] as const;
+
 /** What is logged for a set (SPEC §6). */
 export type SetValues = SetMeasures & {
   setType: SetType;

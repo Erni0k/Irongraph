@@ -12,6 +12,8 @@ export const META_KEYS = {
   restTimer: 'rest_timer',
   /** Set once the app asked to show notifications, so it asks only at the first workout. */
   notificationsAsked: 'notifications_asked',
+  /** Where backups go and how the last one went, as JSON (see `BackupStatus`). */
+  backup: 'backup',
 } as const;
 
 export type MetaKey = (typeof META_KEYS)[keyof typeof META_KEYS];

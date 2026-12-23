@@ -53,6 +53,10 @@ export type Category = (typeof CATEGORIES)[number];
 export const FORCES = ['pull', 'push', 'static'] as const;
 export type Force = (typeof FORCES)[number];
 
+/** Where an exercise comes from: the bundled library or the user. */
+export const EXERCISE_SOURCES = ['library', 'custom'] as const;
+export type ExerciseSource = (typeof EXERCISE_SOURCES)[number];
+
 /** How a set of an exercise is measured (SPEC §4). Every exercise has exactly one type. */
 export const EXERCISE_TYPES = [
   'weight_reps',

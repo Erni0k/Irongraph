@@ -111,6 +111,10 @@ All data lives in one SQLite database on the phone, accessed through Drizzle ORM
   To update it, change the pinned revision in `scripts/build-exercise-data.ts`, bump its
   dataset version and rebuild. On the next launch the app adds new exercises and leaves
   existing ones, including the user's changes, untouched.
+- **Backups:** after every finished workout the app writes one JSON file with all of the user's
+  data to a folder they chose. After a schema change, update `src/lib/backupTables.ts` and append
+  a step to `BACKUP_MIGRATIONS` in `src/lib/backup.ts`, so older files can still be restored; a
+  test fails until the tables match the schema.
 - **Tests:** repository tests run against in-memory SQLite in Node (better-sqlite3) with the
   real migrations applied.
 

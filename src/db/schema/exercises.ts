@@ -1,10 +1,14 @@
 // Relative imports: drizzle-kit loads this file without the app's `@/` alias.
 import { index, integer, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core';
 
-import { CATEGORIES, EQUIPMENT, EXERCISE_TYPES, type Muscle } from '../../lib/exerciseCatalog';
+import {
+  CATEGORIES,
+  EQUIPMENT,
+  EXERCISE_SOURCES,
+  EXERCISE_TYPES,
+  type Muscle,
+} from '../../lib/exerciseCatalog';
 import { id, timestamps } from './columns';
-
-export const EXERCISE_SOURCES = ['library', 'custom'] as const;
 
 export const exercises = sqliteTable(
   'exercises',
