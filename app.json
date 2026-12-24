@@ -18,7 +18,7 @@
     },
     "android": {
       "package": "com.irongraph.app",
-      "versionCode": 3,
+      "versionCode": 4,
       "adaptiveIcon": {
         "foregroundImage": "./assets/icon/mark.png",
         "monochromeImage": "./assets/icon/mark.png",

@@ -5,6 +5,7 @@ import android.app.Notification
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.graphics.Color
 import android.net.Uri
 import androidx.core.app.NotificationChannelCompat
 import androidx.core.app.NotificationCompat
@@ -13,6 +14,9 @@ import androidx.core.app.NotificationManagerCompat
 internal const val WORKOUT_NOTIFICATION_ID = 1
 
 private const val CHANNEL_ID = "workout_timer"
+
+/** Behind the small icon, where the default is blue. The `borderStrong` of the theme of the app. */
+private val ICON_BACKGROUND = Color.rgb(0x44, 0x44, 0x4B)
 
 /**
  * The running workout: the set to do now with a button that ticks it off, or during a rest the
@@ -24,6 +28,7 @@ internal fun workoutNotification(context: Context, timer: WorkoutTimer): Notific
   val rest = timer.runningRest
   val builder = NotificationCompat.Builder(context, CHANNEL_ID)
     .setSmallIcon(R.drawable.workout_notification)
+    .setColor(ICON_BACKGROUND)
     .setLargeIcon(timer.picture?.let(::roundPicture))
     .setContentTitle(timer.title)
     .setContentText(if (rest != null) timer.restText else timer.text)

@@ -71,7 +71,8 @@ Darmowa apka na Androida do zapisywania treningów siłowych. Inspiracja: Hevy (
 - **Stałe powiadomienie przez cały trening**, widoczne na ekranie blokady:
   - w trakcie serii: nazwa ćwiczenia, następna seria („Set 2/3 · 66 kg × 8 reps”), czas od startu i przycisk „Complete set”,
   - w trakcie przerwy: odliczanie, „Next: Set 3/3 · …” i przyciski „−15s”, „+15s” i „Skip”,
-  - miniatura ćwiczenia, jeśli jego animacja jest na telefonie.
+  - miniatura ćwiczenia, jeśli jego animacja jest na telefonie: postać wypełnia jasnoszare kółko,
+  - ikona na grafitowym tle. Kolor przycisków wybiera Android, tak jak w innych apkach.
 - **„Complete set”** działa jak odhaczenie w apce: puste wartości bierze z poprzedniego razu i uruchamia przerwę. Nie ma go, dopóki serii brakuje wartości.
 - **Koniec przerwy:** wibracja, punktualnie, także przy zablokowanym ekranie i przy uśpionym telefonie. Dźwięk jest opcjonalny w ustawieniach (domyślnie wyłączony).
 - **Niegasnący ekran podczas treningu:** opcja w ustawieniach, domyślnie wyłączona.
