@@ -1,3 +1,5 @@
+import { Folder } from 'lucide-react-native';
+
 import { t } from '@/i18n';
 import { nameErrorText } from '@/i18n/labels';
 import { MAX_FOLDER_NAME_LENGTH, nameError } from '@/lib/names';
@@ -24,6 +26,7 @@ export function FolderNameDialog({ initialName, onSubmit, ...dialog }: FolderNam
   return (
     <InputDialog
       {...dialog}
+      icon={Folder}
       initialText={initialName}
       input={{ placeholder: t('folder.namePlaceholder'), autoCapitalize: 'words' }}
       onSubmit={submit}

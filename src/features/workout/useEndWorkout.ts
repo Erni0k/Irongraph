@@ -3,7 +3,7 @@ import { CircleCheck, ListChecks } from 'lucide-react-native';
 
 import { backUpWhenIdle } from '@/features/backup/backups';
 import { t, tCount } from '@/i18n';
-import { openSetCount, type OpenSets } from '@/lib/finishWorkout';
+import { openSetCounts, type OpenSets } from '@/lib/finishWorkout';
 import { showDialog } from '@/ui';
 
 import { confirmDiscardWorkout } from './confirmations';
@@ -34,14 +34,17 @@ export function useEndWorkout() {
     if (workout === null) {
       return;
     }
-    const open = openSetCount(workout.exercises);
-    if (open === 0) {
+    const { working, warmup } = openSetCounts(workout.exercises);
+    if (working + warmup === 0) {
       finishWith('remove');
       return;
     }
     showDialog({
       icon: ListChecks,
-      title: tCount('workout.openSetsTitle', open),
+      title:
+        working > 0
+          ? tCount('workout.openSetsTitle', working)
+          : tCount('workout.openWarmupsTitle', warmup),
       message: t('workout.openSetsMessage'),
       actions: [
         { label: t('workout.openSetsComplete'), onPress: () => finishWith('complete') },

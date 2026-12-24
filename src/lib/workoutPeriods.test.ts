@@ -1,6 +1,6 @@
 import { dayOf, firstDayOf, monthOf, weekOf, type Day } from './calendar';
 import {
-  dailyVolumes,
+  volumeInLastWeek,
   workoutsBetween,
   workoutsInLastWeek,
   workoutsInMonth,
@@ -25,17 +25,16 @@ describe('periods', () => {
   });
 });
 
-describe('dailyVolumes', () => {
-  it('adds up the volume of each of the last seven days', () => {
+describe('volumeInLastWeek', () => {
+  it('adds up the last seven days only', () => {
     const workouts = [
       { day: DAY + 7, volumeKg: 9000 },
       { day: DAY + 6, volumeKg: 100 },
       { day: DAY + 2, volumeKg: 20 },
-      { day: DAY + 2, volumeKg: 30 },
       { day: DAY, volumeKg: 5 },
       { day: DAY - 1, volumeKg: 9000 },
     ];
-    expect(dailyVolumes(workouts, DAY + 6)).toEqual([5, 0, 50, 0, 0, 0, 100]);
-    expect(dailyVolumes([], DAY)).toEqual([0, 0, 0, 0, 0, 0, 0]);
+    expect(volumeInLastWeek(workouts, DAY + 6)).toBe(125);
+    expect(volumeInLastWeek([], DAY)).toBe(0);
   });
 });

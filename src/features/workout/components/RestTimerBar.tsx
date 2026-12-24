@@ -19,7 +19,7 @@ import { useWorkoutState, workoutActions } from '../workoutStore';
 const TICK_MS = 250;
 const TRACK_HEIGHT = 4;
 
-/** The countdown after a set, with "+15s" and "Skip"; nothing while no rest is running. */
+/** The countdown after a set, with "−15s", "+15s" and "Skip"; nothing while no rest is running. */
 export function RestTimerBar() {
   const rest = useWorkoutState((state) => state.rest);
   // A new rest is a new countdown; "+15s" goes on with the same one.
@@ -52,14 +52,26 @@ function Countdown({ rest }: { rest: RestTimer }) {
           <Text variant="label" tone="secondary">
             {t('rest.label')}
           </Text>
-          <Text variant="countdown">{formatElapsed(seconds)}</Text>
+          <Text variant="metricCompact">{formatElapsed(seconds)}</Text>
         </View>
+        <Button
+          label={t('rest.shorten', { seconds: REST_STEP_SECONDS })}
+          accessibilityLabel={t('rest.shortenLabel', { seconds: REST_STEP_SECONDS })}
+          onPress={() => workoutActions.adjustRest(-REST_STEP_SECONDS)}
+          style={styles.button}
+        />
         <Button
           label={t('rest.extend', { seconds: REST_STEP_SECONDS })}
           accessibilityLabel={t('rest.extendLabel', { seconds: REST_STEP_SECONDS })}
-          onPress={workoutActions.extendRest}
+          onPress={() => workoutActions.adjustRest(REST_STEP_SECONDS)}
+          style={styles.button}
         />
-        <Button label={t('rest.skip')} variant="solid" onPress={workoutActions.skipRest} />
+        <Button
+          label={t('rest.skip')}
+          variant="solid"
+          onPress={workoutActions.skipRest}
+          style={styles.button}
+        />
       </View>
       <View style={styles.track}>
         <View style={[styles.fill, { width: `${restProgress(rest, now) * 100}%` }]} />
@@ -78,7 +90,7 @@ const styles = StyleSheet.create({
     borderRadius: radii.xl,
     borderWidth: layout.hairline,
     borderColor: colors.borderStrong,
-    backgroundColor: colors.surfaceRaised,
+    backgroundColor: colors.surface,
   },
   row: {
     flexDirection: 'row',
@@ -87,6 +99,10 @@ const styles = StyleSheet.create({
   },
   time: {
     flex: 1,
+  },
+  // Narrow enough for three of them next to the time.
+  button: {
+    paddingHorizontal: spacing.lg,
   },
   track: {
     height: TRACK_HEIGHT,

@@ -18,22 +18,14 @@ export const workoutsInMonth = <W extends DatedWorkout>(
   month: Month,
 ): W[] => workoutsBetween(workouts, firstDayOf(month), firstDayOf(month + 1) - 1);
 
-const lastWeekStart = (today: Day): Day => today - DAYS_PER_WEEK + 1;
-
 /** The workouts of the last seven days, today included. */
 export const workoutsInLastWeek = <W extends DatedWorkout>(
   workouts: readonly W[],
   today: Day,
-): W[] => workoutsBetween(workouts, lastWeekStart(today), today);
+): W[] => workoutsBetween(workouts, today - DAYS_PER_WEEK + 1, today);
 
-/** The volume in kilograms on each of the last seven days, today last. */
-export function dailyVolumes(
+/** The volume in kilograms of the last seven days. */
+export const volumeInLastWeek = (
   workouts: readonly (DatedWorkout & { volumeKg: number })[],
   today: Day,
-): number[] {
-  const volumes = Array.from({ length: DAYS_PER_WEEK }, () => 0);
-  for (const { day, volumeKg } of workoutsInLastWeek(workouts, today)) {
-    volumes[day - lastWeekStart(today)]! += volumeKg;
-  }
-  return volumes;
-}
+): number => workoutsInLastWeek(workouts, today).reduce((sum, { volumeKg }) => sum + volumeKg, 0);

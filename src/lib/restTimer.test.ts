@@ -1,5 +1,5 @@
 import {
-  extendRest,
+  adjustRest,
   moveRestEnd,
   parseRestTimer,
   remainingRestSeconds,
@@ -33,8 +33,10 @@ describe('rest timer', () => {
     expect(remainingRestSeconds(rest, 200_000)).toBe(0);
   });
 
-  it('is extended at its end', () => {
-    expect(extendRest(rest, 15)).toEqual({ ...rest, endsAt: 115_000 });
+  it('is adjusted at its end, and is over once nothing is left', () => {
+    expect(adjustRest(rest, 15, 50_000)).toEqual({ ...rest, endsAt: 115_000 });
+    expect(adjustRest(rest, -15, 50_000)).toEqual({ ...rest, endsAt: 85_000 });
+    expect(adjustRest(rest, -15, 90_000)).toBeNull();
   });
 
   it('takes over a new end, but not one meant for another rest', () => {

@@ -177,6 +177,7 @@ function RemoveButton({ removal, onConfirm }: RemoveButtonProps) {
       icon,
       title: t(title),
       message: t(message),
+      destructive: removal === 'delete',
       actions: [{ label: t(label), onPress: onConfirm }],
     });
   return <Button label={t(label)} icon={icon} onPress={onPress} />;

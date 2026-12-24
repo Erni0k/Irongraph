@@ -1,4 +1,4 @@
-export { ActionSheet, type SheetAction } from './ActionSheet';
+export { ActionRows, ActionSheet, type SheetAction } from './ActionSheet';
 export { AfterFirstFrame } from './AfterFirstFrame';
 export { BackButton } from './BackButton';
 export { Button } from './Button';
@@ -41,6 +41,7 @@ export { SwitchRow } from './SwitchRow';
 export { Text } from './Text';
 export { TextField, type TextFieldInstance } from './TextField';
 export { Tile } from './Tile';
+export { TileFace, type TileFaceContent } from './TileFace';
 export { TileGrid } from './TileGrid';
 export { TimeAgo } from './TimeAgo';
 export { TimeChart } from './TimeChart';

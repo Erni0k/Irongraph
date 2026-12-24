@@ -2,7 +2,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import type { ReactNode } from 'react';
 import { StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 
-import { colors, layout, radii, spacing } from './theme';
+import { colors, layout, radii } from './theme';
 
 type CardProps = {
   children?: ReactNode;
@@ -25,7 +25,7 @@ const styles = StyleSheet.create({
     borderRadius: radii.xl,
     borderWidth: layout.hairline,
     borderColor: colors.border,
-    padding: spacing.lg,
+    padding: layout.cardPadding,
     overflow: 'hidden',
   },
 });

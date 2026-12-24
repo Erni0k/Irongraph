@@ -1,30 +1,34 @@
 export const colors = {
   background: '#000000',
 
-  surface: '#121214',
-  surfaceRaised: '#1C1C1F',
-  surfacePressed: '#26262A',
-  tileGradientTop: '#1B1B1E',
-  tileGradientBottom: '#0E0E10',
+  surface: '#19191C',
+  /** Controls: they stand out on the background, on cards and in dialogs alike. */
+  surfaceRaised: '#26262A',
+  surfacePressed: '#2E2E33',
+  tileGradientTop: '#1F1F23',
+  tileGradientBottom: '#19191C',
 
-  border: '#2A2A2E',
-  borderStrong: '#3A3A40',
+  border: '#2F2F34',
+  borderStrong: '#44444B',
 
+  // Readable (4.5:1) on every surface above; `colors.test.ts` checks it.
   textPrimary: '#FFFFFF',
-  textSecondary: '#A1A1A7',
-  textTertiary: '#5F5F66',
+  textSecondary: '#B2B2B8',
+  textTertiary: '#95959C',
 
   solid: '#FFFFFF',
   solidPressed: '#CFCFD4',
 
   glow: '#FFFFFF',
-  dotIdle: '#2C2C31',
-  ringTrack: '#232327',
+  /** Days without a workout, and those still to come. */
+  dotIdle: '#6A6A71',
+  dotAhead: '#3A3A40',
+  ringTrack: '#3A3A40',
 
   /** Muscles without any sets on the body map; trained ones go up to `solid`. */
-  muscleIdle: '#34343A',
+  muscleIdle: '#3E3E45',
   /** Parts of the body map that are not muscles, like the head and hands. */
-  bodyOutline: '#222226',
+  bodyOutline: '#2C2C31',
 
   /** Dims the screen behind sheets and dialogs. */
   scrim: 'rgba(0, 0, 0, 0.7)',

@@ -1,25 +1,28 @@
 import { useRouter } from 'expo-router';
 
 import type { HistoryWorkout } from '@/features/history/useHistory';
-import { DAYS_PER_WEEK, weekOf, type Day } from '@/lib/calendar';
+import { t } from '@/i18n';
+import { weekOf, type Day } from '@/lib/calendar';
 import { workoutsInWeek } from '@/lib/workoutPeriods';
-import { Ring } from '@/ui';
 
-import { tileTypeLabel } from '../../format';
-import { TileCard } from '../TileCard';
+import { TileCard, TileDetail } from '../TileCard';
+import { WeekRing } from '../WeekRing';
 
 type WorkoutsWeekTileProps = {
   workouts: readonly HistoryWorkout[];
   today: Day;
 };
 
-/** The workouts since Monday in a ring that a workout on each day would fill. */
+/** The number of workouts since Monday. */
 export function WorkoutsWeekTile({ workouts, today }: WorkoutsWeekTileProps) {
   const router = useRouter();
-  const count = workoutsInWeek(workouts, weekOf(today)).length;
   return (
-    <TileCard title={tileTypeLabel('workouts_week')} onPress={() => router.navigate('/history')}>
-      <Ring progress={count / DAYS_PER_WEEK} label={String(count)} />
+    <TileCard
+      title={t('tile.workouts')}
+      detail={<TileDetail>{t('tile.thisWeek')}</TileDetail>}
+      onPress={() => router.navigate('/history')}
+    >
+      <WeekRing workouts={workoutsInWeek(workouts, weekOf(today)).length} />
     </TileCard>
   );
 }

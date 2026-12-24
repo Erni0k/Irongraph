@@ -13,8 +13,10 @@ type MonthDotsProps = {
   month: Month;
   /** Days with a glowing dot. */
   marked: { has: (day: Day) => boolean };
-  /** Gets a ring around its dot. */
-  today?: Day;
+  /** Later days have dimmer dots. */
+  today: Day;
+  /** Draws a ring around the dot of today. */
+  ringToday?: boolean;
   /** Center of the dot in the first column and row. */
   x: number;
   y: number;
@@ -23,7 +25,16 @@ type MonthDotsProps = {
 };
 
 /** Skia drawing of a month: one dot for each day, in weeks from Monday to Sunday. */
-export function MonthDots({ month, marked, today, x, y, columnWidth, rowHeight }: MonthDotsProps) {
+export function MonthDots({
+  month,
+  marked,
+  today,
+  ringToday = false,
+  x,
+  y,
+  columnWidth,
+  rowHeight,
+}: MonthDotsProps) {
   return monthGrid(month).map((week, row) =>
     week.map((day, column) => {
       if (day === null) {
@@ -32,16 +43,17 @@ export function MonthDots({ month, marked, today, x, y, columnWidth, rowHeight }
       const cx = x + column * columnWidth;
       const cy = y + row * rowHeight;
       const glow = marked.has(day);
+      const idleColor = day > today ? colors.dotAhead : colors.dotIdle;
       return [
         <GlowCircle
           key={day}
           cx={cx}
           cy={cy}
           size={DOT_SIZE}
-          color={glow ? colors.glow : colors.dotIdle}
+          color={glow ? colors.glow : idleColor}
           glow={glow}
         />,
-        day === today ? (
+        ringToday && day === today ? (
           <Circle
             key="today"
             cx={cx}

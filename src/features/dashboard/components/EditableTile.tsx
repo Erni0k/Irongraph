@@ -1,25 +1,29 @@
-import { SlidersHorizontal, X, type LucideIcon } from 'lucide-react-native';
+import { X } from 'lucide-react-native';
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { t } from '@/i18n';
+import type { TileShape } from '@/lib/tileGrid';
 import type { MoveActions } from '@/ui';
 import { colors, layout, spacing } from '@/ui/theme';
+
+import { TileOptionsButton } from './TileOptionsButton';
 
 type EditableTileProps = {
   /** Read aloud in place of the content while editing. */
   name: string;
+  shape: TileShape;
   editing: boolean;
   moveActions: MoveActions;
   onRemove: () => void;
-  /** Left out for tiles without options. */
-  onOptions?: () => void;
+  onOptions: () => void;
   children: ReactNode;
 };
 
-/** A tile that, while editing, cannot be tapped and has buttons on its corners instead. */
+/** A tile with its options button, or while editing one that cannot be tapped, but removed. */
 export function EditableTile({
   name,
+  shape,
   editing,
   moveActions,
   onRemove,
@@ -35,49 +39,23 @@ export function EditableTile({
         {children}
       </View>
       {editing ? (
-        <>
-          <TileButton
-            icon={X}
-            label={t('dashboard.removeTile', { name })}
-            onPress={onRemove}
-            style={styles.remove}
+        <Pressable
+          onPress={onRemove}
+          accessibilityRole="button"
+          accessibilityLabel={t('dashboard.removeTile', { name })}
+          hitSlop={spacing.sm}
+          style={({ pressed }) => [styles.remove, pressed && styles.removePressed]}
+        >
+          <X
+            color={colors.textPrimary}
+            size={layout.badgeIconSize}
+            strokeWidth={layout.iconStrokeWidth}
           />
-          {onOptions !== undefined ? (
-            <TileButton
-              icon={SlidersHorizontal}
-              label={t('dashboard.tileOptions', { name })}
-              onPress={onOptions}
-              style={styles.options}
-            />
-          ) : null}
-        </>
-      ) : null}
+        </Pressable>
+      ) : (
+        <TileOptionsButton name={name} shape={shape} onPress={onOptions} />
+      )}
     </>
-  );
-}
-
-type TileButtonProps = {
-  icon: LucideIcon;
-  label: string;
-  onPress: () => void;
-  style: StyleProp<ViewStyle>;
-};
-
-function TileButton({ icon: Icon, label, onPress, style }: TileButtonProps) {
-  return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      hitSlop={spacing.sm}
-      style={({ pressed }) => [styles.button, pressed && styles.buttonPressed, style]}
-    >
-      <Icon
-        color={colors.textPrimary}
-        size={layout.badgeIconSize}
-        strokeWidth={layout.iconStrokeWidth}
-      />
-    </Pressable>
   );
 }
 
@@ -88,8 +66,11 @@ const styles = StyleSheet.create({
   inert: {
     pointerEvents: 'none',
   },
-  button: {
+  // Over the corner, clear of the value.
+  remove: {
     position: 'absolute',
+    top: -spacing.sm,
+    left: -spacing.sm,
     width: layout.badgeSize,
     height: layout.badgeSize,
     borderRadius: layout.badgeSize / 2,
@@ -99,16 +80,7 @@ const styles = StyleSheet.create({
     borderColor: colors.borderStrong,
     backgroundColor: colors.surfaceRaised,
   },
-  buttonPressed: {
+  removePressed: {
     backgroundColor: colors.surfacePressed,
-  },
-  // Over the corner, clear of the title.
-  remove: {
-    top: -spacing.sm,
-    left: -spacing.sm,
-  },
-  options: {
-    top: spacing.sm,
-    right: spacing.sm,
   },
 });

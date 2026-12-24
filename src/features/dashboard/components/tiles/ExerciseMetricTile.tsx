@@ -1,5 +1,4 @@
 import { useRouter } from 'expo-router';
-import { View } from 'react-native';
 
 import type { Exercise } from '@/db/repositories/exercises';
 import { useExercise } from '@/features/exercises/useExercises';
@@ -10,25 +9,27 @@ import { t } from '@/i18n';
 import type { ExerciseTileMetric, TileConfig } from '@/lib/dashboardTiles';
 import { exerciseStats } from '@/lib/exerciseStats';
 import { fieldContext } from '@/lib/setFields';
-import { MetricValue, Text } from '@/ui';
 
 import { tileTypeLabel } from '../../format';
-import { TileCard, TileHint } from '../TileCard';
+import { TileCard, TileDetail } from '../TileCard';
 
 type ExerciseMetricTileProps = {
   config: TileConfig['exercise_metric'];
   /** Called for a tap when the exercise is gone, as there is nothing to open. */
-  onEdit: () => void;
+  onOptions: () => void;
 };
 
 /** The all-time record of an exercise by one metric. */
-export function ExerciseMetricTile({ config, onEdit }: ExerciseMetricTileProps) {
+export function ExerciseMetricTile({ config, onOptions }: ExerciseMetricTileProps) {
   const exercise = useExercise(config.exerciseId);
   if (exercise === null) {
     return (
-      <TileCard title={tileTypeLabel('exercise_metric')} onPress={onEdit}>
-        <TileHint>{t('tile.exerciseGone')}</TileHint>
-      </TileCard>
+      <TileCard
+        title={tileTypeLabel('exercise_metric')}
+        metric={null}
+        detail={<TileDetail wrap>{t('tile.exerciseGone')}</TileDetail>}
+        onPress={onOptions}
+      />
     );
   }
   return <RecordTile exercise={exercise} metric={config.metric} />;
@@ -45,18 +46,13 @@ function RecordTile({ exercise, metric }: RecordTileProps) {
   return (
     <TileCard
       title={exercise.name}
+      metric={record === null ? null : METRIC_DISPLAY[metric].quantity(record, context)}
+      detail={
+        <TileDetail>
+          {record === null ? t('tile.noExerciseResults') : metricLabel(metric)}
+        </TileDetail>
+      }
       onPress={() => router.push({ pathname: '/exercise/[id]', params: { id: exercise.id } })}
-    >
-      {record === null ? (
-        <TileHint>{t('tile.noExerciseResults')}</TileHint>
-      ) : (
-        <View>
-          <MetricValue {...METRIC_DISPLAY[metric].quantity(record, context)} />
-          <Text variant="caption" tone="secondary" numberOfLines={1}>
-            {metricLabel(metric)}
-          </Text>
-        </View>
-      )}
-    </TileCard>
+    />
   );
 }

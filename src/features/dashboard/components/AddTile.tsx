@@ -1,38 +1,28 @@
 import { Plus } from 'lucide-react-native';
-import { Pressable, StyleSheet } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { t } from '@/i18n';
-import { colors, layout, radii } from '@/ui/theme';
+import { colors, layout } from '@/ui/theme';
 
-const ICON_SIZE = 32;
-/** Android draws no dashes on a hairline. */
-const DASHED_BORDER = 1;
+import { TileSurface } from './TileSurface';
 
-/** The "+" behind the other tiles while editing. */
+const ICON_SIZE = 48;
+
+/** The "+" behind the other tiles. */
 export function AddTile({ onPress }: { onPress: () => void }) {
   return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityLabel={t('dashboard.addTile')}
-      style={({ pressed }) => [styles.tile, pressed && styles.pressed]}
-    >
-      <Plus color={colors.textSecondary} size={ICON_SIZE} strokeWidth={layout.iconStrokeWidth} />
-    </Pressable>
+    <TileSurface onPress={onPress} accessibilityLabel={t('dashboard.addTile')}>
+      <View style={styles.content}>
+        <Plus color={colors.textTertiary} size={ICON_SIZE} strokeWidth={layout.iconStrokeWidth} />
+      </View>
+    </TileSurface>
   );
 }
 
 const styles = StyleSheet.create({
-  tile: {
+  content: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: radii.xl,
-    borderWidth: DASHED_BORDER,
-    borderStyle: 'dashed',
-    borderColor: colors.borderStrong,
-  },
-  pressed: {
-    backgroundColor: colors.surfacePressed,
   },
 });

@@ -1,56 +1,35 @@
-import type { ReactNode } from 'react';
-import { Pressable, StyleSheet } from 'react-native';
+import { Text, TileFace, TimeAgo, type TileFaceContent } from '@/ui';
 
-import { Card, Text } from '@/ui';
-import { opacities } from '@/ui/theme';
+import { optionsRoom } from './TileOptionsButton';
+import { TileSurface } from './TileSurface';
 
-type TileCardProps = {
-  title?: string;
-  onPress: () => void;
-  /** For tiles whose content cannot be read aloud. */
-  accessibilityLabel?: string;
-  children: ReactNode;
-};
+type TileCardProps = TileFaceContent & { onPress: () => void };
 
-/** The surface of a dashboard tile: its title on top, its content at the bottom. */
-export function TileCard({ title, onPress, accessibilityLabel, children }: TileCardProps) {
+/** A tile about one value. */
+export function TileCard({ onPress, ...face }: TileCardProps) {
   return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityLabel={accessibilityLabel}
-      style={({ pressed }) => [styles.fill, pressed && styles.pressed]}
-    >
-      <Card style={styles.card}>
-        {title !== undefined ? (
-          <Text variant="caption" tone="secondary" numberOfLines={2}>
-            {title}
-          </Text>
-        ) : null}
-        {children}
-      </Card>
-    </Pressable>
+    <TileSurface onPress={onPress}>
+      <TileFace valueStyle={optionsRoom} {...face} />
+    </TileSurface>
   );
 }
 
-/** What a tile says while it has nothing to show. */
-export function TileHint({ children }: { children: string }) {
+type TileDetailProps = {
+  children: string;
+  /** For a whole sentence, e.g. what to do to fill the tile. */
+  wrap?: boolean;
+};
+
+/** The small text of a tile. */
+export function TileDetail({ children, wrap = false }: TileDetailProps) {
   return (
-    <Text variant="caption" tone="tertiary" numberOfLines={4}>
+    <Text variant="caption" tone="secondary" numberOfLines={wrap ? 3 : 1}>
       {children}
     </Text>
   );
 }
 
-const styles = StyleSheet.create({
-  fill: {
-    flex: 1,
-  },
-  pressed: {
-    opacity: opacities.pressed,
-  },
-  card: {
-    flex: 1,
-    justifyContent: 'space-between',
-  },
-});
+/** Like `TileDetail`, saying how long ago it was. */
+export function TileTimeAgo({ time }: { time: number }) {
+  return <TimeAgo time={time} variant="caption" tone="secondary" numberOfLines={1} />;
+}

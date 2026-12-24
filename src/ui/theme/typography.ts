@@ -18,15 +18,16 @@ export const textVariants = {
     letterSpacing: -1,
     fontVariant: ['tabular-nums'],
   },
-  metricUnit: { fontFamily: fonts.medium, fontSize: 17, lineHeight: 22 },
+  // Its own spacing, as it is nested in a metric and would inherit the tight one.
+  metricUnit: { fontFamily: fonts.medium, fontSize: 17, lineHeight: 22, letterSpacing: 0 },
   timer: {
     fontFamily: fonts.semibold,
     fontSize: 17,
     lineHeight: 22,
     fontVariant: ['tabular-nums'],
   },
-  /** The rest countdown, readable at arm's length. */
-  countdown: {
+  /** Metrics in a row, and the rest countdown: still readable at arm's length. */
+  metricCompact: {
     fontFamily: fonts.semibold,
     fontSize: 28,
     lineHeight: 34,

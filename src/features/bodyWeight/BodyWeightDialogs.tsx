@@ -1,4 +1,4 @@
-import { Trash2 } from 'lucide-react-native';
+import { Scale, Trash2 } from 'lucide-react-native';
 
 import { data } from '@/db/client';
 import {
@@ -56,6 +56,7 @@ export function EditBodyWeightDialog({ entry, onClose }: EditBodyWeightDialogPro
         weight: bodyWeightText(weightKg, unit),
         when: momentText(measuredAt),
       }),
+      destructive: true,
       actions: [
         {
           label: t('bodyWeight.delete'),
@@ -96,6 +97,7 @@ function WeightDialog({ currentKg, onSave, ...dialog }: WeightDialogProps) {
   return (
     <InputDialog
       {...dialog}
+      icon={Scale}
       initialText={currentKg === null ? '' : formatWeight(currentKg, unit)}
       input={{ keyboardType: 'decimal-pad', selectTextOnFocus: true }}
       suffix={t(`unit.${unit}`)}

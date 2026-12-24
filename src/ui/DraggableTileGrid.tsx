@@ -2,7 +2,6 @@ import { useLayoutEffect, useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import Animated, {
-  FadeIn,
   FadeOut,
   useAnimatedStyle,
   useDerivedValue,
@@ -14,7 +13,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 
 import { moveItem } from '@/lib/reorder';
 import { dragTileIndex } from '@/lib/tileDrag';
-import { tileFrame, tileLayout, type TilePosition, type TileSize } from '@/lib/tileGrid';
+import { tileFrame, tileLayout, type TilePosition, type TileShape } from '@/lib/tileGrid';
 
 import { moveActions, type MoveActions } from './moveActions';
 import { layout, springs } from './theme';
@@ -23,21 +22,21 @@ import { layout, springs } from './theme';
 const HOLD_MS = 300;
 const HELD_SCALE = 1.04;
 
-type GridTile = { id: string; size: TileSize };
+type GridTile = { id: string; shape: TileShape };
 
 type DraggableTileGridProps<T extends GridTile> = {
   tiles: readonly T[];
   /** The content of a tile, which should fill its parent and use `moveActions` when it is edited. */
   renderTile: (tile: T, moveActions: MoveActions) => ReactNode;
   /** A small tile that always stays behind all others, e.g. "+". */
-  lastTile?: ReactNode;
+  lastTile: ReactNode;
   /** Called when a tile has been held long enough to follow the finger. */
   onLift: () => void;
   /** Called with the ids in their new order. The owner must pass the tiles in this order. */
   onReorder: (ids: string[]) => void;
 };
 
-/** A two-column grid of small and wide tiles. Hold a tile to drag it; the others make way. */
+/** A two-column grid of tiles of any shape. Hold a tile to drag it; the others make way. */
 export function DraggableTileGrid<T extends GridTile>(props: DraggableTileGridProps<T>) {
   const [gridWidth, setGridWidth] = useState(0);
   return (
@@ -47,16 +46,16 @@ export function DraggableTileGrid<T extends GridTile>(props: DraggableTileGridPr
   );
 }
 
-const LAST_TILE: GridTile = { id: 'last', size: 'small' };
+const LAST_TILE: GridTile = { id: 'last', shape: 'small' };
 
 type Places = { height: number; positions: Record<string, TilePosition> };
 
 /** The height of the grid and where each tile belongs in it, by id. */
-function placeTiles(tiles: readonly GridTile[], hasLastTile: boolean, gridWidth: number): Places {
+function placeTiles(tiles: readonly GridTile[], gridWidth: number): Places {
   'worklet';
-  const placed = hasLastTile ? [...tiles, LAST_TILE] : tiles;
-  const sizes = placed.map(({ size }) => size);
-  const { positions, height } = tileLayout(sizes, gridWidth, layout.gridGap);
+  const placed = [...tiles, LAST_TILE];
+  const shapes = placed.map(({ shape }) => shape);
+  const { positions, height } = tileLayout(shapes, gridWidth, layout.gridGap);
   return {
     height,
     positions: Object.fromEntries(placed.map(({ id }, index) => [id, positions[index]!])),
@@ -75,9 +74,9 @@ function orderWhileDragged(
   gridWidth: number,
 ): readonly GridTile[] {
   'worklet';
-  const sizes = order.map(({ size }) => size);
+  const shapes = order.map(({ shape }) => shape);
   const from = order.findIndex((tile) => tile.id === id);
-  const to = dragTileIndex(sizes, from, dragged, gridWidth, layout.gridGap);
+  const to = dragTileIndex(shapes, from, dragged, gridWidth, layout.gridGap);
   return to === from ? order : moveItem(order, from, to);
 }
 
@@ -107,15 +106,14 @@ function Tiles<T extends GridTile>({
   onReorder,
   gridWidth,
 }: DraggableTileGridProps<T> & { gridWidth: number }) {
-  const hasLastTile = lastTile != null;
   const slots = useSharedValue<readonly GridTile[]>(toSlots(tiles));
   useLayoutEffect(() => slots.set(toSlots(tiles)), [tiles, slots]);
-  const places = useDerivedValue(() => placeTiles(slots.get(), hasLastTile, gridWidth));
+  const places = useDerivedValue(() => placeTiles(slots.get(), gridWidth));
   const front = useSharedValue<string | null>(null);
   const grid: GridState = { gridWidth, slots, places, front };
 
   const heightStyle = useAnimatedStyle(() => ({ height: places.get().height }));
-  const { positions } = placeTiles(tiles, hasLastTile, gridWidth);
+  const { positions } = placeTiles(tiles, gridWidth);
 
   const move = (from: number, to: number) =>
     onReorder(moveItem(tiles, from, to).map(({ id }) => id));
@@ -131,7 +129,7 @@ function Tiles<T extends GridTile>({
         <DraggableTile
           key={tile.id}
           id={tile.id}
-          size={tile.size}
+          shape={tile.shape}
           home={positions[tile.id]!}
           grid={grid}
           onLift={onLift}
@@ -140,17 +138,15 @@ function Tiles<T extends GridTile>({
           {renderTile(tile, moveActions(index, tiles.length, move))}
         </DraggableTile>
       ))}
-      {hasLastTile ? (
-        <LastTile home={positions[LAST_TILE.id]!} grid={grid}>
-          {lastTile}
-        </LastTile>
-      ) : null}
+      <LastTile home={positions[LAST_TILE.id]!} grid={grid}>
+        {lastTile}
+      </LastTile>
     </Animated.View>
   );
 }
 
 const toSlots = (tiles: readonly GridTile[]): GridTile[] =>
-  tiles.map(({ id, size }) => ({ id, size }));
+  tiles.map(({ id, shape }) => ({ id, shape }));
 
 type PlacedTileProps = {
   /** Where the tile belongs in the order React knows, for its first frame in the grid. */
@@ -165,7 +161,7 @@ type DraggableTileProps = PlacedTileProps &
     onDrop: (order: readonly GridTile[]) => void;
   };
 
-function DraggableTile({ id, size, home, grid, onLift, onDrop, children }: DraggableTileProps) {
+function DraggableTile({ id, shape, home, grid, onLift, onDrop, children }: DraggableTileProps) {
   const { gridWidth, slots, places, front } = grid;
   const held = useSharedValue(false);
   const start = useSharedValue(home);
@@ -218,7 +214,7 @@ function DraggableTile({ id, size, home, grid, onLift, onDrop, children }: Dragg
   return (
     <GestureDetector gesture={pan}>
       <Animated.View
-        style={[styles.tile, tileFrame(size, gridWidth, layout.gridGap), style]}
+        style={[styles.tile, tileFrame(shape, gridWidth, layout.gridGap), style]}
         exiting={FadeOut}
       >
         {children}
@@ -233,9 +229,7 @@ function LastTile({ home, grid: { gridWidth, places }, children }: PlacedTilePro
   }));
   return (
     <Animated.View
-      style={[styles.tile, tileFrame(LAST_TILE.size, gridWidth, layout.gridGap), style]}
-      entering={FadeIn}
-      exiting={FadeOut}
+      style={[styles.tile, tileFrame(LAST_TILE.shape, gridWidth, layout.gridGap), style]}
     >
       {children}
     </Animated.View>

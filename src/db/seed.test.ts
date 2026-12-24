@@ -69,7 +69,6 @@ describe('seedDatabase', () => {
       ['body_weight', 'small'],
       ['dot_calendar', 'wide'],
       ['volume_7d', 'wide'],
-      ['workouts_week', 'small'],
     ]);
   });
 
@@ -101,7 +100,7 @@ describe('seedDatabase', () => {
     expect(load).not.toHaveBeenCalled();
     expect(again).toEqual({ exercisesAdded: 0, dashboardCreated: false });
     expect(exerciseCount(ctx)).toBe(2);
-    expect(listTiles(ctx.db)).toHaveLength(5);
+    expect(listTiles(ctx.db)).toHaveLength(4);
   });
 
   it('adds only new exercises on a library update and keeps user changes', async () => {

@@ -9,6 +9,8 @@ export function confirmDiscardWorkout(name: string, onDiscard: () => void) {
     icon: Trash2,
     title: t('workout.discardTitle'),
     message: t('workout.discardMessage', { name }),
+    destructive: true,
+    dismissLabel: t('workout.keep'),
     actions: [{ label: t('workout.discard'), onPress: onDiscard }],
   });
 }
@@ -23,6 +25,7 @@ export function confirmLosingSets(doneSets: number, onConfirm: () => void) {
     icon: ListX,
     title: t('workout.loseSetsTitle'),
     message: tCount('workout.loseSetsMessage', doneSets),
+    destructive: true,
     actions: [{ label: t('common.continue'), onPress: onConfirm }],
   });
 }

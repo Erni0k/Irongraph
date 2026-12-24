@@ -14,7 +14,7 @@ type ChipProps = {
   opensMenu?: boolean;
 };
 
-/** Small pill for filters. Selected chips are solid, the rest are outlined. */
+/** Small pill for filters. Selected chips are solid, the rest are raised. */
 export function Chip({ label, selected, onPress, opensMenu = false }: ChipProps) {
   const content = selected ? colors.background : colors.textPrimary;
   return (
@@ -47,18 +47,15 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.xs,
-    borderWidth: layout.hairline,
   },
   idle: {
-    backgroundColor: colors.surface,
-    borderColor: colors.border,
+    backgroundColor: colors.surfaceRaised,
   },
   idlePressed: {
     backgroundColor: colors.surfacePressed,
   },
   selected: {
     backgroundColor: colors.solid,
-    borderColor: colors.solid,
   },
   selectedPressed: {
     backgroundColor: colors.solidPressed,

@@ -61,6 +61,7 @@ function PlanPreview({ plan }: { plan: PlanDetail }) {
       icon: Trash2,
       title: t('plan.deleteTitle'),
       message: t('plan.deleteMessage'),
+      destructive: true,
       actions: [
         {
           label: t('plan.delete'),

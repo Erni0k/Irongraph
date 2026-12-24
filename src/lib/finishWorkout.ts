@@ -4,8 +4,12 @@ import { isDone, keepSets, type LoggedExercise, type WorkoutContent } from './wo
 /** What to do with sets that were not ticked off when the workout ends. */
 export type OpenSets = 'remove' | 'complete';
 
-export const openSetCount = (content: WorkoutContent): number =>
-  content.reduce((count, { sets }) => count + sets.filter((set) => !isDone(set)).length, 0);
+/** How many sets are not ticked off. Warm-ups are apart, as they count in no other total. */
+export function openSetCounts(content: WorkoutContent): { working: number; warmup: number } {
+  const open = content.flatMap(({ sets }) => sets.filter((set) => !isDone(set)));
+  const warmup = open.filter(({ setType }) => setType === 'warmup').length;
+  return { working: open.length - warmup, warmup };
+}
 
 /**
  * The content of a finished workout: done sets only, all with the values they need. Open sets

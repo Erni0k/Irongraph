@@ -1,5 +1,5 @@
 import { moveItem } from './reorder';
-import { tileLayout, type TilePosition, type TileSize } from './tileGrid';
+import { tileLayout, type TilePosition, type TileShape } from './tileGrid';
 
 /**
  * The index the tile at `from` should move to while it is dragged at `dragged`: the one that
@@ -7,7 +7,7 @@ import { tileLayout, type TilePosition, type TileSize } from './tileGrid';
  * and after the small one it pushes down; then the most compact grid wins, or else no move.
  */
 export function dragTileIndex(
-  sizes: readonly TileSize[],
+  shapes: readonly TileShape[],
   from: number,
   dragged: TilePosition,
   gridWidth: number,
@@ -15,12 +15,12 @@ export function dragTileIndex(
 ): number {
   'worklet';
   const placeAt = (index: number) => {
-    const { positions, height } = tileLayout(moveItem(sizes, from, index), gridWidth, gap);
+    const { positions, height } = tileLayout(moveItem(shapes, from, index), gridWidth, gap);
     const { x, y } = positions[index]!;
     return { index, height, distance: Math.hypot(x - dragged.x, y - dragged.y) };
   };
   let best = placeAt(from);
-  for (let index = 0; index < sizes.length; index += 1) {
+  for (let index = 0; index < shapes.length; index += 1) {
     const place = placeAt(index);
     if (
       place.distance < best.distance ||

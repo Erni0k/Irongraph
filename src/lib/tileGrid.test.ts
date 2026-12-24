@@ -9,6 +9,11 @@ describe('tileFrame', () => {
     expect(tileFrame('wide', 352, 12)).toEqual({ width: 352, height: 170 });
   });
 
+  it('gives low and tall tiles the full width and a height of their own', () => {
+    expect(tileFrame('low', 352, 12)).toEqual({ width: 352, height: 84 });
+    expect(tileFrame('tall', 352, 12)).toEqual({ width: 352, height: 212.5 });
+  });
+
   it('fits two small tiles and the gap exactly into the grid', () => {
     const { width } = tileFrame('small', 361, 12);
     expect(width * 2 + 12).toBeCloseTo(361);
@@ -43,6 +48,19 @@ describe('tileLayout', () => {
         { x: 0, y: 110 },
       ],
       height: 210,
+    });
+  });
+
+  it('starts each row below the previous one, whatever its height', () => {
+    expect(layoutOf('tall', 'small', 'low', 'small', 'small')).toEqual({
+      positions: [
+        { x: 0, y: 0 },
+        { x: 0, y: 135 },
+        { x: 0, y: 245 },
+        { x: 0, y: 339 },
+        { x: 110, y: 339 },
+      ],
+      height: 439,
     });
   });
 

@@ -30,12 +30,13 @@ const CHIP_HEIGHT = 36;
 
 export const layout = {
   screenPadding: spacing.lg,
+  cardPadding: spacing.lg,
   gridGap: spacing.md,
   hairline: StyleSheet.hairlineWidth,
   touchTarget: TOUCH_TARGET,
   iconButtonSize: TOUCH_TARGET,
   iconSize: 22,
-  /** Small round buttons on the corners of a tile. */
+  /** The small round button on the corner of a tile. */
   badgeSize: 28,
   badgeIconSize: 16,
   iconStrokeWidth: 1.5,
@@ -58,9 +59,6 @@ export const layout = {
   muscleBarsHeight: 32,
   /** Keeps dialogs narrow on a wide screen. */
   dialogMaxWidth: 400,
-  /** The days on the volume tile. */
-  volumeBarsWidth: 128,
-  volumeBarsHeight: 64,
   /** Folder and plan tiles on the Plans screen. */
   planTileHeight: 128,
 } as const;

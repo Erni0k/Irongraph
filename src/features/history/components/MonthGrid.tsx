@@ -48,6 +48,7 @@ export function MonthGrid({ month, width, marked, ...days }: MonthGridProps) {
           <MonthDots
             month={month}
             marked={marked}
+            today={days.today}
             x={cellWidth / 2}
             y={DOT_CENTER_Y}
             columnWidth={cellWidth}

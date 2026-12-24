@@ -35,7 +35,16 @@ export function formatDecimal(value: number, maxDecimals: number): string {
   return String(rounded || 0);
 }
 
-/** A stored weight as the number shown next to the unit label, e.g. `102.5` or `225`. */
+/** Narrow and unbreakable, so it never reads as a decimal separator or splits a number. */
+const THOUSANDS_SEPARATOR = '\u202F';
+
+/** Like `formatDecimal`, with the thousands set apart: `35 895`. Not for inputs. */
+export function formatNumber(value: number, maxDecimals: number): string {
+  const [whole, ...decimals] = formatDecimal(value, maxDecimals).split('.');
+  return [whole!.replace(/\B(?=(\d{3})+$)/g, THOUSANDS_SEPARATOR), ...decimals].join('.');
+}
+
+/** A stored weight as the text of an input next to the unit label, e.g. `102.5` or `225`. */
 export function formatWeight(kg: number, unit: WeightUnit, maxDecimals = 2): string {
   return formatDecimal(weightFromKg(kg, unit), maxDecimals);
 }

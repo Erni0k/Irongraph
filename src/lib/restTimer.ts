@@ -31,21 +31,24 @@ export function startRest(setId: string, seconds: number, now: number): RestTime
   return seconds > 0 ? { setId, startedAt: now, endsAt: now + seconds * 1000 } : null;
 }
 
-export function extendRest(rest: RestTimer, seconds: number): RestTimer {
-  return { ...rest, endsAt: rest.endsAt + seconds * 1000 };
-}
+/** The rest with another end; null when that is no longer ahead, so nothing is left of it. */
+const withEnd = (rest: RestTimer, endsAt: number, now: number): RestTimer | null =>
+  endsAt > now ? { ...rest, endsAt } : null;
 
 /**
  * The rest with an end set outside the app, unless that was for another rest; `startedAt` tells
- * them apart. An end that is no longer ahead means the rest was skipped or cut short, so none is
- * left.
+ * them apart. An end that is no longer ahead means the rest was skipped or cut short.
  */
 export function moveRestEnd(rest: RestTimer | null, moved: Rest, now: number): RestTimer | null {
   if (rest === null || rest.startedAt !== moved.startedAt || rest.endsAt === moved.endsAt) {
     return rest;
   }
-  return moved.endsAt > now ? { ...rest, endsAt: moved.endsAt } : null;
+  return withEnd(rest, moved.endsAt, now);
 }
+
+/** The rest made longer, or shorter by a negative number; null when that ends it. */
+export const adjustRest = (rest: RestTimer, seconds: number, now: number): RestTimer | null =>
+  withEnd(rest, rest.endsAt + seconds * 1000, now);
 
 /** The rest, unless the set that started it was unticked or removed. */
 export function restFor(content: WorkoutContent, rest: RestTimer | null): RestTimer | null {

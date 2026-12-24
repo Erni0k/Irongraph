@@ -6,7 +6,7 @@ import { useAnimatedReaction } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import { CartesianChart, Line, useChartPressState } from 'victory-native';
 
-import { formatDecimal } from '@/lib/units';
+import { formatNumber } from '@/lib/units';
 
 import { Text } from './Text';
 import { colors, dotSizes, layout, spacing, textVariants } from './theme';
@@ -91,7 +91,7 @@ export function TimeChart({ points, toAxis, formatValue, formatTime, emptyText }
               labelOffset: spacing.sm,
               lineColor: colors.border,
               lineWidth: layout.hairline,
-              formatYLabel: (value) => formatDecimal(value, 2),
+              formatYLabel: (value) => formatNumber(value, 2),
             },
           ]}
           frame={{ lineWidth: 0 }}

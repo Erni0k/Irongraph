@@ -1,7 +1,9 @@
 import type { LucideIcon } from 'lucide-react-native';
 import { createStore } from 'zustand/vanilla';
 
-type DialogAction = {
+import { t } from '@/i18n';
+
+export type DialogAction = {
   label: string;
   onPress: () => void;
 };
@@ -21,15 +23,32 @@ type DialogOptions = {
       actions?: readonly DialogAction[];
       /** The button that only closes the dialog; "Cancel" by default, or "OK" on a notice. */
       dismissLabel?: string;
+      /** The actions lose something for good, so closing the dialog is the main answer. */
+      destructive?: boolean;
     }
   | {
       /** Every answer there is, so no button is left that only closes the dialog. */
       actions: readonly [DialogAction, ...DialogAction[]];
       dismissLabel: null;
+      destructive?: false;
     }
 );
 
 export type Dialog = DialogOptions & { id: number };
+
+/** The buttons of a dialog from top to bottom, the main one first. */
+export function dialogButtons({
+  actions = [],
+  dismissLabel = t(actions.length === 0 ? 'common.ok' : 'common.cancel'),
+  destructive = false,
+  onDismiss,
+}: DialogOptions): { label: string; onPress?: () => void }[] {
+  if (dismissLabel === null) {
+    return [...actions];
+  }
+  const dismiss = { label: dismissLabel, onPress: onDismiss };
+  return destructive ? [dismiss, ...actions] : [...actions, dismiss];
+}
 
 let lastId = 0;
 

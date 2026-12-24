@@ -18,6 +18,8 @@ export function useDiscardGuard(dirty: boolean, message: string): () => void {
       icon: PencilOff,
       title: t('common.discardTitle'),
       message,
+      destructive: true,
+      dismissLabel: t('common.keepEditing'),
       actions: [
         {
           label: t('common.discard'),

@@ -72,7 +72,7 @@ describe('surviving a restart', () => {
     actions().edit((content) => linkWithNext(content, 1));
     actions().edit((content) => updateSet(content, sets(1)[1]!.id, { reps: 12, setType: 'drop' }));
     actions().setNote('Felt strong');
-    actions().extendRest();
+    actions().adjustRest(15);
 
     expect(live().workout?.exercises).toHaveLength(3);
     expect(live().rest).not.toBeNull();
@@ -195,12 +195,14 @@ describe('ticking sets', () => {
     expect(restarted().rest).toBeNull();
   });
 
-  it('extends and skips the rest', () => {
+  it('extends, shortens and skips the rest', () => {
     startPlanned('Squat');
     actions().completeSet(sets()[0]!.id);
     const endsAt = live().rest!.endsAt;
-    actions().extendRest();
+    actions().adjustRest(15);
     expect(live().rest?.endsAt).toBe(endsAt + 15_000);
+    actions().adjustRest(-30);
+    expect(live().rest?.endsAt).toBe(endsAt - 15_000);
     actions().skipRest();
     expect(restarted().rest).toBeNull();
   });
@@ -231,7 +233,7 @@ describe('a rest changed from the notification', () => {
     startPlanned('Squat');
     const shown = startRest();
     actions().moveRestEnd({ ...shown, endsAt: shown.endsAt + 15_000 });
-    actions().extendRest();
+    actions().adjustRest(15);
     expect(live().rest?.endsAt).toBe(shown.endsAt + 30_000);
   });
 

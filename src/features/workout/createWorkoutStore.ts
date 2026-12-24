@@ -19,11 +19,10 @@ import {
 import { finishedContent, type OpenSets } from '@/lib/finishWorkout';
 import type { NewRecord } from '@/lib/records';
 import {
-  extendRest,
+  adjustRest,
   moveRestEnd,
   parseRestTimer,
   resolveRestSeconds,
-  REST_STEP_SECONDS,
   restFor,
   startRest,
   type Rest,
@@ -77,7 +76,8 @@ export type WorkoutActions = {
   /** Unticks a set and cancels the rest it started. */
   reopenSet: (setId: string) => void;
   setNote: (note: string) => void;
-  extendRest: () => void;
+  /** Makes the rest longer, or shorter by a negative number, which may end it. */
+  adjustRest: (seconds: number) => void;
   skipRest: () => void;
   /** Takes over a rest changed from the notification; ignores any other rest. */
   moveRestEnd: (moved: Rest) => void;
@@ -209,10 +209,10 @@ export function createWorkoutStore(ctx: DataContext): WorkoutStore {
         }
       },
 
-      extendRest: () => {
+      adjustRest: (seconds) => {
         const { rest } = get();
         if (rest !== null) {
-          changeRest(extendRest(rest, REST_STEP_SECONDS));
+          changeRest(adjustRest(rest, seconds, ctx.now()));
         }
       },
 

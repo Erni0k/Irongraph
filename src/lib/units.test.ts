@@ -1,6 +1,7 @@
 import {
   formatDecimal,
   formatDistance,
+  formatNumber,
   formatWeight,
   KG_PER_LB,
   kmToMeters,
@@ -37,6 +38,14 @@ describe('formatDecimal', () => {
     expect(formatDecimal(-0.001, 2)).toBe('0');
     expect(formatDecimal(Number.NaN, 2)).toBe('0');
     expect(formatDecimal(Number.POSITIVE_INFINITY, 2)).toBe('0');
+  });
+});
+
+describe('formatNumber', () => {
+  it('sets the thousands apart, but not the decimals', () => {
+    expect(formatNumber(999, 0)).toBe('999');
+    expect(formatNumber(35895, 0)).toBe('35\u202F895');
+    expect(formatNumber(-1234567.0625, 4)).toBe('-1\u202F234\u202F567.0625');
   });
 });
 

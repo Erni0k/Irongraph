@@ -14,20 +14,11 @@ import {
   type SetMeasures,
   type SetTargets,
 } from '@/lib/setFields';
-import {
-  formatDecimal,
-  formatDistance,
-  formatWeight,
-  weightFromKg,
-  type WeightUnit,
-} from '@/lib/units';
+import { formatDistance, formatNumber, weightFromKg, type WeightUnit } from '@/lib/units';
 import type { WorkoutTotals } from '@/lib/workoutStats';
 
-const signedWeight = (
-  kg: number,
-  { unit, signedWeight }: FieldContext,
-  maxDecimals?: number,
-): string => `${signedWeight && kg > 0 ? '+' : ''}${formatWeight(kg, unit, maxDecimals)}`;
+const signedWeight = (kg: number, { unit, signedWeight }: FieldContext, maxDecimals = 2): string =>
+  `${signedWeight && kg > 0 ? '+' : ''}${formatNumber(weightFromKg(kg, unit), maxDecimals)}`;
 
 /** A value apart from its unit, if it has one, for places that show the two differently. */
 export type Quantity = { value: string; unit?: string };
@@ -122,16 +113,16 @@ export function compactSetText(
   );
 }
 
-/** "3240" and "kg": volumes are whole numbers. */
+/** "3 240" and "kg": volumes are whole numbers. */
 export const volumeQuantity = (kg: number, unit: WeightUnit): Quantity => ({
-  value: formatDecimal(weightFromKg(kg, unit), 0),
+  value: formatNumber(weightFromKg(kg, unit), 0),
   unit: t(`unit.${unit}`),
 });
 
-/** "3240 kg". */
+/** "3 240 kg". */
 export const volumeText = (kg: number, unit: WeightUnit) => quantityText(volumeQuantity(kg, unit));
 
-/** "3240 kg · 18 sets". */
+/** "3 240 kg · 18 sets". */
 export const totalsText = ({ volumeKg, workingSets }: WorkoutTotals, unit: WeightUnit) =>
   joinDetails([volumeText(volumeKg, unit), tCount('set.count', workingSets)]);
 

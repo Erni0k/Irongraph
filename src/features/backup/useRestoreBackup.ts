@@ -92,6 +92,7 @@ export function useRestoreBackup() {
       icon: DatabaseBackup,
       title: t('backup.restoreTitle'),
       message: confirmationText(backup),
+      destructive: true,
       actions: [{ label: t('backup.restoreConfirm'), onPress: () => void replaceData(backup) }],
     });
   };

@@ -46,6 +46,7 @@ export function FolderScreen() {
         plans.length === 0
           ? t('folder.deleteMessageEmpty')
           : tCount('folder.deleteMessage', plans.length),
+      destructive: true,
       actions: [
         {
           label: t('folder.delete'),

@@ -1,13 +1,12 @@
-import { StyleSheet, View } from 'react-native';
-
 import type { FinishedWorkoutDetail } from '@/db/repositories/workouts';
 import { WorkoutRecordsCard } from '@/features/records/components/WorkoutRecordsCard';
 import { volumeQuantity, type Quantity } from '@/features/sets/format';
 import { t } from '@/i18n';
 import { formatElapsed, workoutSeconds } from '@/lib/duration';
+import type { TileShape } from '@/lib/tileGrid';
 import type { WeightUnit } from '@/lib/units';
 import { workoutTotals } from '@/lib/workoutStats';
-import { MetricValue, Text, Tile, TileGrid } from '@/ui';
+import { Tile, TileFace, TileGrid } from '@/ui';
 
 type WorkoutResultsProps = {
   workout: FinishedWorkoutDetail;
@@ -24,21 +23,24 @@ export function WorkoutResults({ workout, unit }: WorkoutResultsProps) {
       <TileGrid>
         {(gridWidth) => (
           <>
-            <Tile size="small" gridWidth={gridWidth}>
-              <Metric
-                label={t('workoutResults.duration')}
-                value={formatElapsed(workoutSeconds(workout))}
-              />
-            </Tile>
-            <Tile size="small" gridWidth={gridWidth}>
-              <Metric label={t('workoutResults.sets')} value={String(totals.workingSets)} />
-            </Tile>
-            <Tile size="wide" gridWidth={gridWidth}>
-              <Metric
-                label={t('workoutResults.volume')}
-                {...volumeQuantity(totals.volumeKg, unit)}
-              />
-            </Tile>
+            <ResultTile
+              shape="small"
+              gridWidth={gridWidth}
+              title={t('workoutResults.duration')}
+              metric={{ value: formatElapsed(workoutSeconds(workout)) }}
+            />
+            <ResultTile
+              shape="small"
+              gridWidth={gridWidth}
+              title={t('workoutResults.sets')}
+              metric={{ value: String(totals.workingSets) }}
+            />
+            <ResultTile
+              shape="low"
+              gridWidth={gridWidth}
+              title={t('workoutResults.volume')}
+              metric={volumeQuantity(totals.volumeKg, unit)}
+            />
           </>
         )}
       </TileGrid>
@@ -47,22 +49,17 @@ export function WorkoutResults({ workout, unit }: WorkoutResultsProps) {
   );
 }
 
-type MetricProps = Quantity & { label: string };
+type ResultTileProps = {
+  shape: TileShape;
+  gridWidth: number;
+  title: string;
+  metric: Quantity;
+};
 
-function Metric({ label, ...quantity }: MetricProps) {
+function ResultTile({ shape, gridWidth, title, metric }: ResultTileProps) {
   return (
-    <View style={styles.metric}>
-      <Text variant="caption" tone="secondary">
-        {label}
-      </Text>
-      <MetricValue {...quantity} />
-    </View>
+    <Tile shape={shape} gridWidth={gridWidth}>
+      <TileFace title={title} metric={metric} shape={shape} />
+    </Tile>
   );
 }
-
-const styles = StyleSheet.create({
-  metric: {
-    flex: 1,
-    justifyContent: 'space-between',
-  },
-});

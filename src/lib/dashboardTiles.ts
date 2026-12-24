@@ -1,6 +1,6 @@
 import { isOneOf, isRecord, isText, type Check } from './guards';
 import type { SessionMetric } from './exerciseStats';
-import type { TileSize } from './tileGrid';
+import type { TileShape, TileSize } from './tileGrid';
 
 /** Dashboard tile types (SPEC §10). */
 export const TILE_TYPES = [
@@ -55,12 +55,22 @@ export function isConfiguredTileType(type: TileType): type is ConfiguredTileType
   return Object.prototype.hasOwnProperty.call(configValidators, type);
 }
 
+/** Whether anything about how a tile of `type` looks can be chosen. */
+export const hasTileSettings = (type: TileType): boolean =>
+  isConfiguredTileType(type) || TILE_TYPE_SIZES[type].length > 1;
+
 /** Tile types that need no configuration. */
 export type PlainTileType = Exclude<TileType, keyof TileConfig>;
 
-/** Whether the user can change anything about a tile of `type`: its size or its configuration. */
-export const hasTileOptions = (type: TileType): boolean =>
-  isConfiguredTileType(type) || TILE_TYPE_SIZES[type].length > 1;
+/** Types whose wide tile holds more, or less, than the others. */
+const WIDE_SHAPES: Partial<Record<TileType, TileShape>> = {
+  dot_calendar: 'tall',
+  volume_7d: 'low',
+};
+
+/** The slot a tile takes in the grid. */
+export const tileShape = ({ type, size }: { type: TileType; size: TileSize }): TileShape =>
+  size === 'wide' ? (WIDE_SHAPES[type] ?? size) : size;
 
 /** The types to offer for a new tile: a second one without configuration would show the same. */
 export const addableTileTypes = (tiles: readonly { type: TileType }[]): TileType[] =>
@@ -74,5 +84,4 @@ export const DEFAULT_DASHBOARD_TILES: readonly PlainTileType[] = [
   'body_weight',
   'dot_calendar',
   'volume_7d',
-  'workouts_week',
 ];

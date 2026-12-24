@@ -1,16 +1,13 @@
 import { useRouter } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
 
 import type { HistoryWorkout } from '@/features/history/useHistory';
-import { totalsText } from '@/features/sets/format';
+import { volumeText } from '@/features/sets/format';
 import { useSetting } from '@/features/settings/useSettings';
+import { t, tCount } from '@/i18n';
 import type { TileSize } from '@/lib/tileGrid';
-import { Text, TimeAgo } from '@/ui';
-import { t } from '@/i18n';
-import { spacing } from '@/ui/theme';
 
 import { tileTypeLabel } from '../../format';
-import { TileCard, TileHint } from '../TileCard';
+import { TileCard, TileDetail, TileTimeAgo } from '../TileCard';
 
 type LastWorkoutTileProps = {
   /** Undefined before the first one. */
@@ -18,40 +15,32 @@ type LastWorkoutTileProps = {
   size: TileSize;
 };
 
-/** What the latest workout was and when it ended; the wide tile adds what it came to. */
+/** What the latest workout was, its sets and when it ended; the wide tile adds its volume. */
 export function LastWorkoutTile({ workout, size }: LastWorkoutTileProps) {
   const router = useRouter();
   const [unit] = useSetting('weightUnit');
-  const title = tileTypeLabel('last_workout');
   if (workout === undefined) {
     return (
-      <TileCard title={title} onPress={() => router.navigate('/plans')}>
-        <TileHint>{t('tile.noWorkouts')}</TileHint>
-      </TileCard>
+      <TileCard
+        title={tileTypeLabel('last_workout')}
+        metric={null}
+        detail={<TileDetail wrap>{t('tile.noWorkouts')}</TileDetail>}
+        onPress={() => router.navigate('/plans')}
+      />
     );
   }
+  const { id, name, workingSets, volumeKg, endedAt } = workout;
   return (
     <TileCard
-      title={title}
-      onPress={() => router.push({ pathname: '/workout/[id]', params: { id: workout.id } })}
-    >
-      <View style={styles.details}>
-        <Text variant="title" numberOfLines={2}>
-          {workout.name}
-        </Text>
-        {size === 'wide' ? (
-          <Text variant="caption" tone="secondary" numberOfLines={1}>
-            {totalsText(workout, unit)}
-          </Text>
-        ) : null}
-        <TimeAgo time={workout.endedAt} variant="caption" tone="secondary" numberOfLines={1} />
-      </View>
-    </TileCard>
+      title={name}
+      metric={{ value: String(workingSets), unit: tCount('set.unit', workingSets) }}
+      detail={
+        <>
+          {size === 'wide' ? <TileDetail>{volumeText(volumeKg, unit)}</TileDetail> : null}
+          <TileTimeAgo time={endedAt} />
+        </>
+      }
+      onPress={() => router.push({ pathname: '/workout/[id]', params: { id } })}
+    />
   );
 }
-
-const styles = StyleSheet.create({
-  details: {
-    gap: spacing.xxs,
-  },
-});

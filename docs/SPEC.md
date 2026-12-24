@@ -23,7 +23,7 @@ Darmowa apka na Androida do zapisywania treningów siłowych. Inspiracja: Hevy (
 ## 3. Nawigacja
 
 - Dolny pasek z 4 zakładkami: **Dashboard**, **Plans**, **History**, **Stats**.
-- **Settings:** okrągła ikona w prawym górnym rogu Dashboardu.
+- **Settings:** okrągła ikona w prawym górnym rogu Dashboardu, obok „+”, który dodaje kafel.
 - **Pływający pasek „workout in progress”** nad dolnym paskiem, widoczny na każdej zakładce, gdy trwa trening. Pokazuje czas od startu, nazwę treningu i przycisk powrotu do treningu (jak na drugim mockupie: „17:20 · Legs focus · In progress”).
 
 ## 4. Ćwiczenia
@@ -133,15 +133,17 @@ Bez limitu czasu: wszystkie zakresy, także „całość”, są dostępne.
 ## 10. Dashboard (kafle)
 
 - Siatka kafli w dwóch rozmiarach: **small** (pół szerokości) i **wide** (cała szerokość).
-- Edycja: przytrzymanie kafla włącza tryb edycji. Wtedy przeciągasz kafle, usuwasz je, konfigurujesz ikoną suwaków, a kafel „+” dodaje nowy.
+- **Układ kafla:** wartość (duża liczba albo kółko) na górze, pod nią biała nazwa i mniejszy szary opis. Tak samo wyglądają kafle z wynikami treningu.
+- **Ikona suwaków** na każdym kaflu otwiera jego opcje: rozmiar, konfigurację, zmianę układu i usunięcie. Kafel „+” za pozostałymi i „+” w nagłówku dodają nowy.
+- Zmiana układu: przytrzymanie kafla albo opcja kafla włącza tryb edycji. Wtedy przeciągasz kafle i usuwasz je krzyżykiem.
 - **Typy kafli:**
-  - `last_workout` (small, do wyboru wide): nazwa i kiedy, na wide także objętość i liczba serii,
+  - `last_workout` (small, do wyboru wide): liczba serii, nazwa i kiedy, na wide także objętość,
   - `body_weight` (small): ostatnia wartość i kiedy dodana („31 min ago”). Dotknięcie dodaje wpis, szczegóły pokazują wykres i listę wpisów,
-  - `dot_calendar` (wide): 3 ostatnie miesiące, jedna kropka na dzień, poświata na dniach treningowych, dzisiejszy dzień wyróżniony,
-  - `volume_7d` (wide, do wyboru small): objętość z ostatnich 7 dni, na wide także słupek na każdy dzień,
+  - `dot_calendar` (wide, wyższy od innych): 3 ostatnie miesiące, jedna kropka na dzień, poświata na dniach treningowych, dzisiejszy dzień wyróżniony, przyszłe dni przygaszone. Pod spodem ten tydzień: liczba treningów w kółku i ich nazwy,
+  - `volume_7d` (wide, do wyboru small): objętość z ostatnich 7 dni; wide to niski pasek z nazwą po lewej i wartością po prawej,
   - `workouts_week` (small): liczba treningów w tym tygodniu w kółku z cyfrą,
   - `exercise_metric` (small, do wyboru wide): wybrane ćwiczenie i metryka (e1RM albo heaviest weight).
-- **Domyślny układ:** last_workout + body_weight, dot_calendar, volume_7d, workouts_week.
+- **Domyślny układ:** last_workout + body_weight, dot_calendar, volume_7d.
 
 ## 11. Ustawienia
 
@@ -181,7 +183,9 @@ Bez limitu czasu: wszystkie zakresy, także „całość”, są dostępne.
 - **Monochrom.** Wyróżnienia przez jasność i poświatę (świecące kropki), nie przez kolor. Poświata oznacza: dzisiejszy dzień w kalendarzu, dni treningowe, nowy rekord, aktywną serię. Mięśnie na sylwetce w skali od ciemnoszarego do białego.
 - **Ikony** liniowe, cienkie. Okrągłe przyciski w nagłówku (suwaki, plus).
 - **Dolny pasek** w kształcie zaokrąglonej pigułki.
-- **Pytania i komunikaty** we własnych okienkach w stylu apki, nigdy w systemowych: ikona, tytuł, treść i przyciski jeden pod drugim, główny na górze i biały.
+- **Pytania i komunikaty** we własnych okienkach w stylu apki, nigdy w systemowych: ikona, tytuł, treść i przyciski jeden pod drugim, główny na górze i biały. Gdy odpowiedź coś bezpowrotnie usuwa, główny jest przycisk, który nic nie zmienia. Okienka z polem do wpisania wyglądają tak samo.
+- **Panele** wysuwane z dołu zamyka „Done”, dotknięcie tła albo pociągnięcie za górę w dół.
+- **Czytelność:** każdy tekst ma kontrast co najmniej 4,5:1 na każdym tle z motywu. Liczby od tysiąca mają odstęp („35 895 kg”).
 - **Animacje** płynne i sprężyste (otwieranie kafli, przeciąganie, pasek treningu), bez fajerwerków.
 - Wszystkie kolory, promienie, odstępy i style tekstu wyłącznie z tokenów motywu.
 

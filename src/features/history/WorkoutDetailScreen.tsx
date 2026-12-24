@@ -44,6 +44,7 @@ function FinishedWorkoutView({ workout }: { workout: FinishedWorkoutDetail }) {
       icon: Trash2,
       title: t('workoutDetail.deleteTitle'),
       message: t('workoutDetail.deleteMessage', { name: workout.name }),
+      destructive: true,
       actions: [
         {
           label: t('workoutDetail.delete'),
