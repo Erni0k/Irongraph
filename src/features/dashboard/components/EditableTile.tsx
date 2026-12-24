@@ -33,6 +33,8 @@ export function EditableTile({
   return (
     <>
       <View
+        // Else it only exists while editing, and drawings lose their surface as they change parent.
+        collapsable={false}
         style={[styles.content, editing && styles.inert]}
         {...(editing ? { accessible: true, accessibilityLabel: name, ...moveActions } : {})}
       >
