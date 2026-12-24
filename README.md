@@ -99,15 +99,16 @@ Hevy does not export plans, but any imported workout can be saved as one.
 
 <br>
 
-The app comes with written instructions. Animations of 553 exercises can be added from a file:
+The app comes with written instructions. Animations of 553 exercises can be added to them: tap
+**Download animations** in the settings, or on the screen of an exercise that has one. That is a
+download of 50 MB, once.
 
-1. On the computer, in this project, run `node scripts/build-exercise-media.ts`. It downloads the
-   animations and packs them into `exercise-media/irongraph-animations.bin` (50 MB).
-2. Copy that file to the phone.
-3. In Irongraph, open Settings, then Add from a file under Exercise animations, and choose it.
-   Adding a newer file later replaces the animations.
+To add them without an internet connection on the phone, run `node scripts/build-exercise-media.ts`
+in this project on a computer. Copy `exercise-media/irongraph-animations.bin` to the phone, and
+choose it with **Add from a file** in the settings.
 
-The animations belong to [Gym visual](https://gymvisual.com/). Do not pass the file on.
+The animations belong to [Gym visual](https://gymvisual.com/) and are downloaded from
+[exercises-dataset](https://github.com/hasaneyldrm/exercises-dataset). Do not pass them on.
 
 </details>
 

@@ -3,18 +3,23 @@ import { useState } from 'react';
 import { Image, Pressable, StyleSheet, View } from 'react-native';
 
 import type { Exercise } from '@/db/repositories/exercises';
-import { useAnimation } from '@/features/exerciseMedia/animations';
+import { useAnimation, useIsAnimationMissing } from '@/features/exerciseMedia/animations';
+import { DownloadAnimationsButton } from '@/features/exerciseMedia/components/DownloadAnimationsButton';
 import { t } from '@/i18n';
 import { Card, Text } from '@/ui';
 import { colors, layout, opacities, radii, spacing } from '@/ui/theme';
 
 type HowToCardProps = { exercise: Exercise };
 
-/** The animation of an exercise, and its instructions to unfold; nothing if it has neither. */
+/**
+ * The animation of an exercise, or a button to get it, and its instructions to unfold; nothing if
+ * it has neither.
+ */
 export function HowToCard({ exercise }: HowToCardProps) {
   const animation = useAnimation(exercise.libraryId);
+  const isAnimationMissing = useIsAnimationMissing(exercise.libraryId);
   const hasInstructions = exercise.instructions.length > 0;
-  if (animation === null && !hasInstructions) {
+  if (animation === null && !isAnimationMissing && !hasInstructions) {
     return null;
   }
   return (
@@ -32,6 +37,14 @@ export function HowToCard({ exercise }: HowToCardProps) {
           </Text>
         </View>
       )}
+      {isAnimationMissing ? (
+        <View style={styles.missing}>
+          <Text variant="callout" tone="secondary">
+            {t('animations.missing')}
+          </Text>
+          <DownloadAnimationsButton />
+        </View>
+      ) : null}
       {hasInstructions ? <Instructions steps={exercise.instructions} /> : null}
     </Card>
   );
@@ -88,6 +101,10 @@ const styles = StyleSheet.create({
   image: {
     width: '100%',
     height: layout.exerciseAnimationHeight,
+  },
+  missing: {
+    gap: spacing.md,
+    marginTop: spacing.xs,
   },
   toggle: {
     minHeight: layout.touchTarget,

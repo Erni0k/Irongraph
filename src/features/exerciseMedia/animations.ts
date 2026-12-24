@@ -4,17 +4,24 @@ import { useStore } from 'zustand';
 import { createStore } from 'zustand/vanilla';
 
 import { t } from '@/i18n';
+import { animationFileName } from '@/lib/exerciseMedia';
 import { UnreadablePackError } from '@/lib/mediaPack';
 import { showDialog } from '@/ui';
 
-import { animationUri, hasAnimations, replaceAnimations } from './animationFiles';
+import {
+  animationUri,
+  downloadAnimations,
+  hasAnimations,
+  unpackAnimations,
+  type OnProgress,
+} from './animationFiles';
 
 type AnimationsState = {
   /** Whether animations are on this phone. */
   added: boolean;
   /** Goes up whenever the files of the animations may have changed. */
   version: number;
-  /** From 0 to 1 while a file is being chosen and added, otherwise null. */
+  /** From 0 to 1 while animations are being added, otherwise null. */
   progress: number | null;
 };
 
@@ -35,20 +42,26 @@ export function useAnimation(libraryId: string | null): string | null {
   return animationUri(libraryId);
 }
 
-/** Adds the animations from a file the user chooses, unless that is going on already. */
-export async function addAnimationsFromFile(): Promise<void> {
+/** Whether an exercise would show an animation once they are added to this phone. */
+export function useIsAnimationMissing(libraryId: string | null): boolean {
+  const added = useStore(animationsStore, (state) => state.added);
+  return !added && animationFileName(libraryId) !== null;
+}
+
+/** Adds the animations with `load`, unless that is going on already. */
+async function addAnimations(
+  load: (onProgress: OnProgress) => Promise<void>,
+  failure: 'failed' | 'downloadFailed',
+): Promise<void> {
   if (animationsStore.getState().progress !== null) {
     return;
   }
   animationsStore.setState({ progress: 0 });
   try {
-    const { result } = await File.pickFileAsync();
-    if (result !== null) {
-      await replaceAnimations(result, (progress) => animationsStore.setState({ progress }));
-    }
+    await load((progress) => animationsStore.setState({ progress }));
   } catch (error) {
     console.warn('Adding the animations failed', error);
-    const problem = error instanceof UnreadablePackError ? 'unreadable' : 'failed';
+    const problem = error instanceof UnreadablePackError ? 'unreadable' : failure;
     showDialog({
       icon: FileX,
       title: t(`animations.${problem}Title`),
@@ -61,3 +74,14 @@ export async function addAnimationsFromFile(): Promise<void> {
     progress: null,
   }));
 }
+
+export const addAnimationsFromDownload = () => addAnimations(downloadAnimations, 'downloadFailed');
+
+/** Adds the animations from a file the user chooses. */
+export const addAnimationsFromFile = () =>
+  addAnimations(async (onProgress) => {
+    const { result } = await File.pickFileAsync();
+    if (result !== null) {
+      await unpackAnimations(result, onProgress);
+    }
+  }, 'failed');

@@ -123,9 +123,10 @@ All data lives in one SQLite database on the phone, accessed through Drizzle ORM
   dataset version and rebuild. On the next launch the app adds new exercises and leaves
   existing ones, including the user's changes, untouched.
 - **Exercise animations:** they belong to [Gym visual](https://gymvisual.com/), so they are not part
-  of this repository, the app or its updates. `scripts/build-exercise-media.ts` packs the ones
-  listed in `assets/data/exercise-media.json` into a file for the phone, in a folder that git
-  ignores. The app keeps them out of Android's cloud backup, which has no room for them.
+  of this repository, the app or its updates. `assets/data/exercise-media.json` lists which one
+  shows which exercise, and the revision of the dataset that the app downloads them from.
+  `scripts/build-exercise-media.ts` packs the same ones into a file for the phone, in a folder that
+  git ignores. The app keeps them out of Android's cloud backup, which has no room for them.
 - **Workout sounds:** the two files in `modules/workout-sounds` were synthesized for this app, with no
   samples or other third-party material in them.
 - **Backups:** after every finished workout the app writes one JSON file with all of the user's

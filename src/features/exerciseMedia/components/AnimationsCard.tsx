@@ -5,6 +5,7 @@ import { Button, Card, Text, ValueRow } from '@/ui';
 import { spacing } from '@/ui/theme';
 
 import { addAnimationsFromFile, useAnimationsState } from '../animations';
+import { DownloadAnimationsButton } from './DownloadAnimationsButton';
 
 const OWNER_URL = 'https://gymvisual.com/';
 
@@ -22,12 +23,10 @@ export function AnimationsCard() {
         value={t('animations.credit')}
         onPress={() => void Linking.openURL(OWNER_URL)}
       />
+      <DownloadAnimationsButton />
       <Button
-        label={
-          progress === null
-            ? t('animations.add')
-            : t('animations.adding', { percent: Math.round(progress * 100) })
-        }
+        label={t('animations.addFromFile')}
+        variant="plain"
         disabled={progress !== null}
         onPress={() => void addAnimationsFromFile()}
       />

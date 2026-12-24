@@ -397,18 +397,23 @@ export const en = {
 
   'animations.title': 'Exercise animations',
   'animations.hint':
-    'They show how to do an exercise. Add them from a file that you make on your computer.',
+    'They show how to do an exercise. The app downloads them once and keeps them on this phone.',
   'animations.addedHint':
-    'They are on this phone and show how to do an exercise. A newer file replaces them.',
+    'They are on this phone and show how to do an exercise. Adding them again replaces them.',
   'animations.owner': 'Animations',
   'animations.credit': '© Gym visual',
-  'animations.add': 'Add from a file',
+  'animations.missing': 'An animation shows how to do this exercise.',
+  'animations.download': 'Download animations (50 MB)',
+  'animations.addFromFile': 'Add from a file',
   'animations.adding': 'Adding… {percent}%',
   'animations.unreadableTitle': 'Cannot read this file',
   'animations.unreadableMessage': 'It is not a file with exercise animations, or it is damaged.',
   'animations.failedTitle': 'Could not add the animations',
   'animations.failedMessage':
     'Check the free space on this phone, and that the file is saved on the phone itself.',
+  'animations.downloadFailedTitle': 'Could not download the animations',
+  'animations.downloadFailedMessage':
+    'Check the internet connection and the free space on this phone, then try again.',
 
   'backup.title': 'Backup',
   'backup.chooseFolderHint':
